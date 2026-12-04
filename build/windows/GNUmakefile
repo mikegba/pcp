@@ -18,13 +18,13 @@ pack_pcp : pcp.wxs
 	DIST_DIR=$${DIST_ROOT:-$$HERE/../..}; \
 	STAGE_DIR="$$HERE/stage"; \
 	rm -rf "$$STAGE_DIR"; \
-	mkdir -p "$$STAGE_DIR/bin" "$$STAGE_DIR/lib" "$$STAGE_DIR/etc" "$$STAGE_DIR/var/pmns" "$$STAGE_DIR/pmdas/windows" "$$STAGE_DIR/pmdas/sockets" "$$STAGE_DIR/manifests"; \
+	mkdir -p "$$STAGE_DIR/bin" "$$STAGE_DIR/lib" "$$STAGE_DIR/etc" "$$STAGE_DIR/var/pmns" "$$STAGE_DIR/pmdas/pmcd" "$$STAGE_DIR/pmdas/windows" "$$STAGE_DIR/pmdas/sockets" "$$STAGE_DIR/manifests"; \
 	cp "$$HERE/pcp.manifest" "$$STAGE_DIR/manifests/pcp.manifest"; \
 	cp "$$HERE/pcp.conf" "$$STAGE_DIR/etc/pcp.conf"; \
 	cp "$$HERE/pmcd.conf" "$$STAGE_DIR/etc/pmcd.conf"; \
-	for f in pmcd.exe pminfo.exe pmdumplog.exe pmlogdump.exe pmlogger.exe pmcpp.exe pmproxy.exe pcp-eventlog.exe pcp-services.exe pcp-setevent.exe; do \
+	for f in pmcd.exe pminfo.exe pmdumplog.exe pmlogdump.exe pmlogger.exe pmcpp.exe pmproxy.exe pmlogreduce.exe pmlogextract.exe pmlogrewrite.exe pmlogsummary.exe pmlogcheck.exe pmlogmv.exe pmlogsize.exe pmlogpaste.exe pmloglabel.exe pmie.exe pmie_dump_stats.exe pmieconf.exe pmiestatus.exe pmval.exe pmstore.exe pmprobe.exe pmstat.exe pmdate.exe pmerr.exe pmdbg.exe pmlc.exe xz.exe pcp-eventlog.exe pcp-services.exe pcp-setevent.exe; do \
 	    src=""; \
-	    for d in "$$DIST_DIR/smoketest/bin" "$$DIST_DIR/src/pmcd/src" "$$DIST_DIR/src/pminfo" "$$DIST_DIR/src/pmlogdump" "$$DIST_DIR/src/pmlogger/src" "$$DIST_DIR/src/pmcpp" "$$DIST_DIR/src/pmproxy" "$$DIST_DIR/src/win32ctl/services"; do \
+	    for d in "$$DIST_DIR/smoketest/bin" "$$DIST_DIR/src/pmcd/src" "$$DIST_DIR/src/pminfo" "$$DIST_DIR/src/pmlogdump" "$$DIST_DIR/src/pmlogger/src" "$$DIST_DIR/src/pmcpp" "$$DIST_DIR/src/pmproxy/src" "$$DIST_DIR/src/pmproxy" "$$DIST_DIR/src/pmlogreduce" "$$DIST_DIR/src/pmlogextract" "$$DIST_DIR/src/pmlogrewrite" "$$DIST_DIR/src/pmlogsummary" "$$DIST_DIR/src/pmlogcheck" "$$DIST_DIR/src/pmlogmv" "$$DIST_DIR/src/pmlogsize" "$$DIST_DIR/src/pmlogpaste" "$$DIST_DIR/src/pmloglabel" "$$DIST_DIR/src/pmie/src" "$$DIST_DIR/src/pmieconf" "$$DIST_DIR/src/pmiestatus" "$$DIST_DIR/src/pmval" "$$DIST_DIR/src/pmstore" "$$DIST_DIR/src/pmprobe" "$$DIST_DIR/src/pmstat" "$$DIST_DIR/src/pmdate" "$$DIST_DIR/src/pmerr" "$$DIST_DIR/src/pmdbg" "$$DIST_DIR/src/pmlc" "$$DIST_DIR/src/win32ctl/services" /mingw64/bin; do \
 	        if test -f "$$d/$$f"; then src="$$d/$$f"; break; fi; \
 	    done; \
 	    if test -z "$$src"; then \
@@ -37,9 +37,9 @@ pack_pcp : pcp.wxs
 	if test ! -f "$$STAGE_DIR/bin/pmdumplog.exe" && test -f "$$STAGE_DIR/bin/pmlogdump.exe"; then \
 	    cp "$$STAGE_DIR/bin/pmlogdump.exe" "$$STAGE_DIR/bin/pmdumplog.exe"; \
 	fi; \
-	for f in libpcp.dll libpcp_pmda.dll libpcp_pmcd.dll libpcp_archive.dll libpcp_web.dll libpcp_mmv.dll libpcp_import.dll; do \
+	for f in libpcp.dll libpcp_pmda.dll libpcp_pmcd.dll libpcp_archive.dll libpcp_web.dll libpcp_mmv.dll libpcp_import.dll libpcp_gui.dll; do \
 	    src=""; \
-	    for d in "$$DIST_DIR/smoketest/lib" "$$DIST_DIR/smoketest/bin" "$$DIST_DIR/src/libpcp/src" "$$DIST_DIR/src/libpcp_pmda/src" "$$DIST_DIR/src/libpcp_pmcd/src" "$$DIST_DIR/src/libpcp_archive/src" "$$DIST_DIR/src/libpcp_web/src" "$$DIST_DIR/src/libpcp_mmv/src" "$$DIST_DIR/src/libpcp_import/src"; do \
+	    for d in "$$DIST_DIR/smoketest/lib" "$$DIST_DIR/smoketest/bin" "$$DIST_DIR/src/libpcp/src" "$$DIST_DIR/src/libpcp_pmda/src" "$$DIST_DIR/src/libpcp_pmcd/src" "$$DIST_DIR/src/libpcp_archive/src" "$$DIST_DIR/src/libpcp_web/src" "$$DIST_DIR/src/libpcp_mmv/src" "$$DIST_DIR/src/libpcp_import/src" "$$DIST_DIR/src/libpcp_gui/src"; do \
 	        if test -f "$$d/$$f"; then src="$$d/$$f"; break; fi; \
 	    done; \
 	    if test -z "$$src"; then \
@@ -50,7 +50,7 @@ pack_pcp : pcp.wxs
 	        cp "$$src" "$$STAGE_DIR/bin/"; \
 	    fi; \
 	done; \
-	for f in libgcc_s_seh-1.dll libwinpthread-1.dll liblzma-5.dll libsystre-0.dll libtre-5.dll; do \
+	for f in libgcc_s_seh-1.dll libwinpthread-1.dll liblzma-5.dll libsystre-0.dll libtre-5.dll libintl-8.dll libiconv-2.dll libuv-1.dll libssl-3-x64.dll libcrypto-3-x64.dll zlib1.dll; do \
 	    src=""; \
 	    for d in /mingw64/bin /usr/x86_64-w64-mingw32/sys-root/mingw/bin "$$DIST_DIR/smoketest/bin" "$$DIST_DIR/smoketest/lib"; do \
 	        if test -f "$$d/$$f"; then src="$$d/$$f"; break; fi; \
@@ -58,6 +58,12 @@ pack_pcp : pcp.wxs
 	    if test -n "$$src" && test -f "$$src"; then \
 	        cp "$$src" "$$STAGE_DIR/lib/"; \
 	        cp "$$src" "$$STAGE_DIR/bin/"; \
+	    fi; \
+	done; \
+	for f in pmda_pmcd.dll root_pmcd; do \
+	    src=`find "$$DIST_DIR" -path "*/pmcd/$$f" -o -path "*/pmcd/src/$$f" 2>/dev/null | head -n 1`; \
+	    if test -n "$$src" && test -f "$$src"; then \
+	        cp "$$src" "$$STAGE_DIR/pmdas/pmcd/"; \
 	    fi; \
 	done; \
 	for f in pmda_windows.dll pdhlist.exe root_windows domain.h help.dir help.pag; do \
@@ -78,6 +84,9 @@ pack_pcp : pcp.wxs
 	        cp "$$src" "$$STAGE_DIR/pmdas/sockets/"; \
 	    fi; \
 	done; \
+	if test -f "$$HERE/../../src/pmns/stdpmid"; then \
+	    cp "$$HERE/../../src/pmns/stdpmid" "$$STAGE_DIR/var/pmns/stdpmid"; \
+	fi; \
 	if test -f "$$STAGE_DIR/pmdas/windows/root_windows"; then \
 	    cp "$$STAGE_DIR/pmdas/windows/root_windows" "$$STAGE_DIR/var/pmns/root_windows"; \
 	    cp "$$STAGE_DIR/pmdas/windows/root_windows" "$$STAGE_DIR/var/pmns/root"; \
@@ -85,8 +94,12 @@ pack_pcp : pcp.wxs
 	if test -f "$$STAGE_DIR/pmdas/sockets/root_sockets"; then \
 	    cp "$$STAGE_DIR/pmdas/sockets/root_sockets" "$$STAGE_DIR/var/pmns/root_sockets"; \
 	    if test -f "$$STAGE_DIR/var/pmns/root_windows"; then \
-	        sed -e '/^network {/,/^}/ s/^\([ 	]*tcp\)\r*$$/\1\n    persocket/' "$$STAGE_DIR/var/pmns/root_windows" > "$$STAGE_DIR/var/pmns/root"; \
-	        sed -n '/^network\.persocket {/,\$$p' "$$STAGE_DIR/pmdas/sockets/root_sockets" >> "$$STAGE_DIR/var/pmns/root"; \
+	        sed -e '/^root {/,/^}/ s/^\([ 	]*process\)\r*$$/\1\n    pmcd/' -e '/^network {/,/^}/ s/^\([ 	]*tcp\)\r*$$/\1\n    persocket/' "$$STAGE_DIR/var/pmns/root_windows" > "$$STAGE_DIR/var/pmns/root"; \
+	        sed -n '/^network\.persocket {/,$$p' "$$STAGE_DIR/pmdas/sockets/root_sockets" >> "$$STAGE_DIR/var/pmns/root"; \
+	        if test -f "$$STAGE_DIR/pmdas/pmcd/root_pmcd"; then \
+	            cp "$$STAGE_DIR/pmdas/pmcd/root_pmcd" "$$STAGE_DIR/var/pmns/root_pmcd"; \
+	            sed -n '/^pmcd {/,$$p' "$$STAGE_DIR/pmdas/pmcd/root_pmcd" | sed -e 's/PMCD:/2:/g' -e '/^\/\*/,/\*\//d' -e '/^#/d' >> "$$STAGE_DIR/var/pmns/root"; \
+	        fi; \
 	    fi; \
 	fi; \
 	WIXL_BIN=$${WIXL:-`command -v wixl 2>/dev/null`}; \

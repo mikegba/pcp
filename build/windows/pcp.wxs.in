@@ -29,6 +29,28 @@
               <File Id="pmlogger.exe" Source="$(var.SourceDir)/bin/pmlogger.exe" />
               <File Id="pmcpp.exe" Source="$(var.SourceDir)/bin/pmcpp.exe" />
               <File Id="pmproxy.exe" Source="$(var.SourceDir)/bin/pmproxy.exe" />
+              <File Id="pmlogreduce.exe" Source="$(var.SourceDir)/bin/pmlogreduce.exe" />
+              <File Id="pmlogextract.exe" Source="$(var.SourceDir)/bin/pmlogextract.exe" />
+              <File Id="pmlogrewrite.exe" Source="$(var.SourceDir)/bin/pmlogrewrite.exe" />
+              <File Id="pmlogsummary.exe" Source="$(var.SourceDir)/bin/pmlogsummary.exe" />
+              <File Id="pmlogcheck.exe" Source="$(var.SourceDir)/bin/pmlogcheck.exe" />
+              <File Id="pmlogmv.exe" Source="$(var.SourceDir)/bin/pmlogmv.exe" />
+              <File Id="pmlogsize.exe" Source="$(var.SourceDir)/bin/pmlogsize.exe" />
+              <File Id="pmlogpaste.exe" Source="$(var.SourceDir)/bin/pmlogpaste.exe" />
+              <File Id="pmloglabel.exe" Source="$(var.SourceDir)/bin/pmloglabel.exe" />
+              <File Id="pmie.exe" Source="$(var.SourceDir)/bin/pmie.exe" />
+              <File Id="pmie_dump_stats.exe" Source="$(var.SourceDir)/bin/pmie_dump_stats.exe" />
+              <File Id="pmieconf.exe" Source="$(var.SourceDir)/bin/pmieconf.exe" />
+              <File Id="pmiestatus.exe" Source="$(var.SourceDir)/bin/pmiestatus.exe" />
+              <File Id="pmval.exe" Source="$(var.SourceDir)/bin/pmval.exe" />
+              <File Id="pmstore.exe" Source="$(var.SourceDir)/bin/pmstore.exe" />
+              <File Id="pmprobe.exe" Source="$(var.SourceDir)/bin/pmprobe.exe" />
+              <File Id="pmstat.exe" Source="$(var.SourceDir)/bin/pmstat.exe" />
+              <File Id="pmdate.exe" Source="$(var.SourceDir)/bin/pmdate.exe" />
+              <File Id="pmerr.exe" Source="$(var.SourceDir)/bin/pmerr.exe" />
+              <File Id="pmdbg.exe" Source="$(var.SourceDir)/bin/pmdbg.exe" />
+              <File Id="pmlc.exe" Source="$(var.SourceDir)/bin/pmlc.exe" />
+              <File Id="xz.exe" Source="$(var.SourceDir)/bin/xz.exe" />
               <File Id="pcp_eventlog.exe" Source="$(var.SourceDir)/bin/pcp-eventlog.exe" />
               <File Id="pcp_setevent.exe" Source="$(var.SourceDir)/bin/pcp-setevent.exe" />
               <Environment Id="PCP_PATH_ENV" Action="set" Name="PATH" Part="last" System="yes" Value="[BIN_DIR]" />
@@ -64,11 +86,18 @@
               <File Id="libpcp_web.dll" Source="$(var.SourceDir)/lib/libpcp_web.dll" />
               <File Id="libpcp_mmv.dll" Source="$(var.SourceDir)/lib/libpcp_mmv.dll" />
               <File Id="libpcp_import.dll" Source="$(var.SourceDir)/lib/libpcp_import.dll" />
+              <File Id="libpcp_gui.dll" Source="$(var.SourceDir)/lib/libpcp_gui.dll" />
               <File Id="libgcc_s_seh_1.dll" Source="$(var.SourceDir)/lib/libgcc_s_seh-1.dll" />
               <File Id="libwinpthread_1.dll" Source="$(var.SourceDir)/lib/libwinpthread-1.dll" />
               <File Id="liblzma_5.dll" Source="$(var.SourceDir)/lib/liblzma-5.dll" />
               <File Id="libsystre_0.dll" Source="$(var.SourceDir)/lib/libsystre-0.dll" />
               <File Id="libtre_5.dll" Source="$(var.SourceDir)/lib/libtre-5.dll" />
+              <File Id="libintl_8.dll" Source="$(var.SourceDir)/lib/libintl-8.dll" />
+              <File Id="libiconv_2.dll" Source="$(var.SourceDir)/lib/libiconv-2.dll" />
+              <File Id="libuv_1.dll" Source="$(var.SourceDir)/lib/libuv-1.dll" />
+              <File Id="libssl_3_x64.dll" Source="$(var.SourceDir)/lib/libssl-3-x64.dll" />
+              <File Id="libcrypto_3_x64.dll" Source="$(var.SourceDir)/lib/libcrypto-3-x64.dll" />
+              <File Id="zlib1.dll" Source="$(var.SourceDir)/lib/zlib1.dll" />
             </Component>
           </Directory>
           <Directory Id="ETC_DIR" Name="etc">
@@ -82,12 +111,20 @@
             <Directory Id="PMNS_DIR" Name="pmns">
               <Component Id="PcpPmnsComponent" Guid="418EFA20-53D2-48F8-9BF4-BD3BE5EEA31F" Win64="yes">
                 <File Id="pmns_root" Source="$(var.SourceDir)/var/pmns/root" KeyPath="yes" />
+                <File Id="pmns_stdpmid" Source="$(var.SourceDir)/var/pmns/stdpmid" />
+                <File Id="pmns_root_pmcd" Source="$(var.SourceDir)/var/pmns/root_pmcd" />
                 <File Id="pmns_root_windows" Source="$(var.SourceDir)/var/pmns/root_windows" />
                 <File Id="pmns_root_sockets" Source="$(var.SourceDir)/var/pmns/root_sockets" />
               </Component>
             </Directory>
           </Directory>
           <Directory Id="PMDAS_DIR" Name="pmdas">
+            <Directory Id="PMCD_PMDA_DIR" Name="pmcd">
+              <Component Id="PmcdPmdaComponent" Guid="6D23B891-4C7A-4F82-9B14-2E8C5A109F34" Win64="yes">
+                <File Id="pmda_pmcd.dll" Source="$(var.SourceDir)/pmdas/pmcd/pmda_pmcd.dll" KeyPath="yes" />
+                <File Id="root_pmcd" Source="$(var.SourceDir)/pmdas/pmcd/root_pmcd" />
+              </Component>
+            </Directory>
             <Directory Id="WINDOWS_PMDA_DIR" Name="windows">
               <Component Id="WindowsPmdaComponent" Guid="F979A078-BC8A-4217-A964-15967268841B" Win64="yes">
                 <File Id="pmda_windows.dll" Source="$(var.SourceDir)/pmdas/windows/pmda_windows.dll" KeyPath="yes" />
@@ -125,6 +162,7 @@
       <ComponentRef Id="PcpLibraries" />
       <ComponentRef Id="PcpConfigComponent" />
       <ComponentRef Id="PcpPmnsComponent" />
+      <ComponentRef Id="PmcdPmdaComponent" />
       <ComponentRef Id="WindowsPmdaComponent" />
       <ComponentRef Id="SocketsPmdaComponent" />
       <ComponentRef Id="PcpManifestComponent" />

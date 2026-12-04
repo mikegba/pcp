@@ -906,6 +906,28 @@ __pmFD_COPY(__pmFdSet *s1, const __pmFdSet *s2)
 int
 __pmSelectRead(int nfds, __pmFdSet *readfds, struct timeval *timeout)
 {
+#ifdef IS_MINGW
+    if (timeout == NULL) {
+	__pmFdSet	origfds;
+	struct timeval	tv;
+	int		rc;
+
+	__pmFD_COPY(&origfds, readfds);
+	for (;;) {
+	    __pmFD_COPY(readfds, &origfds);
+	    tv.tv_sec = 0;
+	    tv.tv_usec = 50000; /* 50ms slices to pump Win32 timer APCs */
+	    rc = select(nfds, readfds, NULL, NULL, &tv);
+	    if (rc != 0)
+		return rc;
+	    if (SleepEx(0, TRUE) == WAIT_IO_COMPLETION) {
+		WSASetLastError(WSAEINTR);
+		errno = EINTR;
+		return -1;
+	    }
+	}
+    }
+#endif
     return select(nfds, readfds, NULL, NULL, timeout);
 }
 
@@ -950,7 +972,10 @@ __pmAuxConnectPMCDPort(const char *hostname, int pmcd_port)
     __pmHostEnt		*servInfo;
     int			fd;
     int			sts;
-    int			fdFlags[PM_FDSET_SIZE];
+    int			fds[FD_SETSIZE];
+    int			fdFlags[FD_SETSIZE];
+    int			nfds;
+    int			winIx;
     __pmFdSet		allFds;
     __pmFdSet		readyFds;
     int			maxFd;
@@ -981,6 +1006,7 @@ __pmAuxConnectPMCDPort(const char *hostname, int pmcd_port)
     __pmConnectTimeout();
     __pmFD_ZERO(&allFds);
     maxFd = -1;
+    nfds = 0;
     enumIx = NULL;
     for (myAddr = __pmHostEntGetSockAddr(servInfo, &enumIx);
 	 myAddr != NULL;
@@ -1004,6 +1030,10 @@ __pmAuxConnectPMCDPort(const char *hostname, int pmcd_port)
 	    continue;
 	}
 #endif
+	if (nfds >= FD_SETSIZE) {
+	    __pmSockAddrFree(myAddr);
+	    break;
+	}
 	/* Create a socket */
 	if (__pmSockAddrIsInet(myAddr))
 	    fd = __pmCreateSocket();
@@ -1015,7 +1045,11 @@ __pmAuxConnectPMCDPort(const char *hostname, int pmcd_port)
 			  __FILE__, hostname, pmcd_port, __pmSockAddrGetFamily(myAddr));
 	    fd = -EINVAL;
 	}
+#ifndef IS_MINGW
 	if (fd < 0 || fd >= PM_FDSET_SIZE) {
+#else
+	if (fd < 0) {
+#endif
 	    if (pmDebugOptions.context && pmDebugOptions.desperate) {
 		char *sockname = __pmSockAddrToString(myAddr);
 		fprintf(stderr, "__pmAuxConnectPMCDPort: failed to create socket %s, errno=%d\n", sockname, errno);
@@ -1026,14 +1060,17 @@ __pmAuxConnectPMCDPort(const char *hostname, int pmcd_port)
 	}
 
 	/* Attempt to connect */
-	fdFlags[fd] = __pmConnectTo(fd, myAddr, pmcd_port);
+	sts = __pmConnectTo(fd, myAddr, pmcd_port);
 	__pmSockAddrFree(myAddr);
-	if (fdFlags[fd] < 0) {
+	if (sts < 0) {
 	    /* __pmConnectTo() has closed the fd, try next address. */
 	    continue;
 	}
 
 	/* Add it to the fd set. */
+	fds[nfds] = fd;
+	fdFlags[nfds] = sts;
+	nfds++;
 	__pmFD_SET(fd, &allFds);
 	if (fd > maxFd)
 	    maxFd = fd;
@@ -1041,7 +1078,7 @@ __pmAuxConnectPMCDPort(const char *hostname, int pmcd_port)
     __pmHostEntFree(servInfo);
 
     /* If we were unable to open any sockets, then give up. */
-    if (maxFd == -1)
+    if (nfds == 0)
 	return -ECONNREFUSED;
 
     /* FNDELAY and we're in progress - wait on select */
@@ -1055,6 +1092,7 @@ __pmAuxConnectPMCDPort(const char *hostname, int pmcd_port)
     rc = __pmSelectWrite(maxFd+1, &readyFds, pstv);
 
     /* Figure out what happened. */
+    winIx = -1;
     if (rc == 0)
 	fd = -ETIMEDOUT;
     else if (rc < 0)
@@ -1067,12 +1105,13 @@ __pmAuxConnectPMCDPort(const char *hostname, int pmcd_port)
 	 * definitely get set. However, initialize it to keep coverity happy.
 	 */
 	fd = -EINVAL;
-	for (i = 0; i <= maxFd; ++i) {
-	    if (__pmFD_ISSET(i, &readyFds)) {
+	for (i = 0; i < nfds; ++i) {
+	    if (__pmFD_ISSET(fds[i], &readyFds)) {
 		/* Successful connection? */
-		sts = __pmConnectCheckError(i);
+		sts = __pmConnectCheckError(fds[i]);
 		if (sts == 0) {
-		    fd = i;
+		    fd = fds[i];
+		    winIx = i;
 		    break;
 		}
 		fd = -sts;
@@ -1081,13 +1120,13 @@ __pmAuxConnectPMCDPort(const char *hostname, int pmcd_port)
     }
 
     /* Clean up the unused fds. */
-    for (i = 0; i <= maxFd; ++i) {
-	if (i != fd && __pmFD_ISSET(i, &allFds))
-	    __pmCloseSocket(i);
+    for (i = 0; i < nfds; ++i) {
+	if (fds[i] != fd)
+	    __pmCloseSocket(fds[i]);
     }
 
     /* Unsuccessful? */
-    if (fd < 0)
+    if (fd < 0 || winIx < 0)
         return fd;
 
     /*
@@ -1095,7 +1134,7 @@ __pmAuxConnectPMCDPort(const char *hostname, int pmcd_port)
      * flags and make sure this file descriptor is closed if exec() is
      * called
      */
-    return __pmConnectRestoreFlags(fd, fdFlags[fd]);
+    return __pmConnectRestoreFlags(fd, fdFlags[winIx]);
 }
 
 /*

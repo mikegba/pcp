@@ -17,7 +17,7 @@ TOPDIR = ../../..
 include	$(TOPDIR)/src/include/builddefs
 
 CFILES = timeclient.c timestate.c record.c
-LLDLIBS = -lpcp -lc
+LLDLIBS = -lpcp $(LIB_FOR_C)
 
 STATICLIBTARGET = libpcp_gui.a
 

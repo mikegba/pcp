@@ -283,7 +283,7 @@ nextlog(void)
 #endif
 
 static int
-strsort(const struct dirent **a, const struct dirent **b) {
+strsort(const_dirent **a, const_dirent **b) {
     return strcmp((*a)->d_name, (*b)->d_name);
 }
 

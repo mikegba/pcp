@@ -251,6 +251,8 @@ __pmServerStart(int argc, char **argv, int flags)
 	pcp_dir_init = 0;
     }
 
+    pmSetProgname(NULL);
+
     /* Flatten the argv array for the Windows CreateProcess API */
     if (pcp_dir != NULL) {
 	if (argv[0][0] == '/') {
@@ -387,6 +389,8 @@ __pmProcessCreate(char **argv, int *fromChild, int *toChild)
 	pcp_dir = getenv("PCP_DIR");
 	pcp_dir_init = 0;
     }
+
+    pmSetProgname(NULL);
  
     ZeroMemory(&saAttr, sizeof(SECURITY_ATTRIBUTES));
     saAttr.nLength = sizeof(SECURITY_ATTRIBUTES); 
@@ -693,28 +697,34 @@ readlink(const char *path, char *buf, size_t bufsiz)
     return -ENOTSUP;	/* NYI */
 }
 
+static __uint64_t rng_state = 0x853c49e6748fea9bULL;
+
 long int
 random(void)
 {
-    return rand();
+    rng_state ^= rng_state >> 12;
+    rng_state ^= rng_state << 25;
+    rng_state ^= rng_state >> 27;
+    return (long int)((rng_state * 0x2545F4914F6CDD1DULL) & 0x7fffffffULL);
 }
 
 void
 srandom(unsigned int seed)
 {
+    rng_state = seed ? ((__uint64_t)seed ^ 0x853c49e6748fea9bULL) : 0x853c49e6748fea9bULL;
     srand(seed);
 }
 
 long int
 lrand48(void)
 {
-    return rand();
+    return random();
 }
 
 void
 srand48(long int seed)
 {
-    srand(seed);
+    srandom((unsigned int)seed);
 }
 
 char *
@@ -906,6 +916,30 @@ static const struct {
 /*11002*/ { WSATRY_AGAIN, "Nonauthoritative host not found" },
 /*11003*/ { WSANO_RECOVERY, "This is a nonrecoverable error" },
 /*11004*/ { WSANO_DATA, "Valid name, no data record of requested type" },
+	  { EADDRINUSE, "Address already in use" },
+	  { EADDRNOTAVAIL, "Cannot assign requested address" },
+	  { EAFNOSUPPORT, "Address family not supported by protocol family" },
+	  { EALREADY, "Operation already in progress" },
+	  { ECONNABORTED, "Software caused connection abort" },
+	  { ECONNREFUSED, "Connection refused" },
+	  { ECONNRESET, "Connection reset by peer" },
+	  { EDESTADDRREQ, "Destination address required" },
+	  { EHOSTUNREACH, "No route to host" },
+	  { EINPROGRESS, "Operation now in progress" },
+	  { EISCONN, "Socket is already connected" },
+	  { EMSGSIZE, "Message too long" },
+	  { ENETDOWN, "Network is down" },
+	  { ENETRESET, "Network dropped connection on reset" },
+	  { ENETUNREACH, "Network is unreachable" },
+	  { ENOBUFS, "No buffer space available" },
+	  { ENOPROTOOPT, "Bad protocol option" },
+	  { ENOTCONN, "Socket is not connected" },
+	  { ENOTSOCK, "Socket operation on nonsocket" },
+	  { EOPNOTSUPP, "Operation not supported" },
+	  { EPROTONOSUPPORT, "Protocol not supported" },
+	  { EPROTOTYPE, "Protocol wrong type for socket" },
+	  { ETIMEDOUT, "Connection timed out" },
+	  { EWOULDBLOCK, "Resource temporarily unavailable" },
           { 0,"" }
 };
 

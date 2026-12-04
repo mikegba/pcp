@@ -51,10 +51,9 @@ remove = -Wl,--no-undefined
 LDFLAGS := $(subst $(remove),,$(LDFLAGS))
 LLDFLAGS = -Wl,--allow-shlib-undefined
 
-LLDLIBS = $(PCP_PMDALIB) -lc
+LLDLIBS = $(PCP_PMDALIB) $(LIB_FOR_C)
 ifeq "$(TARGET_OS)" "mingw"
-LLDLIBS += -lpcp_pmcd
-PCPLIB_LDFLAGS += -L$(TOPDIR)/src/libpcp_pmcd/src
+LLDLIBS += -L$(TOPDIR)/src/libpcp_pmcd/src -L$(TOPDIR)/smoketest/lib -lpcp_pmcd
 endif
 
 PMDATMPDIR = $(PCP_PMDAS_DIR)/pmcd

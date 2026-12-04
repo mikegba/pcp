@@ -1459,8 +1459,15 @@ setup_http_module(struct proxy *proxy)
     if ((option = pmIniFileLookup(config, "http", "chunksize")) != NULL ||
 	(option = pmIniFileLookup(config, "pmproxy", "chunksize")) != NULL)
 	chunked_transfer_size = atoi(option);
-    else
+    else {
+#if defined(IS_MINGW)
+	SYSTEM_INFO sysinfo;
+	GetSystemInfo(&sysinfo);
+	chunked_transfer_size = sysinfo.dwPageSize;
+#else
 	chunked_transfer_size = getpagesize();
+#endif
+    }
     if (chunked_transfer_size < smallest_buffer_size)
 	chunked_transfer_size = smallest_buffer_size;
 
