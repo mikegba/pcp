@@ -30,9 +30,14 @@
  * Thanks to "Earnie" on the mingw-users@lists.sourceforge.net mailing
  * list for this tip.
  */
-#include <w32api.h>
-#define WINVER Windows7
-#define _WIN32_WINNT _WIN32_WINNT_WIN7
+#ifndef WINVER
+#define WINVER 0x0A00
+#endif
+#ifndef _WIN32_WINNT
+#define _WIN32_WINNT 0x0A00
+#endif
+/* WINVER set above */
+/* _WIN32_WINNT set above */
 
 #include "pmapi.h"
 #include "libpcp.h"
@@ -152,30 +157,38 @@ void
 pmSetProgname(const char *program)
 {
     static int	setup;
+    static char *saved_progname = NULL;
     WORD	wVersionRequested = MAKEWORD(2, 2);
     WSADATA	wsaData;
 
     if (program == NULL) {
 	/* Restore the default application name */
 	__pmSetProgname(NULL);
+	if (saved_progname) {
+	    free(saved_progname);
+	    saved_progname = NULL;
+	}
     } else {
 	/* Trim command name of leading directory components */
 	char	*p, *start, *suffix = NULL;
-	char	*dup;
-	dup = strdup(program);
-	for (p = start = dup; *p; p++) {
-	    if (*p == '\\' || *p == '/') {
-		start = p + 1;
-		suffix = NULL;
+	char	*dup = strdup(program);
+	if (dup != NULL) {
+	    for (p = start = dup; *p; p++) {
+		if (*p == '\\' || *p == '/') {
+		    start = p + 1;
+		    suffix = NULL;
+		}
+		else if (*p == '.')
+		    suffix = p;
 	    }
-	    else if (*p == '.')
-		suffix = p;
+	    /* Drop the .exe suffix from the name if we found it */
+	    if (suffix && strcmp(suffix, ".exe") == 0)
+		*suffix = '\0';
+	    __pmSetProgname(start);
+	    if (saved_progname)
+		free(saved_progname);
+	    saved_progname = dup;
 	}
-	/* Drop the .exe suffix from the name if we found it */
-	if (suffix && strcmp(suffix, ".exe") == 0)
-	    *suffix = '\0';
-	__pmSetProgname(start);
-	free(dup);
     }
 
     if (setup)
@@ -614,6 +627,7 @@ pmtimevalNow(struct timeval *tv)
     tv->tv_usec = (ts.tv_nsec / 1000);
 }
 
+#ifndef HAVE_NANOSLEEP
 int
 nanosleep(const struct timespec *req, struct timespec *rem)
 {
@@ -630,6 +644,7 @@ nanosleep(const struct timespec *req, struct timespec *rem)
 	memset(rem, 0, sizeof(*rem));
     return 0;
 }
+#endif
 
 unsigned int
 sleep(unsigned int seconds)
@@ -1036,7 +1051,7 @@ unsetenv(const char *name)
     int		sts;
 
     /* +1 for = and +1 for \0 */
-    buf_size = strlen(name) + strlen(value) + 2;
+    buf_size = strlen(name) + 2;
     if ((ebuf = (char *)malloc(buf_size)) == NULL)
 	return -1;
 

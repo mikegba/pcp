@@ -459,7 +459,19 @@ pass0(FILE *fpipe)
     FILE	*fp;			/* temp file, ready for next pass */
 
 #if HAVE_MKSTEMP
-    pmsprintf(tmp, sizeof(tmp), "%s%cpmlogger_configXXXXXX", pmGetConfig("PCP_TMPFILE_DIR"), pmPathSeparator());
+    char	*tmpdir = pmGetConfig("PCP_TMPFILE_DIR");
+    if (tmpdir == NULL || *tmpdir == '\0') {
+	tmpdir = getenv("PCP_TMPFILE_DIR");
+	if (tmpdir == NULL || *tmpdir == '\0')
+	    tmpdir = getenv("TMPDIR");
+	if (tmpdir == NULL || *tmpdir == '\0')
+	    tmpdir = getenv("TEMP");
+	if (tmpdir == NULL || *tmpdir == '\0')
+	    tmpdir = getenv("TMP");
+	if (tmpdir == NULL || *tmpdir == '\0')
+	    tmpdir = "/tmp";
+    }
+    pmsprintf(tmp, sizeof(tmp), "%s%cpmlogger_configXXXXXX", tmpdir, pmPathSeparator());
     mode = umask(0177);
     fd = mkstemp(tmp);
     umask(mode);

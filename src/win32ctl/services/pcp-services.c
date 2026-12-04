@@ -1,4 +1,5 @@
 /*
+ * Copyright (C) 2026 Performance Co-Pilot. All Rights Reserved.
  * Copyright (C) 2008-2009 Aconex.  All Rights Reserved.
  * 
  * This program is free software; you can redistribute it and/or modify it
@@ -16,6 +17,11 @@
 #include <winnt.h>
 #include <winsvc.h>
 #include <winuser.h>
+#include <io.h>
+
+#ifndef R_OK
+#define R_OK 4
+#endif
 
 typedef enum {
     PCP_SERVICE_COLLECTORS 		= 0,
@@ -43,17 +49,17 @@ struct {
     SETUPFUNC			setup;
     DISPATCHFUNC		dispatch;
 } services[3] = {
-    {	.name		= "PCP Collector Processes",
+    {	.name		= "pmcd",
 	.script		= "pcp",
 	.setup		= pcpCollectorsSetup,
 	.dispatch	= pcpCollectorsDispatch,
     },
-    {	.name		= "PCP Inference Engines",
+    {	.name		= "pmie",
 	.script		= "pmie",
 	.setup		= pcpInferenceSetup,
 	.dispatch	= pcpInferenceDispatch,
     },
-    {	.name		= "PCP Collector Proxy",
+    {	.name		= "pmproxy",
 	.script		= "pmproxy",
 	.setup		= pcpProxySetup,
 	.dispatch	= pcpProxyDispatch,
@@ -63,19 +69,85 @@ struct {
 static char pcpdir[MAXPATHLEN+16];	/* PCP_DIR environment variable */
 static char pcpconf[MAXPATHLEN+16];	/* PCP_CONF string for putenv */
 static char pcpdirenv[MAXPATHLEN+16];	/* PCP_DIR string for putenv */
+static char pcppathenv[MAXPATHLEN+32];	/* PATH string for putenv */
+static HANDLE childProcess = NULL;
+static DWORD childPid = 0;
 
 int
 pcpScript(const char *name, const char *action)
 {
-    char s[MAXPATHLEN];
-    pmsprintf(s, sizeof(s), "%s\\bin\\sh.exe /etc/%s %s", pcpdir, name, action);
-    return system(s);
+    char sh_path[MAXPATHLEN];
+    char script_path[MAXPATHLEN];
+    pmsprintf(sh_path, sizeof(sh_path), "%s\\bin\\sh.exe", pcpdir);
+    pmsprintf(script_path, sizeof(script_path), "%s\\etc\\%s", pcpdir, name);
+
+    /* If sh.exe and the shell script exist, run via shell script */
+    if (_access(sh_path, R_OK) == 0 && _access(script_path, R_OK) == 0) {
+	char s[MAXPATHLEN * 2];
+	pmsprintf(s, sizeof(s), "\"%s\" \"%s\" %s", sh_path, script_path, action);
+	return system(s);
+    }
+
+    /* Native Windows execution fallback */
+    if (strcmp(action, "start") == 0) {
+	STARTUPINFO si;
+	PROCESS_INFORMATION pi;
+	char cmdline[MAXPATHLEN];
+	const char *bin_name = "pmcd.exe";
+	if (strcmp(name, "pmproxy") == 0)
+	    bin_name = "pmproxy.exe";
+	else if (strcmp(name, "pmie") == 0)
+	    bin_name = "pmie.exe";
+	else if (strcmp(name, "pcp") == 0 || strcmp(name, "pmcd") == 0)
+	    bin_name = "pmcd.exe";
+
+	ZeroMemory(&si, sizeof(si));
+	si.cb = sizeof(si);
+	ZeroMemory(&pi, sizeof(pi));
+
+	pmsprintf(cmdline, sizeof(cmdline), "\"%s\\bin\\%s\"", pcpdir, bin_name);
+
+	if (!CreateProcess(NULL, cmdline, NULL, NULL, FALSE, 0, NULL, pcpdir, &si, &pi)) {
+	    return -1;
+	}
+
+	childProcess = pi.hProcess;
+	childPid = pi.dwProcessId;
+	CloseHandle(pi.hThread);
+	return 0;
+    }
+    else if (strcmp(action, "stop") == 0) {
+	if (childProcess != NULL) {
+	    char evname[64];
+	    HANDLE hEv;
+
+	    /* Attempt graceful termination via PCP named event */
+	    pmsprintf(evname, sizeof(evname), "PCP/%lu/SIGTERM", (unsigned long)childPid);
+	    hEv = OpenEvent(EVENT_MODIFY_STATE, FALSE, TEXT(evname));
+	    if (hEv) {
+		SetEvent(hEv);
+		CloseHandle(hEv);
+	    }
+
+	    /* Wait up to 5 seconds for graceful child termination */
+	    if (WaitForSingleObject(childProcess, 5000) != WAIT_OBJECT_0) {
+		TerminateProcess(childProcess, 1);
+		WaitForSingleObject(childProcess, 2000);
+	    }
+	    CloseHandle(childProcess);
+	    childProcess = NULL;
+	    childPid = 0;
+	}
+	return 0;
+    }
+
+    return 0;
 }
 
 VOID
 pcpSetServiceState(PCPSERVICE s, DWORD state, DWORD code, DWORD waitHint)
 {
-    services[s].status.dwServiceType = SERVICE_WIN32_SHARE_PROCESS;
+    services[s].status.dwServiceType = SERVICE_WIN32_OWN_PROCESS;
     services[s].status.dwCurrentState = state;
     services[s].status.dwWin32ExitCode = code;
     services[s].status.dwWaitHint = waitHint;
@@ -83,7 +155,7 @@ pcpSetServiceState(PCPSERVICE s, DWORD state, DWORD code, DWORD waitHint)
     if (state == SERVICE_START_PENDING)
 	services[s].status.dwControlsAccepted = 0;
     else
-	services[s].status.dwControlsAccepted = SERVICE_ACCEPT_STOP;
+	services[s].status.dwControlsAccepted = SERVICE_ACCEPT_STOP | SERVICE_ACCEPT_SHUTDOWN;
 
     if ((state == SERVICE_RUNNING) || (state == SERVICE_STOPPED))
 	services[s].status.dwCheckPoint = 0;
@@ -97,50 +169,57 @@ pcpSetServiceState(PCPSERVICE s, DWORD state, DWORD code, DWORD waitHint)
 VOID
 pcpServiceMain(DWORD argc, LPTSTR *argv, PCPSERVICE s)
 {
-    char *default_basedirs[] = {
-	    "C:\\git-sdk-64\\mingw64",
-	    "C:\\git-sdk-32\\mingw32",
-	    "C:\\Program\ Files\\PCP",
-    };
-    char *default_service = "pmcd";
+    char modpath[MAXPATHLEN];
     char *service = NULL, *basedir = NULL;
     int i;
 
-    if (argc > 1) {	/* first argument is service name */
-	service = argv[1];
-	for (i = 0; i < NUM_SERVICES; i++)
-	    if (strcmp(service, services[i].name) == 0)
-		break;
-	if (i == NUM_SERVICES)
-	    return;	/* unknown service requested - bail out */
-    }
-    if (service == NULL)
-	service = default_service;
-
-    if (argc > 2)	/* second argument is PCP_DIR */
-	basedir = argv[2];
-    else if ((basedir = getenv("PCP_DIR")) == NULL) {
-	for (i = 0; i < sizeof(default_basedirs)/sizeof(default_basedirs[0]); i++)
-	    if (access(default_basedirs[i], R_OK) == 0) {
-		basedir = default_basedirs[i];
+    /* Match service by argv[0] passed by SCM */
+    if (argc > 0 && argv[0] != NULL) {
+	service = argv[0];
+	for (i = 0; i < NUM_SERVICES; i++) {
+	    if (_stricmp(service, services[i].name) == 0 ||
+		_stricmp(service, services[i].script) == 0) {
+		s = (PCPSERVICE)i;
 		break;
 	    }
+	}
     }
-    if (!basedir || access(basedir, R_OK) != 0)
-	return;	/* stuffed up if we have no PCP_DIR - bail out */
+    if (service == NULL)
+	service = services[s].name;
 
-    pmsprintf(pcpdir, sizeof(pcpdir), "%s", basedir);
+    /* Determine PCP base directory */
+    if ((basedir = getenv("PCP_DIR")) != NULL && _access(basedir, R_OK) == 0) {
+	pmsprintf(pcpdir, sizeof(pcpdir), "%s", basedir);
+    } else if (GetModuleFileName(NULL, modpath, sizeof(modpath)) > 0) {
+	char *p = strrchr(modpath, '\\');
+	if (p) {
+	    *p = '\0'; /* Remove executable name */
+	    p = strrchr(modpath, '\\');
+	    if (p && (_stricmp(p + 1, "bin") == 0)) {
+		*p = '\0'; /* Remove \bin to get base directory */
+	    }
+	}
+	pmsprintf(pcpdir, sizeof(pcpdir), "%s", modpath);
+    } else {
+	pmsprintf(pcpdir, sizeof(pcpdir), "C:\\Program Files\\Performance Co-Pilot");
+    }
+
     pmsprintf(pcpconf, sizeof(pcpconf), "PCP_CONF=%s\\etc\\pcp.conf", pcpdir);
     pmsprintf(pcpdirenv, sizeof(pcpdirenv), "PCP_DIR=%s", pcpdir);
     putenv(pcpconf);
     putenv(pcpdirenv);
 
+    /* Ensure bin directory is in PATH */
+    char *curpath = getenv("PATH");
+    pmsprintf(pcppathenv, sizeof(pcppathenv), "PATH=%s\\bin;%s", pcpdir, curpath ? curpath : "");
+    putenv(pcppathenv);
+
     services[s].statusHandle = RegisterServiceCtrlHandlerEx(
-			services[s].name, services[s].dispatch, NULL);
+			service, services[s].dispatch, NULL);
     if (!services[s].statusHandle)
 	return;
 
-    pcpSetServiceState(s, SERVICE_START_PENDING, NO_ERROR, 0);
+    pcpSetServiceState(s, SERVICE_START_PENDING, NO_ERROR, 3000);
 
     /*
      * Create an event. The control handler function signals
@@ -153,7 +232,7 @@ pcpServiceMain(DWORD argc, LPTSTR *argv, PCPSERVICE s)
     }
 
     /*
-     * Go, go, go... run the start script for this service.
+     * Go, go, go... run the start script or native executable for this service.
      */
     if (pcpScript(services[s].script, "start") != 0) {
 	pcpSetServiceState(s, SERVICE_STOPPED, NO_ERROR, 0);
@@ -162,12 +241,40 @@ pcpServiceMain(DWORD argc, LPTSTR *argv, PCPSERVICE s)
 
     pcpSetServiceState(s, SERVICE_RUNNING, NO_ERROR, 0);
 
-    /* Check whether to stop the service. */
-    WaitForSingleObject(services[s].stopEvent, INFINITE);
+    /* Wait for either stop event from SCM or unexpected child process termination */
+    HANDLE waitHandles[2];
+    DWORD waitCount = 1;
+    waitHandles[0] = services[s].stopEvent;
+    if (childProcess != NULL) {
+	waitHandles[1] = childProcess;
+	waitCount = 2;
+    }
 
-    /* ServiceState already set to SERVICE_STOP_PENDING */
+    DWORD waitRes = WaitForMultipleObjects(waitCount, waitHandles, FALSE, INFINITE);
+    if (waitRes == WAIT_FAILED) {
+	DWORD err = GetLastError();
+	if (childProcess != NULL) {
+	    CloseHandle(childProcess);
+	    childProcess = NULL;
+	    childPid = 0;
+	}
+	pcpSetServiceState(s, SERVICE_STOPPED, err, 0);
+	return;
+    }
+    if (waitRes == WAIT_OBJECT_0 + 1) {
+	/* Child process exited unexpectedly */
+	DWORD exitCode = 0;
+	GetExitCodeProcess(childProcess, &exitCode);
+	CloseHandle(childProcess);
+	childProcess = NULL;
+	childPid = 0;
+	pcpSetServiceState(s, SERVICE_STOPPED, exitCode, 0);
+	return;
+    }
+
+    /* Stop requested via SCM */
+    pcpSetServiceState(s, SERVICE_STOP_PENDING, NO_ERROR, 5000);
     pcpScript(services[s].script, "stop");
-
     pcpSetServiceState(s, SERVICE_STOPPED, NO_ERROR, 0);
 }
 
@@ -195,6 +302,7 @@ pcpServiceHandler(DWORD dwControl, DWORD dwEventType,
 {
     switch(dwControl) {
     case SERVICE_CONTROL_STOP:
+    case SERVICE_CONTROL_SHUTDOWN:
 	services[s].status.dwCurrentState = SERVICE_STOP_PENDING;
 	SetServiceStatus(services[s].statusHandle, &services[s].status);
 	SetEvent(services[s].stopEvent);
@@ -235,7 +343,7 @@ main(int argc, char **argv)
     pmSetProgname(argv[0]);
 
     /* setup dispatch table and sentinel */
-    dispatchTable[0].lpServiceName = services[0].name;
+    dispatchTable[0].lpServiceName = TEXT("");
     dispatchTable[0].lpServiceProc = services[0].setup;
     dispatchTable[1].lpServiceName = NULL;
     dispatchTable[1].lpServiceProc = NULL;

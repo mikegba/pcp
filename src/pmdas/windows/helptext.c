@@ -72,7 +72,7 @@ windows_help(int ident, int type, char **buf, pmdaExt *pmda)
     if (type & PM_TEXT_ONELINE) {
 	if (metricdesc[i].pat[0] == '\0')
 	    return pmdaText(ident, type, buf, pmda);
-	pmstrncpy(texts, sizeof(texts), &metricdesc[i].pat[0]));
+	pmstrncpy(texts, sizeof(texts), &metricdesc[i].pat[0]);
 	*buf = windows_fmt(texts);
     } else {
 	text = NULL;

@@ -178,53 +178,112 @@ _ctypestr(int ctype)
  * 		url=/library/en-us/sysinfo/base/osversioninfoex_str.asp
  */
 static void
-windows_format_uname(OSVERSIONINFOEX osv)
+windows_format_uname(OSVERSIONINFOEXW osv)
 {
-    char		tbuf[80];
-    char		*name = NULL;
+    char	display_ver[32] = {0};
+    char	edition_id[64] = {0};
+    char	csd[128] = {0};
+    char	os_name[128] = {0};
+    char	build_str[64] = {0};
+    char	uname_str[256] = {0};
+    DWORD	ubr = 0;
+    DWORD	ubr_size = sizeof(ubr);
+    DWORD	sz;
+    HKEY	hKey;
+
+    if (osv.szCSDVersion[0] != L'\0') {
+	WideCharToMultiByte(CP_ACP, 0, osv.szCSDVersion, -1, csd, sizeof(csd) - 1, NULL, NULL);
+	csd[sizeof(csd)-1] = '\0';
+    }
+
+    if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion", 0, KEY_READ, &hKey) == ERROR_SUCCESS) {
+	sz = sizeof(display_ver) - 1;
+	if (RegQueryValueExA(hKey, "DisplayVersion", NULL, NULL, (LPBYTE)display_ver, &sz) != ERROR_SUCCESS) {
+	    sz = sizeof(display_ver) - 1;
+	    RegQueryValueExA(hKey, "ReleaseId", NULL, NULL, (LPBYTE)display_ver, &sz);
+	}
+	display_ver[sizeof(display_ver)-1] = '\0';
+	sz = sizeof(edition_id) - 1;
+	RegQueryValueExA(hKey, "EditionID", NULL, NULL, (LPBYTE)edition_id, &sz);
+	edition_id[sizeof(edition_id)-1] = '\0';
+	RegQueryValueExA(hKey, "UBR", NULL, NULL, (LPBYTE)&ubr, &ubr_size);
+	RegCloseKey(hKey);
+    }
 
     switch (osv.dwPlatformId) {
-        case VER_PLATFORM_WIN32_NT:
-	    if (osv.dwMajorVersion == 6 && osv.dwMinorVersion == 1) {
-		if (osv.wProductType == VER_NT_WORKSTATION)
-		    name = string_append(name, "Windows 7");
+    case VER_PLATFORM_WIN32_NT:
+	if (osv.dwMajorVersion >= 10) {
+	    if (osv.wProductType == VER_NT_WORKSTATION) {
+		const char *base = (osv.dwBuildNumber >= 22000) ? "Windows 11" : "Windows 10";
+		if (edition_id[0] && display_ver[0])
+		    pmsprintf(os_name, sizeof(os_name), "%s %s (%s)", base, edition_id, display_ver);
+		else if (edition_id[0])
+		    pmsprintf(os_name, sizeof(os_name), "%s %s", base, edition_id);
+		else if (display_ver[0])
+		    pmsprintf(os_name, sizeof(os_name), "%s (%s)", base, display_ver);
 		else
-		    name = string_append(name, "Windows Server 2008 R2");
+		    pmsprintf(os_name, sizeof(os_name), "%s", base);
 	    }
-	    else if (osv.dwMajorVersion == 6 && osv.dwMinorVersion == 0) {
-		if (osv.wProductType == VER_NT_WORKSTATION)
-		    name = string_append(name, "Windows Vista");
-		else
-		    name = string_append(name, "Windows Server 2008");
-	    }
-	    else if (osv.dwMajorVersion == 5 && osv.dwMinorVersion == 2)
-		name = string_append(name, "Windows Server 2003");
-	    else if (osv.dwMajorVersion == 5 && osv.dwMinorVersion == 1)
-		name = string_append(name, "Windows XP");
-	    else if (osv.dwMajorVersion == 5 && osv.dwMinorVersion == 0)
-		name = string_append(name, "Windows 2000");
-	    else if (osv.dwMajorVersion <= 4)
-		name = string_append(name, "Windows NT");
 	    else {
-		pmsprintf(tbuf, sizeof(tbuf), "Windows Unknown (%ld.%ld)",
-		    osv.dwMajorVersion, osv.dwMinorVersion); 
-		name = string_append(name, tbuf);
-	    }
+		const char *server_year;
+		if (osv.dwBuildNumber >= 26100) server_year = "2025";
+		else if (osv.dwBuildNumber >= 20348) server_year = "2022";
+		else if (osv.dwBuildNumber >= 17763) server_year = "2019";
+		else if (osv.dwBuildNumber >= 14393) server_year = "2016";
+		else server_year = "Core";
 
-	    /* service pack and build number etc */
-	    if (osv.szCSDVersion[0] != '\0') {
-		name = string_append(name, " ");
-		name = string_append(name, osv.szCSDVersion);
+		if (edition_id[0])
+		    pmsprintf(os_name, sizeof(os_name), "Windows Server %s %s", server_year, edition_id);
+		else
+		    pmsprintf(os_name, sizeof(os_name), "Windows Server %s", server_year);
 	    }
-	    pmsprintf(tbuf, sizeof(tbuf), " Build %ld", osv.dwBuildNumber & 0xFFFF);
-	    windows_build = name + strlen(name) + 1;
-	    windows_uname = string_append(name, tbuf);
-	    break;
+	}
+	else if (osv.dwMajorVersion == 6) {
+	    if (osv.dwMinorVersion == 3)
+		pmsprintf(os_name, sizeof(os_name), "%s", (osv.wProductType == VER_NT_WORKSTATION) ? "Windows 8.1" : "Windows Server 2012 R2");
+	    else if (osv.dwMinorVersion == 2)
+		pmsprintf(os_name, sizeof(os_name), "%s", (osv.wProductType == VER_NT_WORKSTATION) ? "Windows 8" : "Windows Server 2012");
+	    else if (osv.dwMinorVersion == 1)
+		pmsprintf(os_name, sizeof(os_name), "%s", (osv.wProductType == VER_NT_WORKSTATION) ? "Windows 7" : "Windows Server 2008 R2");
+	    else
+		pmsprintf(os_name, sizeof(os_name), "%s", (osv.wProductType == VER_NT_WORKSTATION) ? "Windows Vista" : "Windows Server 2008");
+	}
+	else if (osv.dwMajorVersion == 5) {
+	    if (osv.dwMinorVersion == 2) pmsprintf(os_name, sizeof(os_name), "Windows Server 2003");
+	    else if (osv.dwMinorVersion == 1) pmsprintf(os_name, sizeof(os_name), "Windows XP");
+	    else pmsprintf(os_name, sizeof(os_name), "Windows 2000");
+	}
+	else if (osv.dwMajorVersion <= 4) {
+	    pmsprintf(os_name, sizeof(os_name), "Windows NT");
+	}
+	else {
+	    pmsprintf(os_name, sizeof(os_name), "Windows Unknown (%lu.%lu)", (unsigned long)osv.dwMajorVersion, (unsigned long)osv.dwMinorVersion);
+	}
 
-        default:
-	    windows_uname = "Windows - Platform Unknown";
-	    windows_build = "Unknown Build";
-	    break;
+	if (csd[0] != '\0') {
+	    strncat(os_name, " ", sizeof(os_name) - strlen(os_name) - 1);
+	    strncat(os_name, csd, sizeof(os_name) - strlen(os_name) - 1);
+	}
+
+	if (ubr > 0)
+	    pmsprintf(build_str, sizeof(build_str), "%lu.%lu.%lu.%lu",
+		      (unsigned long)osv.dwMajorVersion, (unsigned long)osv.dwMinorVersion,
+		      (unsigned long)osv.dwBuildNumber, (unsigned long)ubr);
+	else
+	    pmsprintf(build_str, sizeof(build_str), "%lu.%lu.%lu",
+		      (unsigned long)osv.dwMajorVersion, (unsigned long)osv.dwMinorVersion,
+		      (unsigned long)osv.dwBuildNumber);
+
+	pmsprintf(uname_str, sizeof(uname_str), "%s Build %s", os_name, build_str);
+
+	windows_build = strdup(build_str);
+	windows_uname = strdup(uname_str);
+	break;
+
+    default:
+	windows_uname = "Windows - Platform Unknown";
+	windows_build = "Unknown Build";
+	break;
     }
 }
 
@@ -232,7 +291,9 @@ void
 windows_setup_globals(void)
 {
     SYSTEM_INFO		sysinfo;
-    OSVERSIONINFOEX	osversion;
+    OSVERSIONINFOEXW	osversion;
+    int			have_rtl_ver = 0;
+    HMODULE		hNtdll;
 
     ZeroMemory(&sysinfo, sizeof(SYSTEM_INFO));
     GetSystemInfo(&sysinfo);
@@ -242,6 +303,16 @@ windows_setup_globals(void)
     case PROCESSOR_ARCHITECTURE_AMD64:
 	windows_machine = "x86_64";
 	break;
+#ifdef PROCESSOR_ARCHITECTURE_ARM64
+    case PROCESSOR_ARCHITECTURE_ARM64:
+	windows_machine = "aarch64";
+	break;
+#endif
+#ifdef PROCESSOR_ARCHITECTURE_ARM
+    case PROCESSOR_ARCHITECTURE_ARM:
+	windows_machine = "arm";
+	break;
+#endif
     case PROCESSOR_ARCHITECTURE_IA64:
 	windows_machine = "ia64";
 	break;
@@ -253,9 +324,20 @@ windows_setup_globals(void)
 	break;
     }
 
-    ZeroMemory(&osversion, sizeof(OSVERSIONINFOEX));
-    osversion.dwOSVersionInfoSize = sizeof(OSVERSIONINFOEX);
-    GetVersionEx((OSVERSIONINFO *)&osversion);
+    ZeroMemory(&osversion, sizeof(OSVERSIONINFOEXW));
+    osversion.dwOSVersionInfoSize = sizeof(OSVERSIONINFOEXW);
+
+    hNtdll = GetModuleHandleW(L"ntdll.dll");
+    if (hNtdll) {
+	typedef LONG (NTAPI *pfnRtlGetVersion)(OSVERSIONINFOEXW *);
+	pfnRtlGetVersion rtl_get_ver = (pfnRtlGetVersion)GetProcAddress(hNtdll, "RtlGetVersion");
+	if (rtl_get_ver && rtl_get_ver(&osversion) == 0) {
+	    have_rtl_ver = 1;
+	}
+    }
+    if (!have_rtl_ver) {
+	GetVersionExW((OSVERSIONINFOW *)&osversion);
+    }
     windows_format_uname(osversion);
 }
 

@@ -2289,7 +2289,7 @@ basename(char *name)
 }
 #endif /* HAVE_BASENAME */
 
-#ifndef HAVE_CFMAKERAW
+#if !defined(HAVE_CFMAKERAW) && !defined(IS_MINGW)
 /*
    cfmakeraw function from nut-0.45.0 package
    common.c - common useful functions
@@ -3002,6 +3002,7 @@ pmSetProgname(const char *program)
 {
     __pmSetProgname(program);
 }
+#endif /* !IS_MINGW */
 
 /* real pmSetName */
 void
@@ -3035,6 +3036,7 @@ __pmShutdown(void)
     return code;
 }
 
+#if !defined(IS_MINGW)
 void *
 __pmMemoryMap(int fd, size_t sz, int writable)
 {

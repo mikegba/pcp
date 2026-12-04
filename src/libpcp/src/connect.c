@@ -217,12 +217,18 @@ is_local_connection(const char *hostname, __pmHashCtl *attrs)
     /* 
      * If attrs has PCP_ATTR_UNIXSOCK or PCP_ATTR_LOCAL
      * OR
-     * If hostname contains localhost
+     * If hostname is a known local loopback identifier
      *	We consider this a local connection and don't enforce CERT_REQD
      */
-    if (__pmHashSearch(PCP_ATTR_UNIXSOCK, attrs) || 
-	__pmHashSearch(PCP_ATTR_LOCAL, attrs) || 
-	strstr(hostname, "localhost"))
+    if (attrs && (__pmHashSearch(PCP_ATTR_UNIXSOCK, attrs) || 
+		  __pmHashSearch(PCP_ATTR_LOCAL, attrs)))
+	return 1;
+    if (hostname == NULL)
+	return 0;
+    if (strcmp(hostname, "localhost") == 0 ||
+	strcmp(hostname, "127.0.0.1") == 0 ||
+	strcmp(hostname, "::1") == 0 ||
+	strcmp(hostname, "[::1]") == 0)
 	return 1;
     return 0;
 }
