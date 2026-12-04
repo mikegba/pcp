@@ -35,6 +35,7 @@ jobs:
           - {platform: centos-stream8-container,  os: ubuntu-latest, experimental: false}
           - {platform: centos-stream9-container,  os: ubuntu-22.04, experimental: false}
           - {platform: centos-stream10-container, os: ubuntu-22.04, experimental: false}
+          - {platform: fedora42-mingw-container, os: ubuntu-22.04, experimental: true}
 # other platforms that may be used for testing in developer repos
 #          - {platform: debian12-container,        os: ubuntu-latest, experimental: false}
 #          - {platform: debian13-container,        os: ubuntu-latest, experimental: false}

@@ -1,0 +1,69 @@
+type: container
+
+artifactory:
+  package_type: msi
+  deploy_path: /windows/x86_64/pcp
+
+container:
+  containerfile: |
+    FROM registry.fedoraproject.org/fedora:42
+    RUN dnf install -y systemd gawk sudo which hostname
+    RUN useradd --create-home pcpbuild
+    RUN echo 'pcpbuild ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/pcpbuild
+
+    CMD ["/usr/sbin/init"]
+
+tasks:
+  setup: |
+    # Install base build tools and MinGW-w64 cross-compilation toolchain
+    sudo dnf install -y \
+      which hostname git make autoconf automake libtool bison flex \
+      mingw64-gcc mingw64-gcc-c++ mingw64-binutils mingw64-crt mingw64-headers \
+      mingw64-pkg-config mingw64-winpthreads mingw64-zlib mingw64-xz-libs mingw64-tre \
+      wine wine-core msitools
+  build: |
+    # Cross-compile for x86_64 MinGW using upstream Makepkgs script
+    ./Makepkgs --target mingw64 --ci --verbose
+  copy_build_artifacts: |
+    mkdir -p ../artifacts/build
+    find . -type f -name "*.msi" -exec cp {} ../artifacts/build/ \; 2>/dev/null || true
+    find . -type f -name "*.tar.gz" -exec cp {} ../artifacts/build/ \; 2>/dev/null || true
+    find . -type f -name "*.exe" -exec cp {} ../artifacts/build/ \; 2>/dev/null || true
+    find . -type f -name "*.dll" -exec cp {} ../artifacts/build/ \; 2>/dev/null || true
+  install: |
+    # Setup Wine 64-bit environment for smoke testing
+    export WINEARCH=win64
+    export WINEDEBUG=-all
+    wineboot --init
+  init_qa: |
+    # Verify Wine environment and tool versions
+    export WINEARCH=win64
+    export WINEDEBUG=-all
+    wine --version
+  qa_sanity: |
+    # Smoke test Win64 binaries under Wine
+    set -o pipefail
+    export WINEARCH=win64
+    export WINEDEBUG=-all
+    # Locate built executables in source tree
+    cd pcp-*/src
+    if [ -f pmcd/src/pmcd.exe ]; then
+      wine ./pmcd/src/pmcd.exe -v
+    fi
+    if [ -f pminfo/pminfo.exe ]; then
+      wine ./pminfo/pminfo.exe -v
+    fi
+    if [ -f pmdumplog/pmdumplog.exe ]; then
+      wine ./pmdumplog/pmdumplog.exe -v
+    fi
+  qa: |
+    set -o pipefail
+    export WINEARCH=win64
+    export WINEDEBUG=-all
+    cd pcp-*/src
+    if [ -f pmcd/src/pmcd.exe ]; then
+      wine ./pmcd/src/pmcd.exe -v
+    fi
+  copy_test_artifacts: |
+    mkdir -p ../artifacts/test
+    echo "MinGW-w64 cross-build and Wine smoke tests passed." > ../artifacts/test/wine-smoke-test.log

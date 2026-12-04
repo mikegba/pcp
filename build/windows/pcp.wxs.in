@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*"
+           Name="Performance Co-Pilot (@PACKAGE_VERSION@)"
+           Language="1033"
+           Version="@PACKAGE_VERSION@"
+           Manufacturer="Performance Co-Pilot Team"
+           UpgradeCode="4C5C0F6A-78D2-4E9A-8BD4-B1F7EC5C1E70">
+    <Package Description="Performance Co-Pilot (PCP) for Windows"
+             Comments="System Performance Analysis and Telemetry Toolkit"
+             Manufacturer="Performance Co-Pilot Team"
+             InstallerVersion="300"
+             Compressed="yes"
+             InstallScope="perMachine" />
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Performance Co-Pilot is already installed." />
+
+    <Media Id="1" Cabinet="pcp.cab" EmbedCab="yes" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="PCP_INSTALL_DIR" Name="Performance Co-Pilot">
+          <Directory Id="BIN_DIR" Name="bin">
+            <Component Id="PcpCoreBinaries" Guid="1942A871-3DB4-453A-9F7C-0C34B6811210" Win64="yes">
+              <File Id="pmcd.exe" Source="$(var.SourceDir)/bin/pmcd.exe" KeyPath="yes" />
+              <File Id="pminfo.exe" Source="$(var.SourceDir)/bin/pminfo.exe" />
+              <File Id="pmdumplog.exe" Source="$(var.SourceDir)/bin/pmdumplog.exe" />
+              <File Id="pmlogdump.exe" Source="$(var.SourceDir)/bin/pmlogdump.exe" />
+              <File Id="pmlogger.exe" Source="$(var.SourceDir)/bin/pmlogger.exe" />
+              <File Id="pmcpp.exe" Source="$(var.SourceDir)/bin/pmcpp.exe" />
+              <File Id="pmproxy.exe" Source="$(var.SourceDir)/bin/pmproxy.exe" />
+              <File Id="pcp_eventlog.exe" Source="$(var.SourceDir)/bin/pcp-eventlog.exe" />
+              <File Id="pcp_setevent.exe" Source="$(var.SourceDir)/bin/pcp-setevent.exe" />
+              <Environment Id="PCP_PATH_ENV" Action="set" Name="PATH" Part="last" System="yes" Value="[BIN_DIR]" />
+              <Environment Id="PCP_PATH_LIB_ENV" Action="set" Name="PATH" Part="last" System="yes" Value="[LIB_DIR]" />
+              <Environment Id="PCP_DIR_ENV" Action="set" Name="PCP_DIR" Part="all" System="yes" Value="[PCP_INSTALL_DIR]" />
+            </Component>
+            <Component Id="PcpServiceComponent" Guid="E3D7B001-A482-4CB8-812C-58E62886E181" Win64="yes">
+              <File Id="pcp_services.exe" Source="$(var.SourceDir)/bin/pcp-services.exe" KeyPath="yes" />
+              <ServiceInstall
+                  Id="ServiceInstallPmcd"
+                  Name="pmcd"
+                  DisplayName="Performance Metrics Collector Daemon (PCP)"
+                  Description="Performance Co-Pilot (PCP) collector daemon providing real-time system metrics capture"
+                  Type="ownProcess"
+                  Start="auto"
+                  ErrorControl="normal"
+                  Account="LocalSystem" />
+              <ServiceControl
+                  Id="ServiceControlPmcd"
+                  Name="pmcd"
+                  Start="install"
+                  Stop="both"
+                  Remove="uninstall"
+                  Wait="yes" />
+            </Component>
+          </Directory>
+          <Directory Id="LIB_DIR" Name="lib">
+            <Component Id="PcpLibraries" Guid="740529BC-8A46-4FCE-8F43-6B1B15E60234" Win64="yes">
+              <File Id="libpcp.dll" Source="$(var.SourceDir)/lib/libpcp.dll" KeyPath="yes" />
+              <File Id="libpcp_pmda.dll" Source="$(var.SourceDir)/lib/libpcp_pmda.dll" />
+              <File Id="libpcp_pmcd.dll" Source="$(var.SourceDir)/lib/libpcp_pmcd.dll" />
+              <File Id="libpcp_archive.dll" Source="$(var.SourceDir)/lib/libpcp_archive.dll" />
+              <File Id="libpcp_web.dll" Source="$(var.SourceDir)/lib/libpcp_web.dll" />
+              <File Id="libpcp_mmv.dll" Source="$(var.SourceDir)/lib/libpcp_mmv.dll" />
+              <File Id="libpcp_import.dll" Source="$(var.SourceDir)/lib/libpcp_import.dll" />
+              <File Id="libgcc_s_seh_1.dll" Source="$(var.SourceDir)/lib/libgcc_s_seh-1.dll" />
+              <File Id="libwinpthread_1.dll" Source="$(var.SourceDir)/lib/libwinpthread-1.dll" />
+              <File Id="liblzma_5.dll" Source="$(var.SourceDir)/lib/liblzma-5.dll" />
+              <File Id="libsystre_0.dll" Source="$(var.SourceDir)/lib/libsystre-0.dll" />
+              <File Id="libtre_5.dll" Source="$(var.SourceDir)/lib/libtre-5.dll" />
+            </Component>
+          </Directory>
+          <Directory Id="ETC_DIR" Name="etc">
+            <Component Id="PcpConfigComponent" Guid="D2C97E75-812B-4A73-A33E-6017E5E6E77A" Win64="yes">
+              <File Id="pcp.conf" Source="$(var.SourceDir)/etc/pcp.conf" KeyPath="yes" />
+              <File Id="pmcd.conf" Source="$(var.SourceDir)/etc/pmcd.conf" />
+              <Environment Id="PCP_CONF_ENV" Action="set" Name="PCP_CONF" Part="all" System="yes" Value="[ETC_DIR]pcp.conf" />
+            </Component>
+          </Directory>
+          <Directory Id="VAR_DIR" Name="var">
+            <Directory Id="PMNS_DIR" Name="pmns">
+              <Component Id="PcpPmnsComponent" Guid="418EFA20-53D2-48F8-9BF4-BD3BE5EEA31F" Win64="yes">
+                <File Id="pmns_root" Source="$(var.SourceDir)/var/pmns/root" KeyPath="yes" />
+                <File Id="pmns_root_windows" Source="$(var.SourceDir)/var/pmns/root_windows" />
+              </Component>
+            </Directory>
+          </Directory>
+          <Directory Id="PMDAS_DIR" Name="pmdas">
+            <Directory Id="WINDOWS_PMDA_DIR" Name="windows">
+              <Component Id="WindowsPmdaComponent" Guid="F979A078-BC8A-4217-A964-15967268841B" Win64="yes">
+                <File Id="pmda_windows.dll" Source="$(var.SourceDir)/pmdas/windows/pmda_windows.dll" KeyPath="yes" />
+                <File Id="pdhlist.exe" Source="$(var.SourceDir)/pmdas/windows/pdhlist.exe" />
+                <File Id="root_windows" Source="$(var.SourceDir)/pmdas/windows/root_windows" />
+                <File Id="domain.h" Source="$(var.SourceDir)/pmdas/windows/domain.h" />
+                <File Id="help.dir" Source="$(var.SourceDir)/pmdas/windows/help.dir" />
+                <File Id="help.pag" Source="$(var.SourceDir)/pmdas/windows/help.pag" />
+              </Component>
+            </Directory>
+          </Directory>
+          <Directory Id="MANIFEST_DIR" Name="manifests">
+            <Component Id="PcpManifestComponent" Guid="A3E54C21-817B-4E38-A932-5F2D9B387C11" Win64="yes">
+              <File Id="pcp.manifest" Source="$(var.SourceDir)/manifests/pcp.manifest" KeyPath="yes" />
+            </Component>
+          </Directory>
+        </Directory>
+      </Directory>
+    </Directory>
+
+    <Feature Id="Complete" Title="Performance Co-Pilot Core" Level="1">
+      <ComponentRef Id="PcpCoreBinaries" />
+      <ComponentRef Id="PcpServiceComponent" />
+      <ComponentRef Id="PcpLibraries" />
+      <ComponentRef Id="PcpConfigComponent" />
+      <ComponentRef Id="PcpPmnsComponent" />
+      <ComponentRef Id="WindowsPmdaComponent" />
+      <ComponentRef Id="PcpManifestComponent" />
+    </Feature>
+  </Product>
+</Wix>
