@@ -1,0 +1,10 @@
+domain.h
+exports
+pmda_sockets.dll
+pmdasockets.exe
+pmdasockets
+root_sockets
+help.dir
+help.pag
+*.o
+*.log

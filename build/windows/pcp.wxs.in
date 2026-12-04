@@ -83,6 +83,7 @@
               <Component Id="PcpPmnsComponent" Guid="418EFA20-53D2-48F8-9BF4-BD3BE5EEA31F" Win64="yes">
                 <File Id="pmns_root" Source="$(var.SourceDir)/var/pmns/root" KeyPath="yes" />
                 <File Id="pmns_root_windows" Source="$(var.SourceDir)/var/pmns/root_windows" />
+                <File Id="pmns_root_sockets" Source="$(var.SourceDir)/var/pmns/root_sockets" />
               </Component>
             </Directory>
           </Directory>
@@ -95,6 +96,17 @@
                 <File Id="domain.h" Source="$(var.SourceDir)/pmdas/windows/domain.h" />
                 <File Id="help.dir" Source="$(var.SourceDir)/pmdas/windows/help.dir" />
                 <File Id="help.pag" Source="$(var.SourceDir)/pmdas/windows/help.pag" />
+              </Component>
+            </Directory>
+            <Directory Id="SOCKETS_PMDA_DIR" Name="sockets">
+              <Component Id="SocketsPmdaComponent" Guid="8E41C92A-5B3D-4E19-9A62-3D7C8F102E45" Win64="yes">
+                <File Id="pmda_sockets.dll" Source="$(var.SourceDir)/pmdas/sockets/pmda_sockets.dll" KeyPath="yes" />
+                <File Id="pmdasockets.exe" Source="$(var.SourceDir)/pmdas/sockets/pmdasockets.exe" />
+                <File Id="root_sockets" Source="$(var.SourceDir)/pmdas/sockets/root_sockets" />
+                <File Id="sockets_domain.h" Source="$(var.SourceDir)/pmdas/sockets/domain.h" />
+                <File Id="sockets_help.dir" Source="$(var.SourceDir)/pmdas/sockets/help.dir" />
+                <File Id="sockets_help.pag" Source="$(var.SourceDir)/pmdas/sockets/help.pag" />
+                <File Id="sockets_filter.conf" Source="$(var.SourceDir)/pmdas/sockets/filter.conf" />
               </Component>
             </Directory>
           </Directory>
@@ -114,6 +126,7 @@
       <ComponentRef Id="PcpConfigComponent" />
       <ComponentRef Id="PcpPmnsComponent" />
       <ComponentRef Id="WindowsPmdaComponent" />
+      <ComponentRef Id="SocketsPmdaComponent" />
       <ComponentRef Id="PcpManifestComponent" />
     </Feature>
   </Product>

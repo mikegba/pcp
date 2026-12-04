@@ -18,7 +18,7 @@ pack_pcp : pcp.wxs
 	DIST_DIR=$${DIST_ROOT:-$$HERE/../..}; \
 	STAGE_DIR="$$HERE/stage"; \
 	rm -rf "$$STAGE_DIR"; \
-	mkdir -p "$$STAGE_DIR/bin" "$$STAGE_DIR/lib" "$$STAGE_DIR/etc" "$$STAGE_DIR/var/pmns" "$$STAGE_DIR/pmdas/windows" "$$STAGE_DIR/manifests"; \
+	mkdir -p "$$STAGE_DIR/bin" "$$STAGE_DIR/lib" "$$STAGE_DIR/etc" "$$STAGE_DIR/var/pmns" "$$STAGE_DIR/pmdas/windows" "$$STAGE_DIR/pmdas/sockets" "$$STAGE_DIR/manifests"; \
 	cp "$$HERE/pcp.manifest" "$$STAGE_DIR/manifests/pcp.manifest"; \
 	cp "$$HERE/pcp.conf" "$$STAGE_DIR/etc/pcp.conf"; \
 	cp "$$HERE/pmcd.conf" "$$STAGE_DIR/etc/pmcd.conf"; \
@@ -61,7 +61,7 @@ pack_pcp : pcp.wxs
 	    fi; \
 	done; \
 	for f in pmda_windows.dll pdhlist.exe root_windows domain.h help.dir help.pag; do \
-	    src=`find "$$DIST_DIR" -name "$$f" 2>/dev/null | head -n 1`; \
+	    src=`find "$$DIST_DIR" -path "*/windows/$$f" 2>/dev/null | head -n 1`; \
 	    if test -z "$$src" && test -f "$$HERE/../../src/pmdas/windows/$$f"; then \
 	        src="$$HERE/../../src/pmdas/windows/$$f"; \
 	    fi; \
@@ -69,9 +69,25 @@ pack_pcp : pcp.wxs
 	        cp "$$src" "$$STAGE_DIR/pmdas/windows/"; \
 	    fi; \
 	done; \
+	for f in pmda_sockets.dll pmdasockets.exe root_sockets domain.h help.dir help.pag filter.conf; do \
+	    src=`find "$$DIST_DIR" -path "*/windows_sockets/$$f" -o -path "*/sockets/$$f" 2>/dev/null | head -n 1`; \
+	    if test -z "$$src" && test -f "$$HERE/../../src/pmdas/windows_sockets/$$f"; then \
+	        src="$$HERE/../../src/pmdas/windows_sockets/$$f"; \
+	    fi; \
+	    if test -n "$$src" && test -f "$$src"; then \
+	        cp "$$src" "$$STAGE_DIR/pmdas/sockets/"; \
+	    fi; \
+	done; \
 	if test -f "$$STAGE_DIR/pmdas/windows/root_windows"; then \
 	    cp "$$STAGE_DIR/pmdas/windows/root_windows" "$$STAGE_DIR/var/pmns/root_windows"; \
 	    cp "$$STAGE_DIR/pmdas/windows/root_windows" "$$STAGE_DIR/var/pmns/root"; \
+	fi; \
+	if test -f "$$STAGE_DIR/pmdas/sockets/root_sockets"; then \
+	    cp "$$STAGE_DIR/pmdas/sockets/root_sockets" "$$STAGE_DIR/var/pmns/root_sockets"; \
+	    if test -f "$$STAGE_DIR/var/pmns/root_windows"; then \
+	        sed -e '/^network {/,/^}/ s/^\([ 	]*tcp\)\r*$$/\1\n    persocket/' "$$STAGE_DIR/var/pmns/root_windows" > "$$STAGE_DIR/var/pmns/root"; \
+	        sed -n '/^network\.persocket {/,\$$p' "$$STAGE_DIR/pmdas/sockets/root_sockets" >> "$$STAGE_DIR/var/pmns/root"; \
+	    fi; \
 	fi; \
 	WIXL_BIN=$${WIXL:-`command -v wixl 2>/dev/null`}; \
 	if test -n "$$WIXL_BIN" && test -x "$$WIXL_BIN"; then \

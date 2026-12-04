@@ -27,7 +27,7 @@ CPMDAS = root pmcd pmimport \
 	lustrecomm infiniband logger bash systemd \
 	gfs2 jbd2 cifs nvidia resctrl perfevent \
 	dm pipe openbsd docker smart podman statsd \
-	hacluster linux_sockets denki bpf overhead \
+	hacluster linux_sockets windows_sockets denki bpf overhead \
 	farm amdgpu btrfs valkey
 
 PLPMDAS = bonding netfilter zimbra postgresql \
