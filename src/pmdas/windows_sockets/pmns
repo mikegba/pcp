@@ -68,6 +68,12 @@ network.persocket {
     rcv_ssthresh	SOCKETS:1:54
     minrtt		SOCKETS:1:55
     notsent		SOCKETS:1:56
+    rto			SOCKETS:1:26
+    backoff		SOCKETS:1:27
+    lost		SOCKETS:1:28
+    unacked		SOCKETS:1:29
+    rwnd_limited	SOCKETS:1:30
+    retrans		SOCKETS:1:31
 
     /* non-leaves */
     timer

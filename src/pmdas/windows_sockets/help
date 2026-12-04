@@ -142,6 +142,18 @@ slow start.
 
 @ network.persocket.notsent unsent data bytes that are still buffered
 
+@ network.persocket.rto TCP retransmission timeout in milliseconds
+
+@ network.persocket.backoff current exponential retransmission backoff count
+
+@ network.persocket.lost count of lost or retransmitted segments
+
+@ network.persocket.unacked count of unacknowledged in-flight segments
+
+@ network.persocket.rwnd_limited time spent receiver-window limited in milliseconds
+
+@ network.persocket.retrans current and total retransmissions formatted as cur/total
+
 @ network.persocket.timer.str the 'timer:' string
 Format is <timer_name>,<expire_time>,<retrans>. See also network.persocket.timer.name,
 network.persocket.timer.expire_str and network.persocket.timer.retrans.

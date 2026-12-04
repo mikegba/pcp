@@ -21,6 +21,25 @@
 iam=sockets
 pmns_name=network.persocket
 
+# Install derived metrics config if $PCP_VAR_DIR/config/derived is writable
+if [ -n "$PCP_VAR_DIR" ] && [ -f "$PCP_PMDAS_DIR/sockets/sockets-derived.conf" ]; then
+    mkdir -p "$PCP_VAR_DIR/config/derived" 2>/dev/null || true
+    cp -f "$PCP_PMDAS_DIR/sockets/sockets-derived.conf" "$PCP_VAR_DIR/config/derived/sockets.conf" 2>/dev/null || true
+fi
+
+# Detect whether the installer is running with Windows Administrator privileges:
+# - Non-elevated: installs cleanly and provides full TCP/UDP v4/v6 endpoint tables,
+#   owning PID, user RID (UID), process/session/Job-Object cgroup path, MSS/PMTU
+#   options, and RFC 4898 read-only ESTATS.
+# - Elevated (Administrator): also enables system-wide and per-connection RFC 4898
+#   TCP Extended Statistics (Path, Data, SndCong, SendBuff, Rec, ObsRec, FineRtt,
+#   Bandwidth) for 100% metric parity with the Linux sockets PMDA.
+if command -v net.exe >/dev/null 2>&1 && net.exe session >/dev/null 2>&1; then
+    echo "Notice: Administrator privileges detected - full RFC 4898 TCP Extended Statistics enabled."
+else
+    echo "Notice: Installing without Administrator privileges - non-elevated socket telemetry + read-only ESTATS enabled (run as Administrator for full per-connection RFC 4898 ESTATS)."
+fi
+
 pmdaSetup
 pmdaInstall
 

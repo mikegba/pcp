@@ -304,6 +304,42 @@ pmdaMetric metrictable[] = {
 	    PM_TYPE_U32, SOCKETS_INDOM, PM_SEM_INSTANT,
 	    PMDA_PMUNITS(1,0,0,PM_SPACE_BYTE,0,0) }},
 
+    { /* network.persocket.rto */
+	.m_user = OFFSET(ss_stats_t, rto),
+	.m_desc = { PMDA_PMID(CLUSTER_SS, 26),
+	    PM_TYPE_DOUBLE, SOCKETS_INDOM, PM_SEM_INSTANT,
+	    PMDA_PMUNITS(0,1,0,0,PM_TIME_MSEC,0) }},
+
+    { /* network.persocket.backoff */
+	.m_user = OFFSET(ss_stats_t, backoff),
+	.m_desc = { PMDA_PMID(CLUSTER_SS, 27),
+	    PM_TYPE_32, SOCKETS_INDOM, PM_SEM_INSTANT,
+	    PMDA_PMUNITS(0,0,1,0,0,PM_COUNT_ONE) }},
+
+    { /* network.persocket.lost */
+	.m_user = OFFSET(ss_stats_t, lost),
+	.m_desc = { PMDA_PMID(CLUSTER_SS, 28),
+	    PM_TYPE_32, SOCKETS_INDOM, PM_SEM_INSTANT,
+	    PMDA_PMUNITS(0,0,1,0,0,PM_COUNT_ONE) }},
+
+    { /* network.persocket.unacked */
+	.m_user = OFFSET(ss_stats_t, unacked),
+	.m_desc = { PMDA_PMID(CLUSTER_SS, 29),
+	    PM_TYPE_32, SOCKETS_INDOM, PM_SEM_INSTANT,
+	    PMDA_PMUNITS(0,0,1,0,0,PM_COUNT_ONE) }},
+
+    { /* network.persocket.rwnd_limited */
+	.m_user = OFFSET(ss_stats_t, rwnd_limited),
+	.m_desc = { PMDA_PMID(CLUSTER_SS, 30),
+	    PM_TYPE_U64, SOCKETS_INDOM, PM_SEM_COUNTER,
+	    PMDA_PMUNITS(0,1,0,0,PM_TIME_MSEC,0) }},
+
+    { /* network.persocket.retrans */
+	.m_user = OFFSET(ss_stats_t, retrans_str),
+	.m_desc = { PMDA_PMID(CLUSTER_SS, 31),
+	    PM_TYPE_STRING, SOCKETS_INDOM, PM_SEM_DISCRETE,
+	    PMDA_PMUNITS(0,0,0,0,0,0) }},
+
     { /* network.persocket.timer.str */
 	.m_user = OFFSET(ss_stats_t, timer_str),
 	.m_desc = { PMDA_PMID(CLUSTER_SS, 70),

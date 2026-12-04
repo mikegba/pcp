@@ -90,6 +90,15 @@ typedef struct ss_stats {
     __int32_t		rcv_ssthresh;
     double		minrtt;
     __uint32_t		notsent;
+    /* Internal tracking fields for inter-sample activity timestamps (ms) */
+    __uint64_t		_last_active_tick;
+    __uint64_t		_last_snd_tick;
+    __uint64_t		_last_rcv_tick;
+    __uint64_t		_last_ack_tick;
+    __uint32_t		_prev_segs_out;
+    __uint32_t		_prev_segs_in;
+    __uint64_t		_prev_bytes_acked;
+    int			_has_prev_sample;
 } ss_stats_t;
 
 extern int ss_refresh(int);

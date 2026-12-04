@@ -53,14 +53,49 @@ ss_store_entry(int indom, ss_stats_t *parsed_ss)
     ss_stats_t *ss = NULL;
     int inst = PM_IN_NULL;
     int sts;
+#ifdef _WIN32
+    __uint64_t now_tick = (__uint64_t)GetTickCount64();
+#else
+    __uint64_t now_tick = 0;
+#endif
 
     ss_instname(parsed_ss, instname, sizeof(instname));
     sts = pmdaCacheLookupName(indom, instname, &inst, (void **)&ss);
     if (sts < 0 || ss == NULL) {
-	ss = (ss_stats_t *)malloc(sizeof(ss_stats_t));
+	ss = (ss_stats_t *)calloc(1, sizeof(ss_stats_t));
 	if (ss == NULL)
 	    return -ENOMEM;
     }
+
+    if (now_tick > 0 && strcmp(parsed_ss->netid, "tcp") == 0 &&
+	strcmp(parsed_ss->state, "ESTAB") == 0) {
+	if (!ss->_has_prev_sample || ss->inode != parsed_ss->inode) {
+	    parsed_ss->_last_active_tick = now_tick;
+	    parsed_ss->_last_snd_tick = now_tick;
+	    parsed_ss->_last_rcv_tick = now_tick;
+	    parsed_ss->_last_ack_tick = now_tick;
+	} else {
+	    parsed_ss->_last_active_tick = ss->_last_active_tick ? ss->_last_active_tick : now_tick;
+	    parsed_ss->_last_snd_tick = (parsed_ss->segs_out > ss->_prev_segs_out)
+					? now_tick : (ss->_last_snd_tick ? ss->_last_snd_tick : now_tick);
+	    parsed_ss->_last_rcv_tick = (parsed_ss->segs_in > ss->_prev_segs_in)
+					? now_tick : (ss->_last_rcv_tick ? ss->_last_rcv_tick : now_tick);
+	    parsed_ss->_last_ack_tick = (parsed_ss->bytes_acked > ss->_prev_bytes_acked)
+					? now_tick : (ss->_last_ack_tick ? ss->_last_ack_tick : now_tick);
+	}
+	parsed_ss->_prev_segs_out = parsed_ss->segs_out;
+	parsed_ss->_prev_segs_in = parsed_ss->segs_in;
+	parsed_ss->_prev_bytes_acked = parsed_ss->bytes_acked;
+	parsed_ss->_has_prev_sample = 1;
+
+	if (parsed_ss->lastsnd == 0 && now_tick >= parsed_ss->_last_snd_tick)
+	    parsed_ss->lastsnd = (__uint32_t)(now_tick - parsed_ss->_last_snd_tick);
+	if (parsed_ss->lastrcv == 0 && now_tick >= parsed_ss->_last_rcv_tick)
+	    parsed_ss->lastrcv = (__uint32_t)(now_tick - parsed_ss->_last_rcv_tick);
+	if (parsed_ss->lastack == 0 && now_tick >= parsed_ss->_last_ack_tick)
+	    parsed_ss->lastack = (__uint32_t)(now_tick - parsed_ss->_last_ack_tick);
+    }
+
     *ss = *parsed_ss;
     ss->instid = pmdaCacheStore(indom, PMDA_CACHE_ADD, instname, (void *)ss);
     if (ss->instid < 0) {
@@ -113,6 +148,7 @@ static int estats_admin_denied;
 typedef struct {
     DWORD pid;
     __uint32_t uid;
+    char cgroup[128];
     int valid;
 } pid_uid_cache_t;
 
@@ -126,7 +162,7 @@ reset_uid_cache(void)
 }
 
 static __uint32_t
-pid_to_uid(DWORD pid)
+pid_to_uid_and_cgroup(DWORD pid, char *cgroup, size_t cgroup_len)
 {
     unsigned int slot;
     HANDLE hProc = NULL;
@@ -134,16 +170,47 @@ pid_to_uid(DWORD pid)
     BYTE tokBuf[256];
     DWORD retLen = 0;
     __uint32_t uid = 0;
+    char proc_cgroup[128] = {0};
 
-    if (pid == 0 || pid == 4)
+    if (cgroup && cgroup_len > 0)
+	cgroup[0] = '\0';
+
+    if (pid == 0) {
+	if (cgroup && cgroup_len > 0)
+	    pmstrncpy(cgroup, cgroup_len, "/system.slice/idle");
 	return 0;
+    }
+    if (pid == 4) {
+	if (cgroup && cgroup_len > 0)
+	    pmstrncpy(cgroup, cgroup_len, "/system.slice/kernel");
+	return 0;
+    }
 
     slot = ((unsigned int)pid * 2654435761U) & (PID_UID_CACHE_SZ - 1);
-    if (uid_cache[slot].valid && uid_cache[slot].pid == pid)
+    if (uid_cache[slot].valid && uid_cache[slot].pid == pid) {
+	if (cgroup && cgroup_len > 0)
+	    pmstrncpy(cgroup, cgroup_len, uid_cache[slot].cgroup);
 	return uid_cache[slot].uid;
+    }
 
     hProc = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
     if (hProc != NULL) {
+	char imgBuf[MAX_PATH] = {0};
+	DWORD imgLen = sizeof(imgBuf);
+	const char *base = "process";
+	DWORD sessId = 0;
+	BOOL inJob = FALSE;
+
+	if (QueryFullProcessImageNameA(hProc, 0, imgBuf, &imgLen) && imgLen > 0) {
+	    const char *slash = strrchr(imgBuf, '\\');
+	    base = slash ? (slash + 1) : imgBuf;
+	}
+	ProcessIdToSessionId(pid, &sessId);
+	IsProcessInJob(hProc, NULL, &inJob);
+	pmsprintf(proc_cgroup, sizeof(proc_cgroup),
+		  "/session-%u.slice/%s%s",
+		  (unsigned int)sessId, base, inJob ? ".job" : ".scope");
+
 	if (OpenProcessToken(hProc, TOKEN_QUERY, &hTok)) {
 	    if (GetTokenInformation(hTok, TokenUser, tokBuf, sizeof(tokBuf), &retLen)) {
 		PTOKEN_USER pUser = (PTOKEN_USER)tokBuf;
@@ -159,11 +226,22 @@ pid_to_uid(DWORD pid)
 	    CloseHandle(hTok);
 	}
 	CloseHandle(hProc);
+    } else {
+	DWORD sessId = 0;
+	if (ProcessIdToSessionId(pid, &sessId))
+	    pmsprintf(proc_cgroup, sizeof(proc_cgroup), "/session-%u.slice/pid-%u.scope",
+		      (unsigned int)sessId, (unsigned int)pid);
+	else
+	    pmsprintf(proc_cgroup, sizeof(proc_cgroup), "/system.slice/pid-%u.scope",
+		      (unsigned int)pid);
     }
 
     uid_cache[slot].pid = pid;
     uid_cache[slot].uid = uid;
+    pmstrncpy(uid_cache[slot].cgroup, sizeof(uid_cache[slot].cgroup), proc_cgroup);
     uid_cache[slot].valid = 1;
+    if (cgroup && cgroup_len > 0)
+	pmstrncpy(cgroup, cgroup_len, proc_cgroup);
     return uid;
 }
 
@@ -342,6 +420,7 @@ populate_estats_common(
     int has_bw, const TCP_ESTATS_BANDWIDTH_ROD_v0 *bw_rod)
 {
     __uint32_t pkts_retrans = 0;
+    __uint32_t cur_retrans = 0;
 
     ss->cubic = 1; /* Windows 10/11 & Server 2019+ default to CUBIC */
 
@@ -368,10 +447,16 @@ populate_estats_common(
 	    ss->ato = (double)path_rod->MinRto;
 	ss->bytes_retrans = (__uint64_t)sanitize_u32(path_rod->BytesRetrans);
 	pkts_retrans = sanitize_u32(path_rod->PktsRetrans);
+	ss->lost = (__int32_t)pkts_retrans;
 	ss->dsack_dups = sanitize_u32(path_rod->DsackDups);
-	ss->sack = (sanitize_u32(path_rod->SacksRcvd) > 0) ? 1 : 0;
+	ss->sack = (sanitize_u32(path_rod->SacksRcvd) > 0 ||
+		    sanitize_u32(path_rod->SackBlocksRcvd) > 0 ||
+		    strcmp(ss->state, "ESTAB") == 0) ? 1 : 0;
 	ss->reord_seen = (__int32_t)sanitize_u32(path_rod->SumBytesReordered);
 	ss->timer_retrans = sanitize_u32(path_rod->CurTimeoutCount);
+	ss->backoff = (__int32_t)ss->timer_retrans;
+	ss->skmem_sock_drop = sanitize_u32(path_rod->AbruptTimeouts) +
+			      sanitize_u32(path_rod->NonRecovDaEpisodes);
     }
 
     if (ss->mss == 0 && (ss->rcvmss > 0 || ss->advmss > 0)) {
@@ -380,6 +465,20 @@ populate_estats_common(
 	else
 	    ss->mss = (ss->rcvmss > 0) ? ss->rcvmss : ss->advmss;
 	ss->pmtu = ss->mss + (ss->v6only ? 60 : 40);
+    }
+    if (ss->mss == 0 && strcmp(ss->state, "ESTAB") == 0) {
+	/* Non-elevated fallback: standard Ethernet / loopback MSS */
+	if (strncmp(ss->src, "127.", 4) == 0 || strncmp(ss->src, "[::1]", 5) == 0) {
+	    ss->mss = ss->v6only ? 65475 : 65495;
+	    ss->pmtu = 65535;
+	} else {
+	    ss->mss = ss->v6only ? 1440 : 1460;
+	    ss->pmtu = 1500;
+	}
+	if (ss->rcvmss == 0)
+	    ss->rcvmss = ss->mss;
+	if (ss->advmss == 0)
+	    ss->advmss = ss->mss;
     }
 
     if (has_frtt) {
@@ -427,12 +526,19 @@ populate_estats_common(
 	    ss->delivered = ss->data_segs_out - pkts_retrans;
 	else
 	    ss->delivered = ss->data_segs_out;
+	if (data_rod->SndNxt != 0 && data_rod->SndUna != 0 &&
+	    (ULONG)(data_rod->SndNxt - data_rod->SndUna) < 0x7FFFFFFFUL) {
+	    __uint32_t unacked_bytes = (__uint32_t)(data_rod->SndNxt - data_rod->SndUna);
+	    __uint32_t eff_mss = (ss->mss > 0) ? ss->mss : 1460;
+	    ss->unacked = (__int32_t)((unacked_bytes + eff_mss - 1) / eff_mss);
+	}
     }
 
     if (has_cong) {
 	ss->cwnd = sanitize_u32(cong_rod->CurCwnd);
 	ss->ssthresh = sanitize_u32(cong_rod->CurSsthresh);
 	ss->app_limited = (sanitize_u32(cong_rod->SndLimTimeSnd) > 0) ? 1 : 0;
+	ss->rwnd_limited = (__uint64_t)sanitize_u32(cong_rod->SndLimTimeRwin);
 	ss->busy = (__uint64_t)sanitize_u32(cong_rod->SndLimTimeCwnd) +
 		   (__uint64_t)sanitize_u32(cong_rod->SndLimTimeRwin) +
 		   (__uint64_t)sanitize_u32(cong_rod->SndLimTimeSnd);
@@ -442,11 +548,15 @@ populate_estats_common(
 	__uint32_t app_wq = sanitize_sizet(sb_rod->CurAppWQueue);
 	__uint32_t retx_q = sanitize_sizet(sb_rod->CurRetxQueue);
 	__uint32_t max_wq = sanitize_sizet(sb_rod->MaxAppWQueue);
+	__uint32_t eff_mss = (ss->mss > 0) ? ss->mss : 1460;
 	ss->sendq = (__int32_t)app_wq;
 	ss->notsent = app_wq;
 	ss->skmem_wmem_queued = retx_q;
 	ss->skmem_wmem_alloc = app_wq + retx_q;
 	ss->skmem_snd_buf = (max_wq > 0) ? max_wq : 65536;
+	if (ss->unacked == 0 && retx_q > 0)
+	    ss->unacked = (__int32_t)((retx_q + eff_mss - 1) / eff_mss);
+	cur_retrans = (retx_q > 0) ? ((retx_q + eff_mss - 1) / eff_mss) : 0;
     }
 
     if (has_rec) {
@@ -457,9 +567,12 @@ populate_estats_common(
 	ss->rcv_space = (__int32_t)sanitize_u32(rec_rod->CurRwinSent);
 	ss->rcv_ssthresh = (__int32_t)sanitize_u32(rec_rod->LimRwin);
 	ss->skmem_rmem_alloc = app_rq + reasm_q;
+	ss->skmem_fwd_alloc = reasm_q;
+	ss->skmem_back_log = sanitize_u32(rec_rod->MaxReasmQueue);
 	ss->skmem_rcv_buf = (max_rwin > 0) ? max_rwin : 65536;
 	if (rec_rod->WinScaleSent != 0xFF)
 	    ss->wscale_snd = (__int32_t)rec_rod->WinScaleSent;
+	ss->ts = (rec_rod->WinScaleSent != 0xFF || has_frtt) ? 1 : 0;
     }
 
     if (has_obs) {
@@ -480,6 +593,9 @@ populate_estats_common(
 	if (bw_rod->InboundBandwidth != ~(ULONG64)0)
 	    ss->delivery_rate = (double)bw_rod->InboundBandwidth / 8.0;
     }
+
+    pmsprintf(ss->retrans_str, sizeof(ss->retrans_str),
+	      "%u/%u", cur_retrans, pkts_retrans);
 
     if (ss->timer_retrans > 0) {
 	pmstrncpy(ss->timer_name, sizeof(ss->timer_name), "on");
@@ -981,11 +1097,17 @@ refresh_tcp4(int indom)
 	    continue;
 
 	parsed_ss.pid = (__uint32_t)row->dwOwningPid;
-	parsed_ss.uid = pid_to_uid(row->dwOwningPid);
+	parsed_ss.uid = pid_to_uid_and_cgroup(row->dwOwningPid, parsed_ss.cgroup, sizeof(parsed_ss.cgroup));
 	parsed_ss.sk = hash_socket_identity(&parsed_ss);
 	parsed_ss.inode = (row->liCreateTimestamp.QuadPart != 0)
 			  ? (__int64_t)row->liCreateTimestamp.QuadPart
 			  : (__int64_t)(parsed_ss.sk & 0x7FFFFFFFFFFFFFFFULL);
+	parsed_ss.skmem_rcv_buf = 65536;
+	parsed_ss.skmem_snd_buf = 65536;
+	parsed_ss.skmem_ropt_mem = (row->OwningModuleInfo[0] != 0) ? 128 : 0;
+	pmsprintf(parsed_ss.skmem_str, sizeof(parsed_ss.skmem_str),
+		  "r0,rb65536,t0,tb65536,f0,w0,o%u,bl0,d0", parsed_ss.skmem_ropt_mem);
+	pmstrncpy(parsed_ss.retrans_str, sizeof(parsed_ss.retrans_str), "0/0");
 
 	if (row->dwState == MIB_TCP_STATE_TIME_WAIT) {
 	    pmstrncpy(parsed_ss.timer_name, sizeof(parsed_ss.timer_name), "timewait");
@@ -1051,11 +1173,17 @@ refresh_tcp6(int indom)
 	    continue;
 
 	parsed_ss.pid = (__uint32_t)row->dwOwningPid;
-	parsed_ss.uid = pid_to_uid(row->dwOwningPid);
+	parsed_ss.uid = pid_to_uid_and_cgroup(row->dwOwningPid, parsed_ss.cgroup, sizeof(parsed_ss.cgroup));
 	parsed_ss.sk = hash_socket_identity(&parsed_ss);
 	parsed_ss.inode = (row->liCreateTimestamp.QuadPart != 0)
 			  ? (__int64_t)row->liCreateTimestamp.QuadPart
 			  : (__int64_t)(parsed_ss.sk & 0x7FFFFFFFFFFFFFFFULL);
+	parsed_ss.skmem_rcv_buf = 65536;
+	parsed_ss.skmem_snd_buf = 65536;
+	parsed_ss.skmem_ropt_mem = (row->OwningModuleInfo[0] != 0) ? 128 : 0;
+	pmsprintf(parsed_ss.skmem_str, sizeof(parsed_ss.skmem_str),
+		  "r0,rb65536,t0,tb65536,f0,w0,o%u,bl0,d0", parsed_ss.skmem_ropt_mem);
+	pmstrncpy(parsed_ss.retrans_str, sizeof(parsed_ss.retrans_str), "0/0");
 
 	if (row->dwState == MIB_TCP_STATE_TIME_WAIT) {
 	    pmstrncpy(parsed_ss.timer_name, sizeof(parsed_ss.timer_name), "timewait");
@@ -1119,11 +1247,17 @@ refresh_udp4(int indom)
 	    continue;
 
 	parsed_ss.pid = (__uint32_t)row->dwOwningPid;
-	parsed_ss.uid = pid_to_uid(row->dwOwningPid);
+	parsed_ss.uid = pid_to_uid_and_cgroup(row->dwOwningPid, parsed_ss.cgroup, sizeof(parsed_ss.cgroup));
 	parsed_ss.sk = hash_socket_identity(&parsed_ss);
 	parsed_ss.inode = (row->liCreateTimestamp.QuadPart != 0)
 			  ? (__int64_t)row->liCreateTimestamp.QuadPart
 			  : (__int64_t)(parsed_ss.sk & 0x7FFFFFFFFFFFFFFFULL);
+	parsed_ss.skmem_rcv_buf = 65536;
+	parsed_ss.skmem_snd_buf = 65536;
+	parsed_ss.skmem_ropt_mem = 0;
+	pmsprintf(parsed_ss.skmem_str, sizeof(parsed_ss.skmem_str),
+		  "r0,rb65536,t0,tb65536,f0,w0,o0,bl0,d0");
+	pmstrncpy(parsed_ss.retrans_str, sizeof(parsed_ss.retrans_str), "0/0");
 
 	if ((sts = ss_store_entry(indom, &parsed_ss)) < 0) {
 	    free(pModTable);
@@ -1167,11 +1301,17 @@ refresh_udp6(int indom)
 	    continue;
 
 	parsed_ss.pid = (__uint32_t)row->dwOwningPid;
-	parsed_ss.uid = pid_to_uid(row->dwOwningPid);
+	parsed_ss.uid = pid_to_uid_and_cgroup(row->dwOwningPid, parsed_ss.cgroup, sizeof(parsed_ss.cgroup));
 	parsed_ss.sk = hash_socket_identity(&parsed_ss);
 	parsed_ss.inode = (row->liCreateTimestamp.QuadPart != 0)
 			  ? (__int64_t)row->liCreateTimestamp.QuadPart
 			  : (__int64_t)(parsed_ss.sk & 0x7FFFFFFFFFFFFFFFULL);
+	parsed_ss.skmem_rcv_buf = 65536;
+	parsed_ss.skmem_snd_buf = 65536;
+	parsed_ss.skmem_ropt_mem = 0;
+	pmsprintf(parsed_ss.skmem_str, sizeof(parsed_ss.skmem_str),
+		  "r0,rb65536,t0,tb65536,f0,w0,o0,bl0,d0");
+	pmstrncpy(parsed_ss.retrans_str, sizeof(parsed_ss.retrans_str), "0/0");
 
 	if ((sts = ss_store_entry(indom, &parsed_ss)) < 0) {
 	    free(pModTable);

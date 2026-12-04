@@ -35,6 +35,8 @@ LLDLIBS		= $(PCP_PMDALIB) -liphlpapi -lws2_32 -ladvapi32
 
 SCRIPTS		= Install Remove
 CONF		= filter.conf
+DERIVED_CONF	= sockets-derived.conf
+DERIVED_DIR	= $(PCP_VAR_DIR)/config/derived
 VERSION_SCRIPT	= exports
 LDIRT		= root_sockets domain.h $(VERSION_SCRIPT) $(IAM).log \
 		  $(EXTRATARGETS) $(CMDTARGET) $(LIBTARGET)
@@ -55,7 +57,9 @@ install: default
 	$(INSTALL) -m 755 -d $(PMDAADMDIR)
 	$(INSTALL) -m 755 -d $(PMDATMPDIR)
 	$(INSTALL) -m 755 -d $(PMDACONFIG)
+	$(INSTALL) -m 755 -d $(DERIVED_DIR)
 	$(INSTALL) -m 644 -t $(PMDATMPDIR)/$(CONF) $(CONF) $(PMDACONFIG)/$(CONF)
+	$(INSTALL) -m 644 -t $(PMDATMPDIR)/$(DERIVED_CONF) $(DERIVED_CONF) $(DERIVED_DIR)/sockets.conf
 	$(INSTALL) -m 755 -t $(PMDATMPDIR) $(LIBTARGET) $(CMDTARGET) $(SCRIPTS) $(PMDAADMDIR)
 	$(INSTALL) -m 644 -t $(PMDATMPDIR) domain.h help.dir help.pag help $(PMNSFILES) $(PMDAADMDIR)
 	$(INSTALL) -m 644 -t $(PCP_PMNS_DIR)/root_sockets root_sockets $(PCP_PMNSADM_DIR)/root_sockets

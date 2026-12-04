@@ -271,7 +271,16 @@ __dminit_parse(__pmContext *ctxp, const char *path, int recover)
     int		sts = 0;
     int		lsts;
 
-    while ((q = strchr(p, ':')) != NULL) {
+    for (;;) {
+	q = strpbrk(p, ":;");
+#ifdef IS_MINGW
+	while (q != NULL && *q == ':' && q == p + 1 && isalpha((unsigned char)p[0]) &&
+	       (q[1] == '/' || q[1] == '\\')) {
+	    q = strpbrk(q + 1, ":;");
+	}
+#endif
+	if (q == NULL)
+	    break;
 	char	*name = strndup(p, q-p+1);
 	name[q-p] = '\0';
 	lsts = __dminit_component(ctxp, name, 1, recover);

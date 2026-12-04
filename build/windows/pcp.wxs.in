@@ -10,8 +10,12 @@
              Comments="System Performance Analysis and Telemetry Toolkit"
              Manufacturer="Performance Co-Pilot Team"
              InstallerVersion="300"
-             Compressed="yes"
-             InstallScope="perMachine" />
+             Compressed="yes" />
+
+    <!-- Dual-purpose MSI: defaults to per-user install (no admin rights required);
+         automatically switches to per-machine when launched elevated or with ALLUSERS=1 -->
+    <Property Id="MSIINSTALLPERUSER" Value="1" />
+    <Property Id="ALLUSERS" Value="2" />
 
     <MajorUpgrade DowngradeErrorMessage="A newer version of Performance Co-Pilot is already installed." />
 
@@ -58,6 +62,7 @@
               <Environment Id="PCP_DIR_ENV" Action="set" Name="PCP_DIR" Part="all" System="yes" Value="[PCP_INSTALL_DIR]" />
             </Component>
             <Component Id="PcpServiceComponent" Guid="E3D7B001-A482-4CB8-812C-58E62886E181" Win64="yes">
+              <Condition>Privileged</Condition>
               <File Id="pcp_services.exe" Source="$(var.SourceDir)/bin/pcp-services.exe" KeyPath="yes" />
               <ServiceInstall
                   Id="ServiceInstallPmcd"
@@ -117,6 +122,13 @@
                 <File Id="pmns_root_sockets" Source="$(var.SourceDir)/var/pmns/root_sockets" />
               </Component>
             </Directory>
+            <Directory Id="VAR_CONFIG_DIR" Name="config">
+              <Directory Id="DERIVED_CONFIG_DIR" Name="derived">
+                <Component Id="PcpDerivedComponent" Guid="7A92C314-6E8B-4D19-8F02-1C4B9E205A63" Win64="yes">
+                  <File Id="derived_sockets.conf" Source="$(var.SourceDir)/var/config/derived/sockets.conf" KeyPath="yes" />
+                </Component>
+              </Directory>
+            </Directory>
           </Directory>
           <Directory Id="PMDAS_DIR" Name="pmdas">
             <Directory Id="PMCD_PMDA_DIR" Name="pmcd">
@@ -144,6 +156,7 @@
                 <File Id="sockets_help.dir" Source="$(var.SourceDir)/pmdas/sockets/help.dir" />
                 <File Id="sockets_help.pag" Source="$(var.SourceDir)/pmdas/sockets/help.pag" />
                 <File Id="sockets_filter.conf" Source="$(var.SourceDir)/pmdas/sockets/filter.conf" />
+                <File Id="sockets_derived.conf" Source="$(var.SourceDir)/pmdas/sockets/sockets-derived.conf" />
               </Component>
             </Directory>
           </Directory>
@@ -162,6 +175,7 @@
       <ComponentRef Id="PcpLibraries" />
       <ComponentRef Id="PcpConfigComponent" />
       <ComponentRef Id="PcpPmnsComponent" />
+      <ComponentRef Id="PcpDerivedComponent" />
       <ComponentRef Id="PmcdPmdaComponent" />
       <ComponentRef Id="WindowsPmdaComponent" />
       <ComponentRef Id="SocketsPmdaComponent" />
