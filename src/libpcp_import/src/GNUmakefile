@@ -42,7 +42,7 @@ SYMTARGET =
 endif
 
 LCFLAGS = -DPMI_INTERNAL
-LLDLIBS = -lpcp -lpcp_archive -lc
+LLDLIBS = -lpcp -lpcp_archive $(LIB_FOR_C)
 LDIRT = $(SYMTARGET) domain.h $(LIBCONFIG) $(TMPFILESCONF)
 
 DOMAIN = PMI_DOMAIN

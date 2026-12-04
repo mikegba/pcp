@@ -16,9 +16,10 @@
 TOPDIR = ../../..
 include $(TOPDIR)/src/include/builddefs
 
-ifeq "$(TARGET_OS)" "mingw"
-STATICLIBS = libpcp_pdh.a libpcp_tdh.a
-endif
+# Note: Modern MinGW-w64 (x86_64-w64-mingw32) provides libpdh.a and libtdh.a
+# natively in the toolchain sys-root. Generating stdcall stubs via dlltool -k
+# was a legacy 32-bit workaround and fails on 64-bit MinGW-w64 targets.
+STATICLIBS =
 STATICDEFS = libpcp_pdh.def libpcp_tdh.def
 MKWIN32LIB = sh -c "$(DLLTOOL) -d $< -k -l $@"
 

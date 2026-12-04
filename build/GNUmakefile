@@ -23,7 +23,7 @@ LDIRT = pack_pcp.bin pack_pro.bin pro.src GNUlocaldefs
 LDIRDIRT = deb $(TOPDIR)/$(PACKAGE_NAME)-?.?.?
 
 # for clean and clobber
-SUBDIRS = tar rpm mac aix sun
+SUBDIRS = tar rpm mac aix sun windows
 
 default install default_pcp install_pcp : $(SUBDIRS)
 	$(SUBDIRS_MAKERULE)
@@ -47,6 +47,9 @@ pack_pcp :
 	fi; \
 	if test ! -z "$(PKGMK)" ; then \
 	    echo === sun === && $(MAKE) -j 1 -C sun $@ || exit $$?; \
+	fi; \
+	if test ! -z "$(WIXL)" -a "$(TARGET_OS)" = "mingw"; then \
+	    echo === windows === && $(MAKE) -j 1 -C windows $@ || exit $$?; \
 	fi; \
 	test -z "$$KEEP_DIST_ROOT" && rm -rf $$DIST_ROOT; echo Done
 

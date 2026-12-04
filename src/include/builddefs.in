@@ -88,7 +88,7 @@ ifeq "$(TARGET_OS)" "mingw"
 DSOSUFFIX = dll
 EXECSUFFIX = .exe
 SHELLSUFFIX = .sh
-PLDLIBS = -lwsock32 -liphlpapi
+PLDLIBS = -lws2_32 -liphlpapi
 endif
 ifeq "$(TARGET_OS)" "solaris"
 # enables standards compliant thread-safe interfaces and 2-arg form of
@@ -326,6 +326,11 @@ LIB_FOR_READLINE = @lib_for_readline@
 LIB_FOR_REGEX = @lib_for_regex@
 LIB_FOR_RT = @lib_for_rt@
 LIB_FOR_BACKTRACE = @lib_for_backtrace@
+ifneq "$(TARGET_OS)" "mingw"
+LIB_FOR_C = -lc
+else
+LIB_FOR_C =
+endif
 
 HAVE_LIBUV = @HAVE_LIBUV@
 LIB_FOR_LIBUV = @libuv_LIBS@

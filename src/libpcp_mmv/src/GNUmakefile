@@ -38,7 +38,7 @@ SYMTARGET =
 endif
 
 LCFLAGS = -I.
-LLDLIBS = -lpcp -lc
+LLDLIBS = -lpcp $(LIB_FOR_C)
 LDIRT = $(SYMTARGET)
 
 default: $(LIBTARGET) $(SYMTARGET) $(STATICLIBTARGET)

@@ -47,7 +47,7 @@ XFILES = jsmn.c jsmn.h http_parser.c http_parser.h \
 	 sha1.c sha1.h siphash.c
 
 LLDLIBS = $(PCPWEBLIB_EXTRAS) $(LIB_FOR_MATH) $(LIB_FOR_REGEX) \
-	  $(TOPDIR)/src/libvalkey/src/libvalkey.a -lc
+	  $(TOPDIR)/src/libvalkey/src/libvalkey.a $(LIB_FOR_C)
 ifeq "$(TARGET_OS)" "mingw"
 LLDLIBS += -lws2_32
 CFILES += fnmatch.c
@@ -59,7 +59,8 @@ ifneq "$(HAVE_LIBINIH)" "true"
 LCFLAGS += -Iinih
 endif
 
-LCFLAGS += $(C99_CFLAGS) \
+LCFLAGS += $(C99_CFLAGS) -D_POSIX_C_SOURCE=200809L \
+	   -D_GNU_SOURCE \
 	   -DJSMN_PARENT_LINKS=1 -DJSMN_STRICT=1 -DHTTP_PARSER_STRICT=0 -Ideps \
 	   -I$(TOPDIR)/vendor/github.com/valkey-io/libvalkey/include \
 	   -I$(TOPDIR)/vendor/github.com/valkey-io/libvalkey/src
@@ -67,7 +68,7 @@ LCFLAGS += $(C99_CFLAGS) \
 ifeq "$(HAVE_LIBUV)" "true"
 CFILES += discover.c loggroup.c webgroup.c timer.c
 LCFLAGS += $(LIBUVCFLAGS) -DHAVE_LIBUV=1
-LLDLIBS += $(LIB_FOR_LIBUV) -lc
+LLDLIBS += $(LIB_FOR_LIBUV) $(LIB_FOR_C)
 else
 CFILES += nodiscover.c nologgroup.c nowebgroup.c notimer.c
 endif

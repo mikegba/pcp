@@ -22,10 +22,10 @@ IAM		= windows
 DOMAIN		= WINDOWS
 CFILES		= pmda.c error.c open.c instance.c fetch.c helptext.c
 HFILES		= hypnotoad.h
-LCFLAGS		= -DWIN32_LEAN_AND_MEAN -D_WIN32_WINNT=0x0500 \
-		  -I$(WINDIR)/include
-LLDFLAGS	= -L$(WINDIR)/lib
-LLDLIBS		= $(PCP_PMDALIB) -lpdh
+LCFLAGS		= -DWIN32_LEAN_AND_MEAN -D_WIN32_WINNT=0x0A00
+# Modern MinGW-w64 uses standard SDK headers and CRT libraries
+LLDFLAGS	=
+LLDLIBS		= $(PCP_PMDALIB) -lpdh -liphlpapi -lws2_32 -ladvapi32
 PMNS		= pmns.disk pmns.kernel pmns.mem pmns.network \
 		  pmns.sqlserver pmns.filesys pmns.hinv pmns.pmda \
 		  pmns.process

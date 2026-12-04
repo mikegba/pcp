@@ -21,9 +21,9 @@ DOMAIN		= ETW
 CFILES		= util.c event.c pmda.c
 HFILES		= util.h event.h
 LSRCFILES	= tdhlist.c tdhconsume.c pcp.xml pmns root help
-LCFLAGS		= -I$(WINDIR)/include -D_WIN32_WINNT=0x0600 -DFORCEINLINE="static inline"
-LLDFLAGS	= -L$(WINDIR)/lib
-LLDLIBS		= $(PCP_PMDALIB) -lpcp_tdh
+LCFLAGS		= -DWIN32_LEAN_AND_MEAN -D_WIN32_WINNT=0x0A00 -DFORCEINLINE="static inline"
+LLDFLAGS	=
+LLDLIBS		= $(PCP_PMDALIB) -ltdh
 
 PMDAADMDIR	= $(PCP_PMDASADM_DIR)/$(IAM)
 PMDATMPDIR	= $(PCP_PMDAS_DIR)/$(IAM)

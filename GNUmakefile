@@ -40,7 +40,10 @@ SUBDIRS = vendor src
 ifneq ($(TARGET_OS),mingw)
 SUBDIRS += qa
 endif
-SUBDIRS += man html images build debian
+SUBDIRS += man html images build
+ifneq ($(TARGET_OS),mingw)
+SUBDIRS += debian
+endif
 
 default :: default_pcp
 

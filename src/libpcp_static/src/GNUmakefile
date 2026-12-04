@@ -55,7 +55,7 @@ LN_FILES += $(filter-out $(HEXCLUDE), $(HFILES))
 
 LCFLAGS = '-DEXEC_SUFFIX="$(EXECSUFFIX)"' '-DDSO_SUFFIX="$(DSOSUFFIX)"'
 LCFLAGS += $(LIBPCP_CFLAGS) -DPCP_STATIC -Ideps
-LLDLIBS += $(LIBPCP_LDLIBS) -lc
+LLDLIBS += $(LIBPCP_LDLIBS) $(LIB_FOR_C)
 
 # Sanitizer flags instrument .o files at compile time; a static archive of
 # instrumented objects cannot be linked without the sanitizer runtime, which

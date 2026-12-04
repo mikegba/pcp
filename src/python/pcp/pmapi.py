@@ -2744,15 +2744,18 @@ class pmContext(object):
         """ Set timezone for a Python tool """
         if options.pmGetOptionTimezone():
             os.environ['TZ'] = options.pmGetOptionTimezone()
-            time.tzset()
+            if hasattr(time, 'tzset'):
+                time.tzset()
             pmContext.pmNewZone(options.pmGetOptionTimezone())
         elif options.pmGetOptionHostZone():
             os.environ['TZ'] = pmContext.pmWhichZone()
-            time.tzset()
+            if hasattr(time, 'tzset'):
+                time.tzset()
         else:
             timezone = pmContext.get_current_tz(options)
             os.environ['TZ'] = timezone
-            time.tzset()
+            if hasattr(time, 'tzset'):
+                time.tzset()
             pmContext.pmNewZone(timezone)
 
     @staticmethod

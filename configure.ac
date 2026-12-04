@@ -234,7 +234,7 @@ echo Building on $build for $target
 echo "Build: os=$build_os cpu=$build_cpu"
 echo "Target: os=$target_os cpu=$target_cpu"
 
-if test "$cross_compiling" = "yes"; then
+if test "$cross_compiling" = "yes" -o "$target_os" = "mingw"; then
     if test -f ./config.$target_os; then
 	. ./config.$target_os
     else
@@ -283,7 +283,7 @@ then
 elif test $target_os = mingw
 then
     AC_DEFINE(IS_MINGW, [1], [Platform is MinGW (Windows)])
-    CFLAGS="-fno-strict-aliasing"; export CFLAGS
+    CFLAGS="-fno-strict-aliasing -DWIN32_LEAN_AND_MEAN -D_WIN32_WINNT=0x0A00"; export CFLAGS
     pcp_platform_paths=''
     pcp_ps_all_flags=-efW
 elif test $target_os = solaris
@@ -2811,7 +2811,7 @@ rm -rf conftest.c conftest.debug
 
 dnl printf type for int64_t
 AC_MSG_CHECKING([printf type for int64_t ])
-if test "$cross_compiling" = "yes"; then
+if test "$cross_compiling" = "yes" -o "$target_os" = "mingw"; then
     ans=$printf_fmt_int64
     echo "cross-compile -> \"$ans\"" >&5
 else
@@ -2881,7 +2881,7 @@ End-of-File
 	dnl third approach, for gcc look for a printf format that
 	dnl does not produce compiler warnings
 	rm -f conftest.ans
-	for fmt in lld ld d
+	for fmt in lld ld d I64d
 	do
 	    cat <<End-of-File >conftest.$ac_ext
 #include <stdio.h>

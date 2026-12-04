@@ -113,10 +113,27 @@ in
 	target=mingw
 	dorpm=false
 	configopts="$configopts --disable-ssp --without-python3"
-	configure="/usr/bin/mingw64-configure"; export configure
-	MAKE="/usr/bin/mingw64-make"; export MAKE
-	QMAKE="/usr/bin/mingw64-qmake-qt6"; export QMAKE
-	PKG_CONFIG="/usr/bin/mingw64-pkg-config"; export PKG_CONFIG
+	if [ -x /usr/bin/mingw64-configure ]; then
+	    configure="/usr/bin/mingw64-configure"
+	else
+	    configure="./configure"
+	fi
+	export configure
+	if [ -x /usr/bin/mingw64-make ]; then
+	    MAKE="/usr/bin/mingw64-make"
+	else
+	    MAKE="make"
+	fi
+	export MAKE
+	if which mingw64-qmake-qt6 >/dev/null 2>&1; then
+	    QMAKE="mingw64-qmake-qt6"
+	    export QMAKE
+	fi
+	if which mingw64-pkg-config >/dev/null 2>&1; then
+	    PKG_CONFIG="mingw64-pkg-config"
+	    export PKG_CONFIG
+	fi
+	WIXL=`which wixl 2>/dev/null`; export WIXL
 	;;
     linux)
 	ARCH=`uname -m`

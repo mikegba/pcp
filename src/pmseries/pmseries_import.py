@@ -196,7 +196,8 @@ def main():
 
     # ensure archive timestamps for Grafana handled in UTC
     os.environ['TZ'] = 'UTC'
-    time.tzset()
+    if hasattr(time, 'tzset'):
+        time.tzset()
 
     try:
         while True:

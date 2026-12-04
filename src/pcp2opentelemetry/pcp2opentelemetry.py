@@ -45,7 +45,8 @@ INDENT = 2
 TIMEFMT = "%Y-%m-%d %H:%M:%S"
 TIMEOUT = 2.5 # seconds
 os.environ["TZ"] = "UTC"
-time.tzset()
+if hasattr(time, 'tzset'):
+    time.tzset()
 
 class PCP2OPENTELEMETRY(object):
     """ PCP to OPENTELEMETRY """
