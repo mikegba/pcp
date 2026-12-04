@@ -25,6 +25,87 @@ windows_fetch_memstat(void)
     GlobalMemoryStatusEx(&windows_memstat);
 }
 
+int
+windows_extract_counter_value(pdh_metric_t *mp, PDH_HCOUNTER counthdl, pdh_value_t *vp)
+{
+    PDH_STATUS pdhsts;
+    int sts = -1;
+
+    if ((mp->ctype == PERF_ELAPSED_TIME) ||
+	mp->ctype == PERF_LARGE_RAW_FRACTION ||
+	mp->ctype == PERF_AVERAGE_BULK) {
+	PDH_FMT_COUNTERVALUE fmt;
+	DWORD type;
+
+	if (mp->ctype == PERF_ELAPSED_TIME || mp->ctype == PERF_AVERAGE_BULK)
+	    type = PDH_FMT_LARGE;
+	else	/* PERF_LARGE_RAW_FRACTION */
+	    type = PDH_FMT_DOUBLE;
+
+	pdhsts = PdhGetFormattedCounterValue(counthdl, type, NULL, &fmt);
+	if (pdhsts != ERROR_SUCCESS) {
+	    if ((vp->flags & V_ERROR_SEEN) == 0) {
+		pmNotifyErr(LOG_ERR, "Error: PdhGetFormattedCounterValue "
+			    "failed for metric %s inst %d: %s\n",
+			    pmIDStr(mp->desc.pmid), vp->inst, pdherrstr(pdhsts));
+		vp->flags |= V_ERROR_SEEN;
+	    }
+	    vp->flags = V_NONE;	/* no values for you! */
+	} else if (mp->ctype == PERF_ELAPSED_TIME || mp->ctype == PERF_AVERAGE_BULK) {
+	    vp->atom.ull = fmt.largeValue;
+	    sts = 0;
+	} else {	/* PERF_LARGE_RAW_FRACTION */
+	    vp->atom.d = fmt.doubleValue;
+	    sts = 0;
+	}
+    } else {
+	PDH_RAW_COUNTER	raw;
+
+	pdhsts = PdhGetRawCounterValue(counthdl, NULL, &raw);
+	if (pdhsts != ERROR_SUCCESS) {
+	    pmNotifyErr(LOG_ERR, "pdh_fetch: Error: PdhGetRawCounterValue "
+				"failed for metric %s inst %d: %s\n",
+			pmIDStr(mp->desc.pmid), vp->inst, pdherrstr(pdhsts));
+	    vp->flags = V_NONE;	/* no values for you! */
+	} else {
+	    switch (mp->ctype) {
+		case PERF_COUNTER_COUNTER:
+		case PERF_COUNTER_RAWCOUNT:
+		    /* these counters are only 32-bit */
+		    vp->atom.ul = (__uint32_t)raw.FirstValue;
+		    break;
+
+		case PERF_100NSEC_TIMER:
+		case PERF_PRECISION_100NS_TIMER:
+		    /* convert 100nsec units to usec */
+		    vp->atom.ull = raw.FirstValue / 10;
+		    break;
+
+		case PERF_RAW_FRACTION:
+		    /* v1 / v2 as fraction (guard against SecondValue == 0) */
+		    vp->atom.f = (raw.SecondValue != 0)
+				 ? ((float)raw.FirstValue / (float)raw.SecondValue)
+				 : 0.0f;
+		    break;
+
+		case PERF_AVERAGE_TIMER:
+		    /* raw FirstValue (100ns ticks) / SecondValue (ops) -> usec */
+		    vp->atom.ull = (raw.SecondValue != 0)
+				   ? ((unsigned long long)(raw.FirstValue / 10) / (unsigned long long)raw.SecondValue)
+				   : 0ULL;
+		    break;
+
+		case PERF_COUNTER_BULK_COUNT:
+		case PERF_COUNTER_LARGE_RAWCOUNT:
+		default:
+		    vp->atom.ull = raw.FirstValue;
+	    }
+	    sts = 0;
+	}
+    }
+    return sts;
+}
+
 /*
  * Instantiate a value for a single metric-instance pair
  */
@@ -58,69 +139,14 @@ windows_collect_metric(pdh_metric_t *mp, LPSTR pat, pdh_value_t *vp)
     pdhsts = PdhCollectQueryData(queryhdl);
     if (pdhsts != ERROR_SUCCESS) {
 	if ((vp->flags & V_ERROR_SEEN) == 0) {
-	    pmNotifyErr(LOG_ERR, "pdh_fetch: Error: PdhCollectQueryData "
+	    if (!(mp->flags & M_OPTIONAL))
+		pmNotifyErr(LOG_ERR, "pdh_fetch: Error: PdhCollectQueryData "
 				   "failed for metric %s pat %s: %s\n",
 			pmIDStr(mp->desc.pmid), pat, pdherrstr(pdhsts));
 	    vp->flags |= V_ERROR_SEEN;
 	}
-    } else if ((mp->ctype == PERF_ELAPSED_TIME) ||
-		mp->ctype == PERF_LARGE_RAW_FRACTION) {
-	PDH_FMT_COUNTERVALUE fmt;
-	DWORD type;
-
-	if (mp->ctype == PERF_ELAPSED_TIME)
-	    type = PDH_FMT_LARGE;
-	else	/* PERF_LARGE_RAW_FRACTION */
-	    type = PDH_FMT_DOUBLE;
-
-	pdhsts = PdhGetFormattedCounterValue(counthdl, type, NULL, &fmt);
-	if (pdhsts != ERROR_SUCCESS) {
-	    pmNotifyErr(LOG_ERR, "Error: PdhGetFormattedCounterValue "
-			"failed for metric %s inst %d: %s\n",
-			pmIDStr(mp->desc.pmid), vp->inst, pdherrstr(pdhsts));
-	    vp->flags = V_NONE;	/* no values for you! */
-	} else if (mp->ctype == PERF_ELAPSED_TIME) {
-	    vp->atom.ull = fmt.largeValue;
-	    sts = 0;
-	} else {	/* PERF_LARGE_RAW_FRACTION */
-	    vp->atom.d = fmt.doubleValue;
-	    sts = 0;
-	}
     } else {
-	PDH_RAW_COUNTER	raw;
-
-	pdhsts = PdhGetRawCounterValue(counthdl, NULL, &raw);
-	if (pdhsts != ERROR_SUCCESS) {
-	    pmNotifyErr(LOG_ERR, "pdh_fetch: Error: PdhGetRawCounterValue "
-				"failed for metric %s inst %d: %s\n",
-			pmIDStr(mp->desc.pmid), vp->inst, pdherrstr(pdhsts));
-	    vp->flags = V_NONE;	/* no values for you! */
-	} else {
-	    switch (mp->ctype) {
-		case PERF_COUNTER_COUNTER:
-		case PERF_COUNTER_RAWCOUNT:
-		    /* these counters are only 32-bit */
-		    vp->atom.ul = (__uint32_t)raw.FirstValue;
-		    break;
-
-		case PERF_100NSEC_TIMER:
-		case PERF_PRECISION_100NS_TIMER:
-		    /* convert 100nsec units to usec */
-		    vp->atom.ull = raw.FirstValue / 10;
-		    break;
-
-		case PERF_RAW_FRACTION:
-		    /* v1 / v2 as percentage */
-		    vp->atom.f = (float)raw.FirstValue / raw.SecondValue;
-		    break;
-
-		case PERF_COUNTER_BULK_COUNT:
-		case PERF_COUNTER_LARGE_RAWCOUNT:
-		default:
-		    vp->atom.ull = raw.FirstValue;
-	    }
-	    sts = 0;
-	}
+	sts = windows_extract_counter_value(mp, counthdl, vp);
     }
     PdhRemoveCounter(counthdl);
     PdhCloseQuery(queryhdl);
@@ -147,6 +173,7 @@ windows_fetch_refresh(int numpmid, pmID pmidlist[], pmdaExt *pmda)
     int	i, j, extra_filesys = 0, extra_memstat = 0;
     int extra_hinv_ncpu = -1, extra_hinv_ndisk = -1;
     int extra_network = -1;
+    int need_parity = 0, need_win_kernel = 0, need_win_service = 0, need_win_subsys = 0;
 
     for (i = 0; i < NUMINDOMS; i++)
 	windows_indom_reset[i] = 0;
@@ -158,47 +185,99 @@ windows_fetch_refresh(int numpmid, pmID pmidlist[], pmdaExt *pmda)
     for (i = 0; i < numpmid; i++) {
 	unsigned int cluster = pmID_cluster(pmidlist[i]);
 	unsigned int item = pmID_item(pmidlist[i]);
+	pdh_metric_t *mp;
 
-	if (cluster == 1)
+	if (cluster == CLUSTER_MEMSTAT) {
 	    extra_memstat = 1;
-	else if (cluster != 0)
 	    continue;
-	else if (item == 106)
+	} else if (cluster == CLUSTER_PARITY) {
+	    need_parity = 1;
+	    mp = windows_find_metric(cluster, item);
+	    if (mp != NULL && mp->pat[0] == '\\')
+		windows_visit_metric(mp, windows_collect_callback);
+	    continue;
+	} else if (cluster == CLUSTER_WIN_KERNEL) {
+	    need_win_kernel = 1;
+	    mp = windows_find_metric(cluster, item);
+	    if (mp != NULL && mp->pat[0] == '\\')
+		windows_visit_metric(mp, windows_collect_callback);
+	    continue;
+	} else if (cluster == CLUSTER_WIN_SERVICE) {
+	    need_win_service = 1;
+	    continue;
+	} else if (cluster == CLUSTER_WIN_SUBSYS) {
+	    need_win_subsys = 1;
+	    mp = windows_find_metric(cluster, item);
+	    if (mp != NULL && mp->pat[0] == '\\')
+		windows_visit_metric(mp, windows_collect_callback);
+	    continue;
+	} else if (cluster == CLUSTER_PRESSURE) {
+	    need_parity = 1;
+	    need_win_kernel = 1;
+	    continue;
+	} else if (cluster != CLUSTER_PDH) {
+	    continue;
+	}
+
+	if (item == 106 || (item >= 28 && item <= 31) || item == 136 || item == 148 || item == 8 || item == 9 || item == 173)
 	    extra_memstat = 1;
-	else if (item == 107 && extra_hinv_ncpu == -1)
+	if (item == 107 && extra_hinv_ncpu == -1)
 	    extra_hinv_ncpu = 1;
 	else if (item == 108 && extra_hinv_ndisk == -1)
 	    extra_hinv_ndisk = 1;
-	else if (item >= 117 && item <= 119)
+	else if (item == 67 || (item >= 117 && item <= 119) || item == 232)
 	    extra_filesys = 1;
 	else if (item >= 236 && item <= 237 && extra_network == -1)
 	    extra_network = 1;
-	else {
-	    if (item >= 4 && item <= 7)
-		extra_hinv_ncpu = 0;
-	    else if ((item >=  21 && item <=  26) || item ==  68 ||
+	else if (item == 234 || (item >= 239 && item <= 240))
+	    continue;
+	else if (item >= 0 && item <= 7) {
+	    extra_hinv_ncpu = 0;
+	    need_parity = 1;
+	    continue;
+	} else {
+	    if ((item >=  21 && item <=  26) || item ==  68 ||
 		     (item >= 217 && item <= 219) || item == 101 ||
 		     (item >= 226 && item <= 231) || item == 133)
 		extra_hinv_ndisk = 0;
-	    else if (item == 235)
-		extra_network = 0;
+	    else if (item == 235 || (item >= 38 && item <= 45) || (item >= 123 && item <= 131)) {
+		if (item == 235)
+		    extra_network = 0;
+		need_parity = 1;
+	    }
 
-	    windows_visit_metric(&metricdesc[item], windows_collect_callback);
+	    mp = windows_find_metric(0, item);
+	    if (mp != NULL && mp->pat[0] == '\\')
+		windows_visit_metric(mp, windows_collect_callback);
 	}
     }
 
     if (extra_memstat)
 	windows_fetch_memstat();
-    if (extra_hinv_ncpu == 1)
-	windows_visit_metric(&metricdesc[4], NULL);
-    if (extra_hinv_ndisk == 1)
-	windows_visit_metric(&metricdesc[21], NULL);
-    if (extra_filesys) {
-	windows_visit_metric(&metricdesc[120], windows_collect_callback);
-	windows_visit_metric(&metricdesc[121], windows_collect_callback);
+    if (extra_hinv_ncpu == 1) {
+	pdh_metric_t *mp = windows_find_metric(0, 4);
+	if (mp) windows_visit_metric(mp, NULL);
+	windows_native_refresh_indom(CPU_INDOM, INDOM(pmda->e_domain, CPU_INDOM));
     }
-    if (extra_network == 1)
-	windows_visit_metric(&metricdesc[235], windows_collect_callback);
+    if (extra_hinv_ndisk == 1) {
+	pdh_metric_t *mp = windows_find_metric(0, 21);
+	if (mp) windows_visit_metric(mp, NULL);
+    }
+    if (extra_filesys) {
+	pdh_metric_t *mp120 = windows_find_metric(0, 120);
+	pdh_metric_t *mp121 = windows_find_metric(0, 121);
+	if (mp120) windows_visit_metric(mp120, windows_collect_callback);
+	if (mp121) windows_visit_metric(mp121, windows_collect_callback);
+	windows_native_refresh_indom(FILESYS_INDOM, INDOM(pmda->e_domain, FILESYS_INDOM));
+    }
+    if (extra_network == 1) {
+	pdh_metric_t *mp235 = windows_find_metric(0, 235);
+	if (mp235) windows_visit_metric(mp235, windows_collect_callback);
+	need_parity = 1;
+    }
+
+    windows_native_fetch_refresh(pmda->e_domain, extra_memstat, need_parity,
+				 need_win_kernel, need_win_service, need_win_subsys);
 
     for (i = 0; i < NUMINDOMS; i++) {
 	/* Do we want to persist this instance domain to disk? */

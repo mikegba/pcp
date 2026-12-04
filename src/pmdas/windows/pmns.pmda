@@ -1,4 +1,71 @@
 pmda {
     uname		WINDOWS:0:115
     version		WINDOWS:0:116
+    privilege_mode	WINDOWS:0:239
+    elevated		WINDOWS:0:240
+}
+
+service {
+    state		WINDOWS:4:0
+    state_str		WINDOWS:4:1
+    pid			WINDOWS:4:2
+    flags		WINDOWS:4:3
+    total
+}
+
+service.total {
+    running		WINDOWS:4:4
+    stopped		WINDOWS:4:5
+    pending		WINDOWS:4:6
+}
+
+eventlog {
+    system
+    application
+    security
+}
+
+eventlog.system {
+    records		WINDOWS:5:0
+}
+
+eventlog.application {
+    records		WINDOWS:5:1
+}
+
+eventlog.security {
+    records		WINDOWS:5:2
+}
+
+w32time {
+    computed_time_offset		WINDOWS:5:3
+    ntp_client_time_source_count	WINDOWS:5:4
+}
+
+smb {
+    client
+}
+
+smb.client {
+    read_bytes			WINDOWS:5:5
+    write_bytes			WINDOWS:5:6
+    credit_stalls		WINDOWS:5:7
+    current_queue_length	WINDOWS:5:8
+}
+
+gpu {
+    adapter
+}
+
+gpu.adapter {
+    dedicated_used_bytes	WINDOWS:5:9
+    shared_used_bytes		WINDOWS:5:10
+}
+
+hyperv {
+    root_vp
+}
+
+hyperv.root_vp {
+    total_run_time		WINDOWS:5:11
 }

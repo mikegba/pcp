@@ -1,0 +1,201 @@
+//
+// Performance Co-Pilot (PCP) Production pmie Alerting Ruleset for Windows Hosts
+// Covers pmda_windows (Domain 79) and pmda_sockets (Domain 154)
+//
+
+delta = 1 sec;
+
+// ============================================================================
+// Category A: CPU, Run Queue, DPC/ISR Storms, & Thermal/Power Throttling
+// ============================================================================
+
+// CPU-01: Sustained Host CPU Saturation (>90% across all cores)
+cpu_saturation =
+    ( kernel.all.cpu.util.total > 90 )
+    -> print "CPU-01 [WARN]: Host CPU utilization exceeds 90% of capacity";
+
+// CPU-02: Single-Core ISR / DPC Pinning (>40% of a logical core in ISR+DPC)
+cpu_dpc_isr_storm =
+    some_inst ( ( kernel.percpu.cpu.intr + kernel.percpu.cpu.dpc ) > 0.40 )
+    -> print "CPU-02 [WARN]: Driver DPC/ISR storm (>40% core time) on %i";
+
+// CPU-03: Excessive Privileged/Kernel Mode Ratio
+cpu_kernel_thrash =
+    ( kernel.all.cpu.util.sys > 50 &&
+      kernel.all.cpu.sys > 2.0 * kernel.all.cpu.user )
+    -> print "CPU-03 [WARN]: Excessive kernel-mode CPU ratio (>50% capacity)";
+
+// CPU-04: Context Switch Storm
+cpu_ctx_storm =
+    ( kernel.all.pswitch > 100000 )
+    -> print "CPU-04 [WARN]: Context switch storm (%v switches/sec)";
+
+// CPU-05: Processor Dispatcher Queue Backlog
+cpu_queue_backlog =
+    ( kernel.all.runnable > 2 * hinv.ncpu )
+    -> print "CPU-05 [WARN]: Processor ready queue backlog (%v threads runnable)";
+
+// CPU-06: Processor Thermal or Power-Limit Frequency Cap (<75% Max MHz)
+cpu_thermal_throttle =
+    some_inst ( kernel.percpu.cpu.throttle_pct > 0 &&
+                kernel.percpu.cpu.throttle_pct < 75 )
+    -> print "CPU-06 [WARN]: Thermal/power frequency cap active on %i";
+
+// ============================================================================
+// Category B: Memory, Commit Charge, Kernel Pools, & Hard Paging
+// ============================================================================
+
+// MEM-01: Physical Memory Exhaustion
+mem_phys_exhausted =
+    ( mem.util.load >= 95 || mem.available < 256 Mbyte )
+    -> print "MEM-01 [CRIT]: Physical memory exhausted (load=%v%)";
+
+// MEM-02: System Commit Charge Near Commit Limit (>92% -> VirtualAlloc OOM imminent)
+mem_commit_exhausted =
+    ( mem.util.commit_pct > 92 )
+    -> print "MEM-02 [CRIT]: System virtual commit charge exceeds 92% of commit limit";
+
+// MEM-03: Hard Page Fault / Swap Thrashing
+mem_hard_paging =
+    ( mem.page_reads > 250 && mem.util.load > 85 )
+    -> print "MEM-03 [WARN]: High hard page fault read rate (%v pages/sec) under memory pressure";
+
+// MEM-04: Non-Paged Kernel Pool Leak (>15% of physical RAM)
+mem_nonpaged_pool_leak =
+    ( mem.physmem > 0 && mem.pool.non_paged_bytes > 0.15 * mem.physmem )
+    -> print "MEM-04 [WARN]: Non-paged kernel pool exceeds 15% of physical RAM (%v bytes)";
+
+// MEM-05: System Page Table Entry (PTE) Depletion
+mem_pte_low =
+    ( mem.system.free_ptes > 0 && mem.system.free_ptes < 5000 )
+    -> print "MEM-05 [CRIT]: System Free PTEs critically low (%v remaining)";
+
+// MEM-06: Modified Page List Flush Stall (>15% of physical RAM waiting to flush)
+mem_modified_stall =
+    ( mem.physmem > 0 && mem.windows.modified_page_list_bytes > 0.15 * mem.physmem )
+    -> print "MEM-06 [WARN]: Modified page list backlog exceeds 15% of RAM (%v bytes)";
+
+// ============================================================================
+// Category C: Disk I/O & Filesystem Capacity
+// ============================================================================
+
+// DSK-01: Filesystem Capacity >= 90%
+filesys_near_full =
+    some_inst ( filesys.full >= 90.0 )
+    -> print "DSK-01 [WARN]: Filesystem %i is >=90% full (%v%)";
+
+// DSK-02: Sustained Disk Queue Saturation
+disk_queue_saturated =
+    some_inst ( disk.dev.queue_len > 4 )
+    -> print "DSK-02 [WARN]: Disk %i queue saturated (queue_len=%v)";
+
+// DSK-03: High Split I/O Fragmentation Rate
+disk_split_io =
+    some_inst ( disk.dev.total > 50 &&
+                disk.dev.split_io > 0.20 * disk.dev.total )
+    -> print "DSK-03 [WARN]: High split I/O rate (>20% of IOPS) on disk %i";
+
+// ============================================================================
+// Category D: Network Interfaces, TCP Stack, & Per-Socket Telemetry
+// ============================================================================
+
+// NET-01: NIC Packet Error or Discard Burst
+net_nic_errors =
+    some_inst ( ( network.interface.in.errors +
+                  network.interface.out.errors +
+                  network.interface.in.drops +
+                  network.interface.out.drops ) > 5 )
+    -> print "NET-01 [WARN]: Packet error/drop burst (>5/sec) on interface %i";
+
+// NET-02: NIC Bandwidth Saturation (>85% of link speed)
+net_nic_saturated =
+    some_inst ( network.interface.baudrate > 0 &&
+                ( ( network.interface.in.bytes + network.interface.out.bytes ) /
+                  network.interface.baudrate ) > 0.85 )
+    -> print "NET-02 [WARN]: Interface %i throughput exceeds 85% of link speed";
+
+// NET-03: Host-Wide TCP Retransmission Spike (>5% of outbound segments)
+net_tcp_retrans =
+    ( network.tcp.outsegs > 50 &&
+      ( network.tcp.retranssegs / network.tcp.outsegs ) > 0.05 )
+    -> print "NET-03 [WARN]: Host TCP retransmission ratio exceeds 5%";
+
+// NET-04: TCP Connection Failure / Reset Storm
+net_tcp_resets =
+    ( ( network.tcp.attemptfails + network.tcp.estabresets ) > 25 )
+    -> print "NET-04 [WARN]: High TCP connection failure/reset rate (%v/sec)";
+
+// SCK-01: Per-Socket High RTT Latency (>250ms)
+sock_high_rtt =
+    some_inst ( network.persocket.round_trip.rtt > 250.0 )
+    -> print "SCK-01 [WARN]: Socket %i experiencing high RTT (%v ms)";
+
+// SCK-02: Per-Socket Send Queue Backlog (>1 MB)
+sock_send_stall =
+    some_inst ( network.persocket.sendq > 1048576 )
+    -> print "SCK-02 [WARN]: Socket %i send buffer stalled (>1MB queued)";
+
+// SCK-03: Per-Socket Exponential RTO Backoff
+sock_rto_backoff =
+    some_inst ( network.persocket.backoff >= 3 )
+    -> print "SCK-03 [WARN]: Socket %i stuck in TCP retransmission backoff (count=%v)";
+
+// SCK-04: CLOSE-WAIT Socket Leak
+sock_close_wait_leak =
+    ( count_inst ( network.persocket.state == "CLOSE-WAIT" ) > 50 )
+    -> print "SCK-04 [WARN]: Over 50 sockets in CLOSE-WAIT state (application socket leak)";
+
+// ============================================================================
+// Category E: Windows Executive Objects, Services, Processes & Event Log
+// ============================================================================
+
+// PRC-01: System-Wide Executive Handle Surge (>250,000 handles)
+sys_handle_surge =
+    ( kernel.windows.objects.handles > 250000 )
+    -> print "PRC-01 [WARN]: System-wide executive handle count exceeds 250,000 (%v)";
+
+// PRC-02: Kernel Synchronization Object Leak (>25,000 mutexes or >100,000 semaphores)
+sys_sync_object_leak =
+    ( kernel.windows.objects.mutexes > 25000 ||
+      kernel.windows.objects.semaphores > 100000 )
+    -> print "PRC-02 [WARN]: Elevated kernel synchronization object count";
+
+// PRC-03: System Thread Explosion (>10,000 active threads)
+sys_thread_surge =
+    ( kernel.num_threads > 10000 )
+    -> print "PRC-03 [WARN]: System-wide active thread count exceeds 10,000 (%v)";
+
+// SVC-01: Windows Service Stuck in START_PENDING (2) or STOP_PENDING (3)
+svc_stuck_pending =
+    some_inst ( service.state == 2 || service.state == 3 )
+    -> print "SVC-01 [WARN]: Windows service %i is in a pending transition state";
+
+// EVT-01: Windows Event Log Error/Warning Flood
+evt_log_storm =
+    ( eventlog.system.records > 20 || eventlog.application.records > 50 )
+    -> print "EVT-01 [WARN]: High Windows Event Log write rate detected";
+
+// ============================================================================
+// Category F: PSI (Pressure Stall Information) Resource Contention Alerts
+// ============================================================================
+
+// PSI-01: CPU Dispatch / Preemption Stall Pressure (>25%)
+psi_cpu_stall =
+    some_inst ( kernel.all.pressure.cpu.some.avg > 25.0 )
+    -> print "PSI-01 [WARN]: CPU stall pressure >25% on %i window (%v%)";
+
+// PSI-02: Memory Page-In / Reclaim Stall Pressure (>10% or Kernel LowMemory Watermark)
+psi_mem_stall =
+    ( some_inst ( kernel.all.pressure.memory.some.avg > 10.0 ) ||
+      mem.windows.low_memory_notification == 1 )
+    -> print "PSI-02 [CRIT]: Memory stall pressure or LowMemoryResourceNotification active";
+
+// PSI-03: Disk I/O Contention Stall Pressure (>40%)
+psi_io_stall =
+    some_inst ( kernel.all.pressure.io.some.avg > 40.0 )
+    -> print "PSI-03 [WARN]: Disk I/O stall pressure >40% on %i window (%v%)";
+
+// PSI-04: Interrupt / DPC Preemption Stall Pressure (>15%)
+psi_irq_stall =
+    some_inst ( kernel.all.pressure.irq.full.avg > 15.0 )
+    -> print "PSI-04 [WARN]: IRQ/DPC preemption stall pressure >15% on %i window (%v%)";

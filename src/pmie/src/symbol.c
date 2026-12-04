@@ -89,7 +89,11 @@ remBucket(SymUnion *bckt)
 	    i++;
 	}
     }
+#ifdef IS_MINGW
+    _aligned_free(bckt);
+#else
     free(bckt);
+#endif
 }
 
 

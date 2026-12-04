@@ -3,4 +3,8 @@ filesys {
     capacity		WINDOWS:0:117
     used		WINDOWS:0:118
     free		WINDOWS:0:119
+    avail		WINDOWS:2:6
+    mountdir		WINDOWS:2:7
+    readonly		WINDOWS:2:8
+    type		WINDOWS:2:9
 }

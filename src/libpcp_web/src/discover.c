@@ -73,9 +73,12 @@ strtimestamp(time_t *now, char *buffer)
 static void
 discover_modified_timestamp(pmDiscover *p, __pmTimestamp *stamp)
 {
-#if defined(HAVE_ST_MTIME_WITH_E) && defined(HAVE_STAT_TIME_T)
+#if defined(IS_MINGW)
     stamp->sec = p->statbuf.st_mtime;
     stamp->nsec = 0;
+#elif defined(HAVE_ST_MTIME_WITH_E) && defined(HAVE_STAT_TIME_T)
+    stamp->sec = p->statbuf.st_mtime.tv_sec;
+    stamp->nsec = p->statbuf.st_mtime.tv_nsec;
 #elif defined(HAVE_ST_MTIME_WITH_SPEC)
     stamp->sec = p->statbuf.st_mtimespec.tv_sec;
     stamp->nsec = p->statbuf.st_mtimespec.tv_nsec;

@@ -844,19 +844,19 @@ pdh_metric_t metricdesc[] = {
 
 /* sqlserver.mem_mgr.connection_memory */
     { { PMDA_PMID(0,153), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_INSTANT, 
-	PMDA_PMUNITS(1,0,PM_SPACE_KBYTE,0,0,0)
+	PMDA_PMUNITS(1,0,0,PM_SPACE_KBYTE,0,0)
       }, M_OPTIONAL | M_AUTO64, 0, 0, 0, NULL,
       "\\SQLServer:Memory Manager\\Connection Memory (KB)"
     },
 /* sqlserver.mem_mgr.granted_workspace */
     { { PMDA_PMID(0,154), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_INSTANT, 
-	PMDA_PMUNITS(1,0,PM_SPACE_KBYTE,0,0,0)
+	PMDA_PMUNITS(1,0,0,PM_SPACE_KBYTE,0,0)
       }, M_OPTIONAL | M_AUTO64, 0, 0, 0, NULL,
       "\\SQLServer:Memory Manager\\Granted Workspace Memory (KB)"
     },
 /* sqlserver.mem_mgr.lock_memory */
     { { PMDA_PMID(0,155), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_INSTANT, 
-	PMDA_PMUNITS(1,0,PM_SPACE_KBYTE,0,0,0)
+	PMDA_PMUNITS(1,0,0,PM_SPACE_KBYTE,0,0)
       }, M_OPTIONAL | M_AUTO64, 0, 0, 0, NULL,
       "\\SQLServer:Memory Manager\\Lock Memory (KB)"
     },
@@ -886,7 +886,7 @@ pdh_metric_t metricdesc[] = {
     },
 /* sqlserver.mem_mgr.maximum_workspace_memory */
     { { PMDA_PMID(0,160), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_INSTANT, 
-	PMDA_PMUNITS(1,0,PM_SPACE_KBYTE,0,0,0)
+	PMDA_PMUNITS(1,0,0,PM_SPACE_KBYTE,0,0)
       }, M_OPTIONAL | M_AUTO64, 0, 0, 0, NULL,
       "\\SQLServer:Memory Manager\\Maximum Workspace Memory (KB)"
     },
@@ -904,24 +904,24 @@ pdh_metric_t metricdesc[] = {
     },
 /* sqlserver.mem_mgr.optimizer_memory */
     { { PMDA_PMID(0,163), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_INSTANT, 
-	PMDA_PMUNITS(1,0,PM_SPACE_KBYTE,0,0,0)
+	PMDA_PMUNITS(1,0,0,PM_SPACE_KBYTE,0,0)
       }, M_OPTIONAL | M_AUTO64, 0, 0, 0, NULL,
       "\\SQLServer:Memory Manager\\Optimizer Memory (KB)"
     },
 /* sqlserver.mem_mgr.sql_cache_memory */
     { { PMDA_PMID(0,164), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_INSTANT, 
-	PMDA_PMUNITS(1,0,PM_SPACE_KBYTE,0,0,0)
+	PMDA_PMUNITS(1,0,0,PM_SPACE_KBYTE,0,0)
       }, M_OPTIONAL | M_AUTO64, 0, 0, 0, NULL,
       "\\SQLServer:Memory Manager\\SQL Cache Memory (KB)"
     },
 /* sqlserver.mem_mgr.target_server_memory */
     { { PMDA_PMID(0,165), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_INSTANT, 
-	PMDA_PMUNITS(1,0,PM_SPACE_KBYTE,0,0,0) }, M_OPTIONAL, 0, 0, 0, NULL,
+	PMDA_PMUNITS(1,0,0,PM_SPACE_KBYTE,0,0) }, M_OPTIONAL, 0, 0, 0, NULL,
       "\\SQLServer:Memory Manager\\Target Server Memory(KB)"
     },
 /* sqlserver.mem_mgr.total_server_memory */
     { { PMDA_PMID(0,166), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_INSTANT, 
-	PMDA_PMUNITS(1,0,PM_SPACE_KBYTE,0,0,0)
+	PMDA_PMUNITS(1,0,0,PM_SPACE_KBYTE,0,0)
       }, M_OPTIONAL | M_AUTO64, 0, 0, 0, NULL,
       "\\SQLServer:Memory Manager\\Total Server Memory (KB)"
     },
@@ -1151,14 +1151,11 @@ pdh_metric_t metricdesc[] = {
 	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_REDO, 0, 0, 0, NULL,
       "\\Thread(*)\\Thread Wait Reason"
     },
-/* process.thread.process_id */
-    // circa Windows 10 this is no longer returns any data, although
-    // the pattern still matches the output from pdhlist.exe
-    //
-    // { { PMDA_PMID(0,212), PM_TYPE_U32, THREAD_INDOM, PM_SEM_INSTANT,
-	// PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_REDO, 0, 0, 0, NULL,
-      // "\\Thread(*)\\ID Process"
-    // },
+/* process.thread.process_id (restored to preserve 1-to-1 item indexing in metricdesc[]) */
+    { { PMDA_PMID(0,212), PM_TYPE_U32, THREAD_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_OPTIONAL | M_REDO, 0, 0, 0, NULL,
+      "\\Thread(*)\\ID Process"
+    },
 /* process.thread.thread_id */
     { { PMDA_PMID(0,213), PM_TYPE_U32, THREAD_INDOM, PM_SEM_INSTANT,
 	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_REDO, 0, 0, 0, NULL,
@@ -1293,6 +1290,14 @@ pdh_metric_t metricdesc[] = {
 	PMDA_PMUNITS(0,0,0,0,0,0) }, M_OPTIONAL | M_AUTO64, 0, 0, 0, NULL,
       "\\SQLServer:User Settable(*)\\Query"
     },
+/* pmda.privilege_mode */
+    { { PMDA_PMID(0,239), PM_TYPE_STRING, PM_INDOM_NULL, PM_SEM_DISCRETE,
+	PMDA_PMUNITS(0,0,0,0,0,0) }, M_NONE, 0, 0, 0, NULL, ""
+    },
+/* pmda.elevated */
+    { { PMDA_PMID(0,240), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_DISCRETE,
+	PMDA_PMUNITS(0,0,0,0,0,0) }, M_NONE, 0, 0, 0, NULL, ""
+    },
 
 /* mem.physmem */
     { { PMDA_PMID(1,0), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_DISCRETE,
@@ -1305,17 +1310,17 @@ pdh_metric_t metricdesc[] = {
 	"The amount of physical memory currently available"
     },
 /* mem.util.load */
-    { { PMDA_PMID(1,2), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_DISCRETE,
+    { { PMDA_PMID(1,2), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_INSTANT,
 	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
 	"Approximate percentage of physical memory in use"
     },
 /* mem.util.used */
-    { { PMDA_PMID(1,3), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_DISCRETE,
+    { { PMDA_PMID(1,3), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_INSTANT,
 	PMDA_PMUNITS(1, 0, 0, PM_SPACE_KBYTE, 0, 0) }, M_NONE, 0, 0, 0, NULL,
 	"Amount of physical memory in use"
     },
 /* mem.util.free */
-    { { PMDA_PMID(1,4), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_DISCRETE,
+    { { PMDA_PMID(1,4), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_INSTANT,
 	PMDA_PMUNITS(1, 0, 0, PM_SPACE_KBYTE, 0, 0) }, M_NONE, 0, 0, 0, NULL,
 	"Amount of physical memory currently available"
     },
@@ -1325,14 +1330,489 @@ pdh_metric_t metricdesc[] = {
 	"The current committed memory limit for the system"
     },
 /* swap.used */
-    { { PMDA_PMID(1,6), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_DISCRETE,
+    { { PMDA_PMID(1,6), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_INSTANT,
 	PMDA_PMUNITS(1, 0, 0, PM_SPACE_KBYTE, 0, 0) }, M_NONE, 0, 0, 0, NULL,
 	"The current committed memory for the system"
     },
 /* swap.free */
-    { { PMDA_PMID(1,7), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_DISCRETE,
+    { { PMDA_PMID(1,7), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_INSTANT,
 	PMDA_PMUNITS(1, 0, 0, PM_SPACE_KBYTE, 0, 0) }, M_NONE, 0, 0, 0, NULL,
-	"The maximum amount of memory the system can commit"
+	"The available committed memory remaining for the system"
+    },
+/* mem.util.available */
+    { { PMDA_PMID(1,8), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(1, 0, 0, PM_SPACE_KBYTE, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Amount of physical memory available for allocation"
+    },
+/* mem.util.cached */
+    { { PMDA_PMID(1,9), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(1, 0, 0, PM_SPACE_KBYTE, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Amount of physical memory in the Windows system file cache"
+    },
+/* mem.util.committed */
+    { { PMDA_PMID(1,10), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(1, 0, 0, PM_SPACE_KBYTE, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Total virtual memory committed across the system"
+    },
+/* mem.util.commit_limit */
+    { { PMDA_PMID(1,11), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(1, 0, 0, PM_SPACE_KBYTE, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Maximum virtual memory that can be committed without extending pagefiles"
+    },
+/* mem.util.commit_peak */
+    { { PMDA_PMID(1,12), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(1, 0, 0, PM_SPACE_KBYTE, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Peak virtual memory committed since system boot"
+    },
+/* swap.pagesin */
+    { { PMDA_PMID(1,13), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Hard page fault disk reads to resolve page faults"
+    },
+/* swap.pagesout */
+    { { PMDA_PMID(1,14), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Modified pages written out to backing store"
+    },
+
+/* Cluster 2: Cross-Platform Linux Parity Metrics */
+/* kernel.all.load */
+    { { PMDA_PMID(2,0), PM_TYPE_FLOAT, LOADAV_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"1, 5, and 15 minute exponentially-damped system load average"
+    },
+/* kernel.all.runnable */
+    { { PMDA_PMID(2,1), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_OPTIONAL, 0, 0, 0, NULL,
+	"\\System\\Processor Queue Length"
+    },
+/* kernel.all.intr */
+    { { PMDA_PMID(2,2), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Total hardware interrupts serviced across all processors"
+    },
+/* kernel.all.syscalls */
+    { { PMDA_PMID(2,3), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_OPTIONAL | M_AUTO64, 0, 0, 0, NULL,
+	"\\System\\System Calls/sec"
+    },
+/* kernel.all.cpu.dpc */
+    { { PMDA_PMID(2,4), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 1, 0, 0, PM_TIME_USEC, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Total Deferred Procedure Call (DPC) CPU time across all processors"
+    },
+/* kernel.percpu.cpu.dpc */
+    { { PMDA_PMID(2,5), PM_TYPE_U64, CPU_INDOM, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 1, 0, 0, PM_TIME_USEC, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Per-processor Deferred Procedure Call (DPC) CPU time"
+    },
+/* filesys.avail */
+    { { PMDA_PMID(2,6), PM_TYPE_U64, FILESYS_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(1, 0, 0, PM_SPACE_KBYTE, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Free space available to the calling user on mounted filesystem (Kbytes)"
+    },
+/* filesys.mountdir */
+    { { PMDA_PMID(2,7), PM_TYPE_STRING, FILESYS_INDOM, PM_SEM_DISCRETE,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Mount point root directory of the logical volume"
+    },
+/* filesys.readonly */
+    { { PMDA_PMID(2,8), PM_TYPE_U32, FILESYS_INDOM, PM_SEM_DISCRETE,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"1 if the filesystem volume is mounted read-only, 0 otherwise"
+    },
+/* filesys.type */
+    { { PMDA_PMID(2,9), PM_TYPE_STRING, FILESYS_INDOM, PM_SEM_DISCRETE,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Filesystem type name (e.g. NTFS, ReFS, FAT32)"
+    },
+/* network.interface.in.drops */
+    { { PMDA_PMID(2,10), PM_TYPE_U64, NETIF_INDOM, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Inbound packets discarded by the network interface"
+    },
+/* network.interface.out.drops */
+    { { PMDA_PMID(2,11), PM_TYPE_U64, NETIF_INDOM, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Outbound packets discarded by the network interface"
+    },
+/* network.interface.up */
+    { { PMDA_PMID(2,12), PM_TYPE_U32, NETIF_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"1 if network interface operational status is Up, 0 otherwise"
+    },
+/* network.interface.mtu */
+    { { PMDA_PMID(2,13), PM_TYPE_U32, NETIF_INDOM, PM_SEM_DISCRETE,
+	PMDA_PMUNITS(1, 0, 0, PM_SPACE_BYTE, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Maximum transmission unit (MTU) of the network interface in bytes"
+    },
+/* network.tcp6.activeopens */
+    { { PMDA_PMID(2,20), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"\\TCPv6\\Connections Active"
+    },
+/* network.tcp6.passiveopens */
+    { { PMDA_PMID(2,21), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"\\TCPv6\\Connections Passive"
+    },
+/* network.tcp6.attemptfails */
+    { { PMDA_PMID(2,22), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"\\TCPv6\\Connection Failures"
+    },
+/* network.tcp6.estabresets */
+    { { PMDA_PMID(2,23), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"\\TCPv6\\Connections Reset"
+    },
+/* network.tcp6.currestab */
+    { { PMDA_PMID(2,24), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"\\TCPv6\\Connections Established"
+    },
+/* network.tcp6.insegs */
+    { { PMDA_PMID(2,25), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"\\TCPv6\\Segments Received/sec"
+    },
+/* network.tcp6.outsegs */
+    { { PMDA_PMID(2,26), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"\\TCPv6\\Segments Sent/sec"
+    },
+/* network.tcp6.totalsegs */
+    { { PMDA_PMID(2,27), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"\\TCPv6\\Segments/sec"
+    },
+/* network.tcp6.retranssegs */
+    { { PMDA_PMID(2,28), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"\\TCPv6\\Segments Retransmitted/sec"
+    },
+/* network.udp.indatagrams */
+    { { PMDA_PMID(2,30), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"\\UDPv4\\Datagrams Received/sec"
+    },
+/* network.udp.noports */
+    { { PMDA_PMID(2,31), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"\\UDPv4\\Datagrams No Port/sec"
+    },
+/* network.udp.inerrors */
+    { { PMDA_PMID(2,32), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"\\UDPv4\\Datagrams Received Errors"
+    },
+/* network.udp.outdatagrams */
+    { { PMDA_PMID(2,33), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"\\UDPv4\\Datagrams Sent/sec"
+    },
+/* network.udp6.indatagrams */
+    { { PMDA_PMID(2,34), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"\\UDPv6\\Datagrams Received/sec"
+    },
+/* network.udp6.noports */
+    { { PMDA_PMID(2,35), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"\\UDPv6\\Datagrams No Port/sec"
+    },
+/* network.udp6.inerrors */
+    { { PMDA_PMID(2,36), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"\\UDPv6\\Datagrams Received Errors"
+    },
+/* network.udp6.outdatagrams */
+    { { PMDA_PMID(2,37), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"\\UDPv6\\Datagrams Sent/sec"
+    },
+
+/* Cluster 3: Windows Executive Kernel, Objects, Memory Lists & CPU Power/Frequency */
+/* kernel.windows.timer.current_100ns */
+    { { PMDA_PMID(3,0), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Current Windows system clock timer resolution in 100-nanosecond units"
+    },
+/* kernel.windows.timer.min_100ns */
+    { { PMDA_PMID(3,1), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_DISCRETE,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Minimum (finest) supported Windows timer resolution in 100-nanosecond units"
+    },
+/* kernel.windows.timer.max_100ns */
+    { { PMDA_PMID(3,2), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_DISCRETE,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Maximum (coarsest) supported Windows timer resolution in 100-nanosecond units"
+    },
+/* kernel.windows.objects.handles */
+    { { PMDA_PMID(3,3), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Total open executive handles across all processes"
+    },
+/* kernel.windows.objects.events */
+    { { PMDA_PMID(3,4), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_OPTIONAL, 0, 0, 0, NULL,
+	"\\Objects\\Events"
+    },
+/* kernel.windows.objects.mutexes */
+    { { PMDA_PMID(3,5), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_OPTIONAL, 0, 0, 0, NULL,
+	"\\Objects\\Mutexes"
+    },
+/* kernel.windows.objects.semaphores */
+    { { PMDA_PMID(3,6), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_OPTIONAL, 0, 0, 0, NULL,
+	"\\Objects\\Semaphores"
+    },
+/* kernel.windows.objects.sections */
+    { { PMDA_PMID(3,7), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_OPTIONAL, 0, 0, 0, NULL,
+	"\\Objects\\Sections"
+    },
+/* mem.windows.standby_core_bytes */
+    { { PMDA_PMID(3,8), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(1, 0, 0, PM_SPACE_BYTE, 0, 0) }, M_OPTIONAL | M_AUTO64, 0, 0, 0, NULL,
+	"\\Memory\\Standby Cache Core Bytes"
+    },
+/* mem.windows.standby_normal_bytes */
+    { { PMDA_PMID(3,9), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(1, 0, 0, PM_SPACE_BYTE, 0, 0) }, M_OPTIONAL | M_AUTO64, 0, 0, 0, NULL,
+	"\\Memory\\Standby Cache Normal Priority Bytes"
+    },
+/* mem.windows.standby_reserve_bytes */
+    { { PMDA_PMID(3,10), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(1, 0, 0, PM_SPACE_BYTE, 0, 0) }, M_OPTIONAL | M_AUTO64, 0, 0, 0, NULL,
+	"\\Memory\\Standby Cache Reserve Bytes"
+    },
+/* mem.windows.modified_page_list_bytes */
+    { { PMDA_PMID(3,11), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(1, 0, 0, PM_SPACE_BYTE, 0, 0) }, M_OPTIONAL | M_AUTO64, 0, 0, 0, NULL,
+	"\\Memory\\Modified Page List Bytes"
+    },
+/* mem.windows.free_zero_page_list_bytes */
+    { { PMDA_PMID(3,12), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(1, 0, 0, PM_SPACE_BYTE, 0, 0) }, M_OPTIONAL | M_AUTO64, 0, 0, 0, NULL,
+	"\\Memory\\Free & Zero Page List Bytes"
+    },
+/* mem.windows.pagefile.pct_used */
+    { { PMDA_PMID(3,13), PM_TYPE_FLOAT, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_OPTIONAL, 0, 0, 0, NULL,
+	"\\Paging File(_Total)\\% Usage"
+    },
+/* mem.windows.pagefile.pct_used_peak */
+    { { PMDA_PMID(3,14), PM_TYPE_FLOAT, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_OPTIONAL, 0, 0, 0, NULL,
+	"\\Paging File(_Total)\\% Usage Peak"
+    },
+/* kernel.percpu.cpu.freq_mhz */
+    { { PMDA_PMID(3,15), PM_TYPE_U32, CPU_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Current operating frequency of the logical processor in MHz"
+    },
+/* kernel.percpu.cpu.freq_max_mhz */
+    { { PMDA_PMID(3,16), PM_TYPE_U32, CPU_INDOM, PM_SEM_DISCRETE,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Maximum nominal frequency of the logical processor in MHz"
+    },
+/* kernel.percpu.cpu.freq_limit_mhz */
+    { { PMDA_PMID(3,17), PM_TYPE_U32, CPU_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Current thermal or power-plan frequency limit of the logical processor in MHz"
+    },
+/* kernel.percpu.cpu.throttle_pct */
+    { { PMDA_PMID(3,18), PM_TYPE_FLOAT, CPU_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Current processor clock frequency as a percentage of nominal maximum frequency"
+    },
+/* hinv.cpu.clock */
+    { { PMDA_PMID(3,19), PM_TYPE_U32, CPU_INDOM, PM_SEM_DISCRETE,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Processor clock frequency in MHz"
+    },
+
+/* Cluster 4: Windows Service Control Manager (SCM) Telemetry */
+/* service.state */
+    { { PMDA_PMID(4,0), PM_TYPE_U32, SERVICE_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Windows service numeric state (1=STOPPED, 2=START_PENDING, 3=STOP_PENDING, 4=RUNNING)"
+    },
+/* service.state_str */
+    { { PMDA_PMID(4,1), PM_TYPE_STRING, SERVICE_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Windows service state string (RUNNING, STOPPED, START_PENDING, STOP_PENDING, PAUSED)"
+    },
+/* service.pid */
+    { { PMDA_PMID(4,2), PM_TYPE_U32, SERVICE_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Owning process identifier (PID) of the Windows service host"
+    },
+/* service.flags */
+    { { PMDA_PMID(4,3), PM_TYPE_U32, SERVICE_INDOM, PM_SEM_DISCRETE,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Windows service process flags"
+    },
+/* service.total.running */
+    { { PMDA_PMID(4,4), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Total number of Windows Win32 services currently in the RUNNING state"
+    },
+/* service.total.stopped */
+    { { PMDA_PMID(4,5), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Total number of Windows Win32 services currently in the STOPPED state"
+    },
+/* service.total.pending */
+    { { PMDA_PMID(4,6), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Total number of Windows Win32 services in a transitional/pending or paused state"
+    },
+
+/* Cluster 5: EventLog, W32Time, SMB Client, GPU, Hyper-V & GUI Object Quotas */
+/* eventlog.system.records */
+    { { PMDA_PMID(5,0), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Cumulative record count in the Windows System Event Log"
+    },
+/* eventlog.application.records */
+    { { PMDA_PMID(5,1), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Cumulative record count in the Windows Application Event Log"
+    },
+/* eventlog.security.records */
+    { { PMDA_PMID(5,2), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Cumulative record count in the Windows Security Event Log (elevated)"
+    },
+/* w32time.computed_time_offset */
+    { { PMDA_PMID(5,3), PM_TYPE_64, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 1, 0, 0, PM_TIME_USEC, 0) }, M_OPTIONAL | M_AUTO64, 0, 0, 0, NULL,
+	"\\Windows Time Service\\Computed Time Offset"
+    },
+/* w32time.ntp_client_time_source_count */
+    { { PMDA_PMID(5,4), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_OPTIONAL | M_AUTO64, 0, 0, 0, NULL,
+	"\\Windows Time Service\\NTP Client Time Source Count"
+    },
+/* smb.client.read_bytes */
+    { { PMDA_PMID(5,5), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(1, 0, 0, PM_SPACE_BYTE, 0, 0) }, M_OPTIONAL | M_AUTO64, 0, 0, 0, NULL,
+	"\\SMB Client Shares(_Total)\\Read Bytes/sec"
+    },
+/* smb.client.write_bytes */
+    { { PMDA_PMID(5,6), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(1, 0, 0, PM_SPACE_BYTE, 0, 0) }, M_OPTIONAL | M_AUTO64, 0, 0, 0, NULL,
+	"\\SMB Client Shares(_Total)\\Write Bytes/sec"
+    },
+/* smb.client.credit_stalls */
+    { { PMDA_PMID(5,7), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_OPTIONAL | M_AUTO64, 0, 0, 0, NULL,
+	"\\SMB Client Shares(_Total)\\Credit Stalls/sec"
+    },
+/* smb.client.current_queue_length */
+    { { PMDA_PMID(5,8), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_OPTIONAL | M_AUTO64, 0, 0, 0, NULL,
+	"\\SMB Client Shares(_Total)\\Current Data Queue Length"
+    },
+/* gpu.adapter.dedicated_used_bytes */
+    { { PMDA_PMID(5,9), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(1, 0, 0, PM_SPACE_BYTE, 0, 0) }, M_OPTIONAL, 0, 0, 0, NULL,
+	"\\GPU Adapter Memory(_Total)\\Dedicated Usage"
+    },
+/* gpu.adapter.shared_used_bytes */
+    { { PMDA_PMID(5,10), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(1, 0, 0, PM_SPACE_BYTE, 0, 0) }, M_OPTIONAL, 0, 0, 0, NULL,
+	"\\GPU Adapter Memory(_Total)\\Shared Usage"
+    },
+/* hyperv.root_vp.total_run_time */
+    { { PMDA_PMID(5,11), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 1, 0, 0, PM_TIME_USEC, 0) }, M_OPTIONAL, 0, 0, 0, NULL,
+	"\\Hyper-V Hypervisor Root Virtual Processor(_Total)\\% Total Run Time"
+    },
+/* kernel.windows.gui.gdi_objects */
+    { { PMDA_PMID(5,12), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"GDI object handles allocated in current session"
+    },
+/* kernel.windows.gui.user_objects */
+    { { PMDA_PMID(5,13), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"USER window manager object handles allocated in current session"
+    },
+
+/* Cluster 6: Linux PSI (Pressure Stall Information) & Memory Resource Notifications */
+/* kernel.all.pressure.cpu.some.avg */
+    { { PMDA_PMID(6,0), PM_TYPE_FLOAT, PRESSURE_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"10 second, 1 minute, and 5 minute CPU pressure stall average (some)"
+    },
+/* kernel.all.pressure.cpu.some.total */
+    { { PMDA_PMID(6,1), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 1, 0, 0, PM_TIME_USEC, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Total cumulative CPU pressure stall time (some) in microseconds"
+    },
+/* kernel.all.pressure.memory.some.avg */
+    { { PMDA_PMID(6,2), PM_TYPE_FLOAT, PRESSURE_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"10 second, 1 minute, and 5 minute memory pressure stall average (some)"
+    },
+/* kernel.all.pressure.memory.some.total */
+    { { PMDA_PMID(6,3), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 1, 0, 0, PM_TIME_USEC, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Total cumulative memory pressure stall time (some) in microseconds"
+    },
+/* kernel.all.pressure.memory.full.avg */
+    { { PMDA_PMID(6,4), PM_TYPE_FLOAT, PRESSURE_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"10 second, 1 minute, and 5 minute memory pressure stall average (full)"
+    },
+/* kernel.all.pressure.memory.full.total */
+    { { PMDA_PMID(6,5), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 1, 0, 0, PM_TIME_USEC, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Total cumulative memory pressure stall time (full) in microseconds"
+    },
+/* kernel.all.pressure.io.some.avg */
+    { { PMDA_PMID(6,6), PM_TYPE_FLOAT, PRESSURE_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"10 second, 1 minute, and 5 minute I/O pressure stall average (some)"
+    },
+/* kernel.all.pressure.io.some.total */
+    { { PMDA_PMID(6,7), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 1, 0, 0, PM_TIME_USEC, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Total cumulative I/O pressure stall time (some) in microseconds"
+    },
+/* kernel.all.pressure.io.full.avg */
+    { { PMDA_PMID(6,8), PM_TYPE_FLOAT, PRESSURE_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"10 second, 1 minute, and 5 minute I/O pressure stall average (full)"
+    },
+/* kernel.all.pressure.io.full.total */
+    { { PMDA_PMID(6,9), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 1, 0, 0, PM_TIME_USEC, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Total cumulative I/O pressure stall time (full) in microseconds"
+    },
+/* kernel.all.pressure.irq.full.avg */
+    { { PMDA_PMID(6,10), PM_TYPE_FLOAT, PRESSURE_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"10 second, 1 minute, and 5 minute IRQ/DPC pressure stall average (full)"
+    },
+/* kernel.all.pressure.irq.full.total */
+    { { PMDA_PMID(6,11), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 1, 0, 0, PM_TIME_USEC, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Total cumulative IRQ/DPC pressure stall time (full) in microseconds"
+    },
+/* mem.windows.low_memory_notification */
+    { { PMDA_PMID(6,12), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"1 when Windows Kernel LowMemoryResourceNotification watermark is signaled"
+    },
+/* mem.windows.high_memory_notification */
+    { { PMDA_PMID(6,13), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"1 when Windows Kernel HighMemoryResourceNotification watermark is signaled"
     },
 };
 int metricdesc_sz = sizeof(metricdesc) / sizeof(metricdesc[0]);
@@ -1354,16 +1834,19 @@ windows_fetch(int numpmid, pmID pmidlist[], pmdaResult **resp, pmdaExt *pmda)
 static pdh_value_t *
 find_instance_value(unsigned int item, unsigned int inst)
 {
-    pdh_metric_t	*mp = &metricdesc[item];
+    pdh_metric_t	*mp = windows_find_metric(0, item);
     int			i;
 
+    if (mp == NULL)
+	return NULL;
+
     /* fast check for direct mapped instance ID */
-    if (inst < mp->num_vals && mp->vals[inst].inst == inst)
+    if (inst < (unsigned int)mp->num_vals && (unsigned int)mp->vals[inst].inst == inst)
 	return (mp->vals[inst].flags & V_COLLECTED) ? &mp->vals[inst] : NULL;
 
     /* scan iteratively through instance IDs looking for this one */
     for (i = 0; i < mp->num_vals; i++) {
-	if (mp->vals[i].inst != inst)
+	if ((unsigned int)mp->vals[i].inst != inst)
 	    continue;
 	if (!(mp->vals[i].flags & V_COLLECTED))
 	    break;
@@ -1373,28 +1856,21 @@ find_instance_value(unsigned int item, unsigned int inst)
 }
 
 static int
-filesys_fetch_callback(unsigned int item, unsigned int inst, pmAtomValue *atom)
+filesys_fetch_callback(unsigned int domain, unsigned int item, unsigned int inst, pmAtomValue *atom)
 {
     pdh_value_t		*vp;
     unsigned long long	used, avail, capacity;
     float		used_space, free_space, free_percent;
 
-    /*
-     * Special case handling for the derived filesystem metrics
-     * which map the PDH services semantics for some metrics to
-     * the usual metrics from other platforms.
-     *		 67 filesys.full
-     * 		117 filesys.capacity
-     *		118 filesys.used
-     *		119 filesys.free
-     *		120 dummy metric, metricdesc holds FreeMB
-     *		121 dummy metric, metricdesc holds %Free
-     */
+    /* Prefer exact 64-bit unprivileged GetDiskFreeSpaceExA calculation */
+    if (windows_filesys_native(domain, item, inst, atom))
+	return 1;
+
     if (item == 67) {		/* filesys.full, metricdesc holds %Free */
 	vp = find_instance_value(item, inst);
 	if (!vp)
 	    return 0;
-	atom->f = (1.0 - vp->atom.f) * 100.0;
+	atom->f = (1.0f - vp->atom.f) * 100.0f;
 	return 1;
     }
 
@@ -1404,13 +1880,13 @@ filesys_fetch_callback(unsigned int item, unsigned int inst, pmAtomValue *atom)
     free_space = ((float)vp->atom.ul);
 
     vp = find_instance_value(121,inst);	/* dummy, metricdesc holds %Free */
-    if (!vp)
+    if (!vp || vp->atom.f <= 0.0f || vp->atom.f > 1.0f)
 	return 0;
     free_percent = vp->atom.f;
     
     used_space = (free_space / free_percent) - free_space;
-    used = 1024 * (unsigned long long)used_space;	/* MB to KB */
-    avail = 1024 * (unsigned long long)free_space;	/* MB to KB */
+    used = 1024ULL * (unsigned long long)used_space;	/* MB to KB */
+    avail = 1024ULL * (unsigned long long)free_space;	/* MB to KB */
     capacity = used + avail;
 
     if (item == 117)		/* filesys.capacity */
@@ -1423,7 +1899,7 @@ filesys_fetch_callback(unsigned int item, unsigned int inst, pmAtomValue *atom)
 }
 
 static int
-network_fetch_callback(unsigned int item, unsigned int inst, pmAtomValue *atom)
+network_fetch_callback(unsigned int domain, unsigned int item, unsigned int inst, pmAtomValue *atom)
 {
     pdh_value_t		*vp;
 
@@ -1435,44 +1911,47 @@ network_fetch_callback(unsigned int item, unsigned int inst, pmAtomValue *atom)
      */
     vp = find_instance_value(235,inst);
     if (!vp)
-	return 0;
+	return windows_native_fallback_cluster0(domain, item, inst, atom);
     if (item == 236)
-	atom->f = ((float)vp->atom.ull / 8 / 1024 / 1024);
+	atom->f = ((float)vp->atom.ull / 8.0f / 1024.0f / 1024.0f);
     else if (item == 237)
-	atom->ul = (vp->atom.ull / 8);
+	atom->ul = (__uint32_t)(vp->atom.ull / 8ULL);
     return 1;
 }
 
 static int
-memstat_fetch_callback(unsigned int item, unsigned int inst, pmAtomValue *atom)
+memstat_fetch_callback(unsigned int domain, unsigned int item, unsigned int inst, pmAtomValue *atom)
 {
+    if (item >= 8)
+	return windows_native_fetch_callback(domain, CLUSTER_MEMSTAT, item, inst, atom);
+
     if (inst == PM_INDOM_NULL) {
 	switch (item) {
 	case 0:		/* mem.physmem */
-	    atom->ull = windows_memstat.ullTotalPhys / 1024;
+	    atom->ull = windows_memstat.ullTotalPhys / 1024ULL;
 	    return 1;
 	case 1:		/* mem.freemem */
 	case 4:		/* mem.util.free */
-	    atom->ull = windows_memstat.ullAvailPhys / 1024;
+	    atom->ull = windows_memstat.ullAvailPhys / 1024ULL;
 	    return 1;
 	case 2:		/* mem.util.load */
 	    atom->ul = windows_memstat.dwMemoryLoad;
 	    return 1;
 	case 3:		/* mem.util.used */
-	    atom->ull = windows_memstat.ullTotalPhys;
-	    atom->ull =- windows_memstat.ullAvailPhys;
-	    atom->ull /= 1024;
+	    atom->ull = (windows_memstat.ullTotalPhys > windows_memstat.ullAvailPhys)
+			? (windows_memstat.ullTotalPhys - windows_memstat.ullAvailPhys) / 1024ULL
+			: 0ULL;
 	    return 1;
 	case 5:		/* swap.length */
-	    atom->ull = windows_memstat.ullTotalPageFile / 1024;
+	    atom->ull = windows_memstat.ullTotalPageFile / 1024ULL;
 	    return 1;
 	case 6:		/* swap.used */
-	    atom->ull = windows_memstat.ullTotalPageFile;
-	    atom->ull -= windows_memstat.ullAvailPageFile;
-	    atom->ull /= 1024;
+	    atom->ull = (windows_memstat.ullTotalPageFile > windows_memstat.ullAvailPageFile)
+			? (windows_memstat.ullTotalPageFile - windows_memstat.ullAvailPageFile) / 1024ULL
+			: 0ULL;
 	    return 1;
 	case 7:		/* swap.free */
-	    atom->ull = windows_memstat.ullAvailPageFile / 1024;
+	    atom->ull = windows_memstat.ullAvailPageFile / 1024ULL;
 	    return 1;
 	}
     }
@@ -1487,10 +1966,13 @@ windows_fetch_callback(pmdaMetric *mdesc, unsigned int inst, pmAtomValue *atom)
     unsigned int	item = pmID_item(mdesc->m_desc.pmid);
     pdh_value_t		*vp;
 
-    if (cluster == 1)
-	return memstat_fetch_callback(item, inst, atom);
+    if (cluster == CLUSTER_MEMSTAT)
+	return memstat_fetch_callback(domain, item, inst, atom);
 
-    if (cluster != 0 || item > metricdesc_sz ||
+    if (cluster >= CLUSTER_PARITY && cluster <= CLUSTER_PRESSURE)
+	return windows_native_fetch_callback(domain, cluster, item, inst, atom);
+
+    if (cluster != CLUSTER_PDH || windows_find_metric(0, item) == NULL ||
 	(item == 120 || item == 121)) /* dummies */
 	return PM_ERR_PMID;
 
@@ -1498,17 +1980,26 @@ windows_fetch_callback(pmdaMetric *mdesc, unsigned int inst, pmAtomValue *atom)
      * Check if its one of the derived metrics, or one that doesn't use PDH
      */
     switch (item) {
+    case 0: case 1: case 2: case 3:
+    case 4: case 5: case 6: case 7:
+	if (windows_native_fallback_cluster0(domain, item, inst, atom))
+	    return 1;
+	break;
     case 106:	/* hinv.physmem */
-	atom->ul = (windows_memstat.ullTotalPhys / (1024 * 1024));
+	atom->ul = (__uint32_t)(windows_memstat.ullTotalPhys / (1024ULL * 1024ULL));
 	return 1;
     case 107:	/* hinv.ncpu */
-	atom->ul = pmdaCacheOp(INDOM(domain, CPU_INDOM),
-				PMDA_CACHE_SIZE_ACTIVE);
-	return 1;
+	{
+	    int n = pmdaCacheOp(INDOM(domain, CPU_INDOM), PMDA_CACHE_SIZE_ACTIVE);
+	    atom->ul = (n > 0) ? (__uint32_t)n : windows_ncpu_Fallback;
+	    return 1;
+	}
     case 108:	/* hinv.ndisk */
-	atom->ul = pmdaCacheOp(INDOM(domain, DISK_INDOM),
-				PMDA_CACHE_SIZE_ACTIVE);
-	return 1;
+	{
+	    int n = pmdaCacheOp(INDOM(domain, DISK_INDOM), PMDA_CACHE_SIZE_ACTIVE);
+	    atom->ul = (n > 0) ? (__uint32_t)n : 1;
+	    return 1;
+	}
     case 109:	/* kernel.uname.distro */
 	atom->cp = windows_uname;
 	return 1;
@@ -1525,7 +2016,7 @@ windows_fetch_callback(pmdaMetric *mdesc, unsigned int inst, pmAtomValue *atom)
 	atom->cp = windows_machine;
 	return 1;
     case 114:	/* kernel.uname.nodename */
-	atom->cp = "?";
+	atom->cp = windows_nodename;
 	return 1;
     case 115:	/* pmda.uname */
 	atom->cp = windows_uname;
@@ -1534,7 +2025,7 @@ windows_fetch_callback(pmdaMetric *mdesc, unsigned int inst, pmAtomValue *atom)
 	atom->cp = pmGetConfig("PCP_VERSION");
 	return 1;
     case 67: case 117: case 118: case 119:
-	return filesys_fetch_callback(item, inst, atom);
+	return filesys_fetch_callback(domain, item, inst, atom);
     case 232:	/* hinv.nfilesys */
 	atom->ul = pmdaCacheOp(INDOM(domain, FILESYS_INDOM),
 				PMDA_CACHE_SIZE_ACTIVE);
@@ -1542,16 +2033,22 @@ windows_fetch_callback(pmdaMetric *mdesc, unsigned int inst, pmAtomValue *atom)
     case 233:	/* hinv.pagesize */
 	atom->ul = windows_pagesize;
 	return 1;
+    case 234:	/* kernel.all.uptime */
+	return windows_native_fallback_cluster0(domain, item, inst, atom);
     case 236: case 237:
-	return network_fetch_callback(item, inst, atom);
+	return network_fetch_callback(domain, item, inst, atom);
+    case 239:	/* pmda.privilege_mode */
+    case 240:	/* pmda.elevated */
+	return windows_native_fallback_cluster0(domain, item, inst, atom);
     }
 
     /*
-     * All other (most) metrics will go through this path
+     * All other (most) metrics will go through this path, with automatic
+     * unprivileged fallback to Win32 / NT / IP Helper / PSAPI when PDH fails.
      */
     vp = find_instance_value(item, inst);
     if (!vp)
-	return 0;
+	return windows_native_fallback_cluster0(domain, item, inst, atom);
     *atom = vp->atom;
     return 1;
 }

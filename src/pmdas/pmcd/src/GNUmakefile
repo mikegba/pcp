@@ -53,7 +53,7 @@ LLDFLAGS = -Wl,--allow-shlib-undefined
 
 LLDLIBS = $(PCP_PMDALIB) $(LIB_FOR_C)
 ifeq "$(TARGET_OS)" "mingw"
-LLDLIBS += -L$(TOPDIR)/src/libpcp_pmcd/src -L$(TOPDIR)/smoketest/lib -lpcp_pmcd
+LLDLIBS += -L$(TOPDIR)/src/libpcp_pmcd/src -L$(TOPDIR)/src/pmcd/src -lpcp_pmcd
 endif
 
 PMDATMPDIR = $(PCP_PMDAS_DIR)/pmcd

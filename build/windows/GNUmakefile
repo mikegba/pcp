@@ -18,7 +18,7 @@ pack_pcp : pcp.wxs
 	DIST_DIR=$${DIST_ROOT:-$$HERE/../..}; \
 	STAGE_DIR="$$HERE/stage"; \
 	rm -rf "$$STAGE_DIR"; \
-	mkdir -p "$$STAGE_DIR/bin" "$$STAGE_DIR/lib" "$$STAGE_DIR/etc" "$$STAGE_DIR/var/pmns" "$$STAGE_DIR/var/config/derived" "$$STAGE_DIR/pmdas/pmcd" "$$STAGE_DIR/pmdas/windows" "$$STAGE_DIR/pmdas/sockets" "$$STAGE_DIR/manifests"; \
+	mkdir -p "$$STAGE_DIR/bin" "$$STAGE_DIR/lib" "$$STAGE_DIR/etc" "$$STAGE_DIR/var/pmns" "$$STAGE_DIR/var/config/derived" "$$STAGE_DIR/var/config/pmie" "$$STAGE_DIR/pmdas/pmcd" "$$STAGE_DIR/pmdas/windows" "$$STAGE_DIR/pmdas/sockets" "$$STAGE_DIR/manifests"; \
 	cp "$$HERE/pcp.manifest" "$$STAGE_DIR/manifests/pcp.manifest"; \
 	cp "$$HERE/pcp.conf" "$$STAGE_DIR/etc/pcp.conf"; \
 	cp "$$HERE/pmcd.conf" "$$STAGE_DIR/etc/pmcd.conf"; \
@@ -66,7 +66,7 @@ pack_pcp : pcp.wxs
 	        cp "$$src" "$$STAGE_DIR/pmdas/pmcd/"; \
 	    fi; \
 	done; \
-	for f in pmda_windows.dll pdhlist.exe root_windows domain.h help.dir help.pag; do \
+	for f in pmda_windows.dll pdhlist.exe root_windows domain.h help.dir help.pag windows-derived.conf windows.pmie; do \
 	    src=`find "$$DIST_DIR" -path "*/windows/$$f" 2>/dev/null | head -n 1`; \
 	    if test -z "$$src" && test -f "$$HERE/../../src/pmdas/windows/$$f"; then \
 	        src="$$HERE/../../src/pmdas/windows/$$f"; \
@@ -75,6 +75,12 @@ pack_pcp : pcp.wxs
 	        cp "$$src" "$$STAGE_DIR/pmdas/windows/"; \
 	    fi; \
 	done; \
+	if test -f "$$STAGE_DIR/pmdas/windows/windows-derived.conf"; then \
+	    cp "$$STAGE_DIR/pmdas/windows/windows-derived.conf" "$$STAGE_DIR/var/config/derived/windows.conf"; \
+	fi; \
+	if test -f "$$STAGE_DIR/pmdas/windows/windows.pmie"; then \
+	    cp "$$STAGE_DIR/pmdas/windows/windows.pmie" "$$STAGE_DIR/var/config/pmie/config.windows"; \
+	fi; \
 	for f in pmda_sockets.dll pmdasockets.exe root_sockets domain.h help.dir help.pag filter.conf sockets-derived.conf; do \
 	    src=`find "$$DIST_DIR" -path "*/windows_sockets/$$f" -o -path "*/sockets/$$f" 2>/dev/null | head -n 1`; \
 	    if test -z "$$src" && test -f "$$HERE/../../src/pmdas/windows_sockets/$$f"; then \

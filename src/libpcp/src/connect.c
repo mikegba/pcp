@@ -226,6 +226,9 @@ is_local_connection(const char *hostname, __pmHashCtl *attrs)
     if (hostname == NULL)
 	return 0;
     if (strcmp(hostname, "localhost") == 0 ||
+	strcmp(hostname, "localhost.localdomain") == 0 ||
+	strcmp(hostname, "localhost4") == 0 ||
+	strcmp(hostname, "localhost6") == 0 ||
 	strcmp(hostname, "127.0.0.1") == 0 ||
 	strcmp(hostname, "::1") == 0 ||
 	strcmp(hostname, "[::1]") == 0)

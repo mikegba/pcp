@@ -4,4 +4,9 @@ hinv {
     ndisk		WINDOWS:0:108
     nfilesys		WINDOWS:0:232
     pagesize		WINDOWS:0:233
+    cpu
+}
+
+hinv.cpu {
+    clock		WINDOWS:3:19
 }

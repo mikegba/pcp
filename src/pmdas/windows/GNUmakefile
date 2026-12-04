@@ -20,12 +20,12 @@ WINDIR = $(TOPDIR)/src/win32ctl
 
 IAM		= windows
 DOMAIN		= WINDOWS
-CFILES		= pmda.c error.c open.c instance.c fetch.c helptext.c
+CFILES		= pmda.c error.c open.c instance.c fetch.c helptext.c native.c
 HFILES		= hypnotoad.h
 LCFLAGS		= -DWIN32_LEAN_AND_MEAN -D_WIN32_WINNT=0x0A00
 # Modern MinGW-w64 uses standard SDK headers and CRT libraries
 LLDFLAGS	=
-LLDLIBS		= $(PCP_PMDALIB) -lpdh -liphlpapi -lws2_32 -ladvapi32
+LLDLIBS		= $(PCP_PMDALIB) -lpdh -liphlpapi -lws2_32 -ladvapi32 -lpsapi -luser32 -lm
 PMNS		= pmns.disk pmns.kernel pmns.mem pmns.network \
 		  pmns.sqlserver pmns.filesys pmns.hinv pmns.pmda \
 		  pmns.process

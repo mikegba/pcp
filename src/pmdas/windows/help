@@ -63,3 +63,52 @@ The memory page size of the running kernel in bytes.
 @ filesys.capacity Total capacity of mounted filesystem (Kbytes)
 @ filesys.used Total space used on mounted filesystem (Kbytes)
 @ filesys.free Total space free on mounted filesystem (Kbytes)
+@ filesys.avail Free space available to the calling user on mounted filesystem (Kbytes)
+@ filesys.mountdir Mount point root directory of the logical volume
+@ filesys.readonly 1 if the filesystem volume is mounted read-only, 0 otherwise
+@ filesys.type Filesystem type name (e.g. NTFS, ReFS, FAT32)
+@ pmda.privilege_mode Active Windows PMDA privilege mode (elevated, perfmon_user, standard_user)
+@ pmda.elevated 1 if the Windows PMDA is running with elevated Administrator/LocalSystem rights, 0 otherwise
+@ hinv.cpu.clock Nominal processor clock frequency in MHz
+@ kernel.all.load 1, 5, and 15 minute system load average
+@ kernel.all.intr Total hardware interrupts serviced across all processors
+@ kernel.all.cpu.dpc Total Deferred Procedure Call (DPC) CPU time across all processors
+@ kernel.percpu.cpu.dpc Per-processor Deferred Procedure Call (DPC) CPU time
+@ kernel.percpu.cpu.freq_mhz Current operating frequency of the logical processor in MHz
+@ kernel.percpu.cpu.freq_max_mhz Maximum nominal frequency of the logical processor in MHz
+@ kernel.percpu.cpu.freq_limit_mhz Current thermal or power-plan frequency limit in MHz
+@ kernel.percpu.cpu.throttle_pct Current processor frequency as a percentage of nominal maximum
+@ kernel.windows.timer.current_100ns Current Windows system timer resolution in 100ns units
+@ kernel.windows.timer.min_100ns Minimum supported Windows timer resolution in 100ns units
+@ kernel.windows.timer.max_100ns Maximum supported Windows timer resolution in 100ns units
+@ kernel.windows.objects.handles Total open executive handles across all processes
+@ kernel.windows.gui.gdi_objects GDI object handles allocated in current session
+@ kernel.windows.gui.user_objects USER window manager object handles allocated in current session
+@ service.state Windows service numeric state (1=STOPPED, 2=START_PENDING, 3=STOP_PENDING, 4=RUNNING)
+@ service.state_str Windows service state string (RUNNING, STOPPED, START_PENDING, STOP_PENDING)
+@ service.pid Owning process identifier (PID) of the Windows service host
+@ service.flags Windows service process flags
+@ service.total.running Total number of Windows Win32 services currently in the RUNNING state
+@ service.total.stopped Total number of Windows Win32 services currently in the STOPPED state
+@ service.total.pending Total number of Windows Win32 services in a pending or paused state
+@ eventlog.system.records Cumulative record count in the Windows System Event Log
+@ eventlog.application.records Cumulative record count in the Windows Application Event Log
+@ eventlog.security.records Cumulative record count in the Windows Security Event Log
+@ network.interface.in.drops Inbound packets discarded by the network interface
+@ network.interface.out.drops Outbound packets discarded by the network interface
+@ network.interface.up 1 if network interface operational status is Up, 0 otherwise
+@ network.interface.mtu Maximum transmission unit (MTU) of the network interface in bytes
+@ kernel.all.pressure.cpu.some.avg 10 second, 1 minute, and 5 minute CPU pressure stall average (some)
+@ kernel.all.pressure.cpu.some.total Total cumulative CPU pressure stall time (some) in microseconds
+@ kernel.all.pressure.memory.some.avg 10 second, 1 minute, and 5 minute memory pressure stall average (some)
+@ kernel.all.pressure.memory.some.total Total cumulative memory pressure stall time (some) in microseconds
+@ kernel.all.pressure.memory.full.avg 10 second, 1 minute, and 5 minute memory pressure stall average (full)
+@ kernel.all.pressure.memory.full.total Total cumulative memory pressure stall time (full) in microseconds
+@ kernel.all.pressure.io.some.avg 10 second, 1 minute, and 5 minute I/O pressure stall average (some)
+@ kernel.all.pressure.io.some.total Total cumulative I/O pressure stall time (some) in microseconds
+@ kernel.all.pressure.io.full.avg 10 second, 1 minute, and 5 minute I/O pressure stall average (full)
+@ kernel.all.pressure.io.full.total Total cumulative I/O pressure stall time (full) in microseconds
+@ kernel.all.pressure.irq.full.avg 10 second, 1 minute, and 5 minute IRQ/DPC pressure stall average (full)
+@ kernel.all.pressure.irq.full.total Total cumulative IRQ/DPC pressure stall time (full) in microseconds
+@ mem.windows.low_memory_notification 1 when Windows Kernel LowMemoryResourceNotification watermark is signaled
+@ mem.windows.high_memory_notification 1 when Windows Kernel HighMemoryResourceNotification watermark is signaled

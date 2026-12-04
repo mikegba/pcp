@@ -15,6 +15,12 @@ root {
     sqlserver
     pmda
     process
+    service
+    eventlog
+    w32time
+    smb
+    gpu
+    hyperv
 }
 
 #include "pmns.hinv"

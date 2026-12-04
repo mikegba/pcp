@@ -24,12 +24,12 @@ static char	texts[MAX_M_TEXT_LEN];	/* static callback buffer */
  * Everything done "in-place" so no change to size of the string.
  */
 static char *
-windows_fmt(char *text)
+windows_fmt(char *in_text)
 {
     char	*p;
     int		n;
 
-    for (p = text, n = 0; p && *p != '\0'; p++, n++) {
+    for (p = in_text, n = 0; p && *p != '\0'; p++, n++) {
 	if (!isprint((int)*p))		/* toss any dodgey characters */
 	    *p = '?';
 	else if (*p == '\r')		/* remove Windows line ending */
@@ -39,7 +39,7 @@ windows_fmt(char *text)
 	*p = '\n';
 	n = 0;
     }
-    return text;
+    return in_text;
 }
 
 static void

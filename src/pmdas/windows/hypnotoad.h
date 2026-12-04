@@ -22,7 +22,7 @@
 #include "pdhmsg.h"
 #include "domain.h"
 
-#define MAX_M_PATH_LEN	80	/* pattern passed to PdhExpandCounterPath */
+#define MAX_M_PATH_LEN	128	/* pattern passed to PdhExpandCounterPath */
 #define MAX_M_TEXT_LEN	512	/* longest long-text string that we allow */
 #define INDOM(x,y)	(((x)<<22)|(y))	/* pmdaCache interfaces use indom */
 
@@ -37,7 +37,20 @@ enum {
     PROCESS_INDOM,
     THREAD_INDOM,
     SQL_USER_INDOM,
+    LOADAV_INDOM,
+    SERVICE_INDOM,
+    PRESSURE_INDOM,
     NUMINDOMS
+};
+
+enum {
+    CLUSTER_PDH = 0,
+    CLUSTER_MEMSTAT = 1,
+    CLUSTER_PARITY = 2,
+    CLUSTER_WIN_KERNEL = 3,
+    CLUSTER_WIN_SERVICE = 4,
+    CLUSTER_WIN_SUBSYS = 5,
+    CLUSTER_PRESSURE = 6
 };
 
 typedef enum {
@@ -78,11 +91,23 @@ extern int metricdesc_sz;
 extern char *windows_uname;
 extern char *windows_build;
 extern char *windows_machine;
+extern char *windows_nodename;
+extern char *windows_privilege_mode;
+extern unsigned int windows_is_elevated;
 extern int windows_indom_setup[];
 extern int windows_indom_reset[];
 extern unsigned long windows_pagesize;
+extern unsigned int windows_ncpu_Fallback;
 extern MEMORYSTATUSEX windows_memstat;
 extern void windows_fetch_memstat(void);
+
+extern pdh_metric_t *windows_find_metric(unsigned int, unsigned int);
+extern void windows_native_init(int);
+extern void windows_native_refresh_indom(int, pmInDom);
+extern void windows_native_fetch_refresh(int, int, int, int, int, int);
+extern int windows_native_fetch_callback(unsigned int, unsigned int, unsigned int, unsigned int, pmAtomValue *);
+extern int windows_native_fallback_cluster0(unsigned int, unsigned int, unsigned int, pmAtomValue *);
+extern int windows_filesys_native(unsigned int, unsigned int, unsigned int, pmAtomValue *);
 
 extern void windows_open(int);
 extern int windows_indom_fixed(int);
@@ -98,6 +123,8 @@ extern void windows_instance_refresh(pmInDom);
 extern int windows_lookup_instance(char *, pdh_metric_t *);
 extern void windows_fetch_refresh(int numpmid, pmID pmidlist[], pmdaExt *);
 extern void windows_verify_callback(pdh_metric_t *, LPSTR, pdh_value_t *);
+extern void windows_collect_callback(pdh_metric_t *, LPTSTR, pdh_value_t *);
+extern int windows_extract_counter_value(pdh_metric_t *, PDH_HCOUNTER, pdh_value_t *);
 
 extern int windows_help(int, int, char **, pmdaExt *);
 

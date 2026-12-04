@@ -23,6 +23,7 @@
 char *windows_uname;
 char *windows_build;
 char *windows_machine;
+char *windows_nodename = "?";
 unsigned long windows_pagesize;
 int windows_indom_setup[NUMINDOMS];	/* initial setup done on instance */
 int windows_indom_reset[NUMINDOMS];	/* instances changed on refresh */
@@ -88,19 +89,6 @@ decode_ctype(DWORD ctype)
 	    return ctypetab[i].desc;
     pmsprintf(unknown, sizeof(unknown), "0x%08x unknown", (int)ctype);
     return unknown;
-}
-
-static char *
-string_append(char *name, char *suff)
-{
-    if (name == NULL) {
-	name = (char *)strdup(suff);
-    }
-    else {
-	name = (char *)realloc(name, strlen(name)+strlen(suff)+1);
-	strcat(name, suff);
-    }
-    return name;
 }
 
 static char *
@@ -339,6 +327,18 @@ windows_setup_globals(void)
 	GetVersionExW((OSVERSIONINFOW *)&osversion);
     }
     windows_format_uname(osversion);
+
+    {
+	char hostbuf[256] = {0};
+	DWORD hostlen = sizeof(hostbuf) - 1;
+	if (GetComputerNameExA(ComputerNameDnsHostname, hostbuf, &hostlen) && hostbuf[0] != '\0') {
+	    windows_nodename = strdup(hostbuf);
+	} else {
+	    hostlen = sizeof(hostbuf) - 1;
+	    if (GetComputerNameA(hostbuf, &hostlen) && hostbuf[0] != '\0')
+		windows_nodename = strdup(hostbuf);
+	}
+    }
 }
 
 static void
@@ -746,72 +746,109 @@ windows_visit_metric(pdh_metric_t *pmp, pdh_metric_visitor_t visitor)
      * not being set ... force the issue
      */
     pattern[result_sz-1] = '\0';
-    for (p = pattern; *p; p += lstrlen(p) + 1) {
-	pdh_value_t	*pvp;
+    {
+	int is_batch_collect = (visitor == windows_collect_callback &&
+				pmp->desc.indom != PM_INDOM_NULL);
+	PDH_HQUERY batch_q = NULL;
+	PDH_HCOUNTER *batch_hdls = NULL;
+	int batch_alloc = 0;
 
-	pmp->num_vals++;
-	if (pmp->num_vals > pmp->num_alloc) {
-	    size = pmp->num_vals * sizeof(pdh_value_t);
-	    if ((pmp->vals = (pdh_value_t *)realloc(pmp->vals, size)) == NULL) {
-		pmNotifyErr(LOG_ERR, "windows_open: Error: values realloc "
-				   "(%d x %d) failed @ metric %s [%s]: ",
-				pmp->num_vals, (int)sizeof(pdh_value_t),
-				pmIDStr(pmp->desc.pmid), p);
-		pmp->num_alloc = 0;
-		return -1;
-	    }
-	    pmp->num_alloc = pmp->num_vals;
+	if (is_batch_collect) {
+	    if (PdhOpenQueryA(NULL, 0, &batch_q) != ERROR_SUCCESS)
+		is_batch_collect = 0;
 	}
 
-	pvp = &pmp->vals[pmp->num_vals-1];
-	if (pmp->desc.indom == PM_INDOM_NULL) {
-	    /* singular instance */
-	    pvp->inst = PM_IN_NULL;
-	    if (pmp->num_vals > 1) {
-		char 	*q;
-		int	k;
+	for (p = pattern; *p; p += lstrlen(p) + 1) {
+	    pdh_value_t	*pvp;
 
+	    pmp->num_vals++;
+	    if (pmp->num_vals > pmp->num_alloc) {
+		size = pmp->num_vals * sizeof(pdh_value_t);
+		if ((pmp->vals = (pdh_value_t *)realloc(pmp->vals, size)) == NULL) {
+		    pmNotifyErr(LOG_ERR, "windows_open: Error: values realloc "
+				       "(%d x %d) failed @ metric %s [%s]: ",
+				    pmp->num_vals, (int)sizeof(pdh_value_t),
+				    pmIDStr(pmp->desc.pmid), p);
+		    pmp->num_alloc = 0;
+		    if (batch_q) PdhCloseQuery(batch_q);
+		    free(batch_hdls);
+		    return -1;
+		}
+		pmp->num_alloc = pmp->num_vals;
+	    }
+
+	    pvp = &pmp->vals[pmp->num_vals-1];
+	    if (pmp->desc.indom == PM_INDOM_NULL) {
+		/* singular instance */
+		pvp->inst = PM_IN_NULL;
+		if (pmp->num_vals > 1) {
+		    char 	*q;
+		    int	k;
+
+		    /*
+		     * report only once per pattern
+		     */
+		    pmNotifyErr(LOG_ERR, "windows_open: Warning: singular "
+				    "metric %s has more than one instance ...\n",
+				    pmIDStr(pmp->desc.pmid));
+		    fprintf(stderr, "  pattern: \"%s\"\n", pmp->pat);
+		    for (k = 0, q = pattern; *q; q += lstrlen(q) + 1, k++)
+			fprintf(stderr, "  match[%d]: \"%s\"\n", k, q);
+		    fprintf(stderr, "... skip this counter\n");
+
+		    /* next realloc() will be a NOP */
+		    pmp->num_vals--;
+
+		    /* no more we can do here, onto next metric-pattern */
+		    break;
+		}
+	    }
+	    else {
 		/*
-		 * report only once per pattern
+		 * if metric has instance domain, parse pattern using
+		 * indom type to extract instance name and number, and
+		 * add into indom cache data structures as needed.
 		 */
-		pmNotifyErr(LOG_ERR, "windows_open: Warning: singular "
-				"metric %s has more than one instance ...\n",
-				pmIDStr(pmp->desc.pmid));
-		fprintf(stderr, "  pattern: \"%s\"\n", pmp->pat);
-		for (k = 0, q = pattern; *q; q += lstrlen(q) + 1, k++)
-		    fprintf(stderr, "  match[%d]: \"%s\"\n", k, q);
-		fprintf(stderr, "... skip this counter\n");
+		if ((pvp->inst = windows_lookup_instance(p, pmp)) < 0) {
+		    pmp->num_vals--;
+		    continue;
+		}
+		windows_indom_setup[index] = 1;
+	    }
 
-		/* next realloc() will be a NOP */
-		pmp->num_vals--;
-
-		/* no more we can do here, onto next metric-pattern */
-		break;
+	    if (is_batch_collect) {
+		int idx = pmp->num_vals - 1;
+		windows_verify_callback(pmp, p, pvp);
+		if (pmp->num_vals > batch_alloc) {
+		    int new_alloc = pmp->num_vals + 64;
+		    PDH_HCOUNTER *tmp = (PDH_HCOUNTER *)realloc(batch_hdls, new_alloc * sizeof(PDH_HCOUNTER));
+		    if (tmp != NULL) {
+			batch_hdls = tmp;
+			batch_alloc = new_alloc;
+		    }
+		}
+		if (idx < batch_alloc) {
+		    batch_hdls[idx] = NULL;
+		    PdhAddCounterA(batch_q, p, pvp->inst, &batch_hdls[idx]);
+		}
+	    } else if (visitor) {
+		visitor(pmp, p, pvp);
 	    }
 	}
-	else {
-	    /*
-	     * if metric has instance domain, parse pattern using
-	     * indom type to extract instance name and number, and
-	     * add into indom cache data structures as needed.
-	     */
-	    if ((pvp->inst = windows_lookup_instance(p, pmp)) < 0) {
-		/*
-		 * error reported in windows_check_instance() ...
-		 * we cannot return any values for this instance if
-		 * we don't recognize the name ... skip this one,
-		 * the next realloc() (if any) will be a NOP
-		 */
-		pmp->num_vals--;
 
-		/* move onto next instance */
-		continue;
+	if (is_batch_collect && batch_q != NULL) {
+	    if (pmp->num_vals > 0 && PdhCollectQueryData(batch_q) == ERROR_SUCCESS) {
+		int idx;
+		for (idx = 0; idx < pmp->num_vals && idx < batch_alloc; idx++) {
+		    if (batch_hdls[idx] != NULL) {
+			if (windows_extract_counter_value(pmp, batch_hdls[idx], &pmp->vals[idx]) == 0)
+			    pmp->vals[idx].flags |= V_COLLECTED;
+		    }
+		}
 	    }
-	    windows_indom_setup[index] = 1;
+	    PdhCloseQuery(batch_q);
+	    free(batch_hdls);
 	}
-
-	if (visitor)
-	    visitor(pmp, p, pvp);
     }
 
     return 0;
@@ -820,7 +857,7 @@ windows_visit_metric(pdh_metric_t *pmp, pdh_metric_visitor_t visitor)
 void
 windows_open(int domain)
 {
-    int i;
+    int i, sql_absent = 0;
 
     windows_setup_globals();
 
@@ -839,9 +876,21 @@ windows_open(int domain)
      * verify up-front.
      */
     for (i = 0; i < metricdesc_sz; i++) {
-	if ((metricdesc[i].flags & M_AUTO64) || pmDebugOptions.libpmda)
-	    windows_visit_metric(&metricdesc[i], windows_verify_callback);
+	if ((metricdesc[i].flags & M_AUTO64) || pmDebugOptions.libpmda) {
+	    if (strncmp(metricdesc[i].pat, "\\SQLServer:", 11) == 0) {
+		if (sql_absent) {
+		    metricdesc[i].flags |= M_NOVALUES;
+		    continue;
+		}
+		if (windows_visit_metric(&metricdesc[i], windows_verify_callback) < 0)
+		    sql_absent = 1;
+	    } else {
+		windows_visit_metric(&metricdesc[i], windows_verify_callback);
+	    }
+	}
     }
+
+    windows_native_init(domain);
 
     for (i = 0; i < NUMINDOMS; i++) {
 	/* Do we want to persist this instance domain to disk? */

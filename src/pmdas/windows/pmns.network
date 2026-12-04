@@ -1,6 +1,9 @@
 network {
     interface
     tcp
+    tcp6
+    udp
+    udp6
 }
 
 network.interface {
@@ -10,18 +13,22 @@ network.interface {
     bandwidth		WINDOWS:0:235
     speed		WINDOWS:0:236
     baudrate		WINDOWS:0:237
+    up			WINDOWS:2:12
+    mtu			WINDOWS:2:13
 }
 
 network.interface.in {
     packets		WINDOWS:0:38
     bytes		WINDOWS:0:39
     errors		WINDOWS:0:40
+    drops		WINDOWS:2:10
 }
 
 network.interface.out {
     packets		WINDOWS:0:41
     bytes		WINDOWS:0:42
     errors		WINDOWS:0:43
+    drops		WINDOWS:2:11
 }
 
 network.interface.total {
@@ -39,4 +46,30 @@ network.tcp {
     outsegs		WINDOWS:0:129
     totalsegs		WINDOWS:0:130
     retranssegs		WINDOWS:0:131
+}
+
+network.tcp6 {
+    activeopens		WINDOWS:2:20
+    passiveopens	WINDOWS:2:21
+    attemptfails	WINDOWS:2:22
+    estabresets		WINDOWS:2:23
+    currestab		WINDOWS:2:24
+    insegs		WINDOWS:2:25
+    outsegs		WINDOWS:2:26
+    totalsegs		WINDOWS:2:27
+    retranssegs		WINDOWS:2:28
+}
+
+network.udp {
+    indatagrams		WINDOWS:2:30
+    noports		WINDOWS:2:31
+    inerrors		WINDOWS:2:32
+    outdatagrams	WINDOWS:2:33
+}
+
+network.udp6 {
+    indatagrams		WINDOWS:2:34
+    noports		WINDOWS:2:35
+    inerrors		WINDOWS:2:36
+    outdatagrams	WINDOWS:2:37
 }

@@ -16,18 +16,42 @@ mem {
     physmem		WINDOWS:1:0
     freemem		WINDOWS:1:1
     util
+    windows
 }
 
 mem.util {
     load		WINDOWS:1:2
     used		WINDOWS:1:3
     free		WINDOWS:1:4
+    available		WINDOWS:1:8
+    cached		WINDOWS:1:9
+    committed		WINDOWS:1:10
+    commit_limit	WINDOWS:1:11
+    commit_peak		WINDOWS:1:12
 }
 
 swap {
     length		WINDOWS:1:5
     used		WINDOWS:1:6
     free		WINDOWS:1:7
+    pagesin		WINDOWS:1:13
+    pagesout		WINDOWS:1:14
+}
+
+mem.windows {
+    standby_core_bytes		WINDOWS:3:8
+    standby_normal_bytes	WINDOWS:3:9
+    standby_reserve_bytes	WINDOWS:3:10
+    modified_page_list_bytes	WINDOWS:3:11
+    free_zero_page_list_bytes	WINDOWS:3:12
+    low_memory_notification	WINDOWS:6:12
+    high_memory_notification	WINDOWS:6:13
+    pagefile
+}
+
+mem.windows.pagefile {
+    pct_used		WINDOWS:3:13
+    pct_used_peak	WINDOWS:3:14
 }
 
 mem.pool {

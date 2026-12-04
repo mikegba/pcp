@@ -126,6 +126,12 @@
               <Directory Id="DERIVED_CONFIG_DIR" Name="derived">
                 <Component Id="PcpDerivedComponent" Guid="7A92C314-6E8B-4D19-8F02-1C4B9E205A63" Win64="yes">
                   <File Id="derived_sockets.conf" Source="$(var.SourceDir)/var/config/derived/sockets.conf" KeyPath="yes" />
+                  <File Id="derived_windows.conf" Source="$(var.SourceDir)/var/config/derived/windows.conf" />
+                </Component>
+              </Directory>
+              <Directory Id="PMIE_CONFIG_DIR" Name="pmie">
+                <Component Id="PcpPmieConfigComponent" Guid="9C84B210-3D7A-4F62-8A19-5E2B7C401D88" Win64="yes">
+                  <File Id="pmie_config.windows" Source="$(var.SourceDir)/var/config/pmie/config.windows" KeyPath="yes" />
                 </Component>
               </Directory>
             </Directory>
@@ -145,6 +151,8 @@
                 <File Id="domain.h" Source="$(var.SourceDir)/pmdas/windows/domain.h" />
                 <File Id="help.dir" Source="$(var.SourceDir)/pmdas/windows/help.dir" />
                 <File Id="help.pag" Source="$(var.SourceDir)/pmdas/windows/help.pag" />
+                <File Id="windows_derived.conf" Source="$(var.SourceDir)/pmdas/windows/windows-derived.conf" />
+                <File Id="windows.pmie" Source="$(var.SourceDir)/pmdas/windows/windows.pmie" />
               </Component>
             </Directory>
             <Directory Id="SOCKETS_PMDA_DIR" Name="sockets">
@@ -176,6 +184,7 @@
       <ComponentRef Id="PcpConfigComponent" />
       <ComponentRef Id="PcpPmnsComponent" />
       <ComponentRef Id="PcpDerivedComponent" />
+      <ComponentRef Id="PcpPmieConfigComponent" />
       <ComponentRef Id="PmcdPmdaComponent" />
       <ComponentRef Id="WindowsPmdaComponent" />
       <ComponentRef Id="SocketsPmdaComponent" />

@@ -20,17 +20,31 @@
 int
 windows_indom_fixed(int serial)
 {
-    return (serial != PROCESS_INDOM && serial != THREAD_INDOM);
+    return (serial != PROCESS_INDOM && serial != THREAD_INDOM &&
+	    serial != SERVICE_INDOM);
 }
 
 void
 windows_instance_refresh(pmInDom indom)
 {
+    static ULONGLONG	last_refresh[NUMINDOMS];
+    ULONGLONG		now;
     int			i, index, setup;
 
     index = pmInDom_serial(indom);
-    windows_indom_reset[index] = 0;
+    if (index < 0 || index >= NUMINDOMS)
+	return;
     setup = windows_indom_setup[index];
+    now = GetTickCount64();
+    if (setup && last_refresh[index] != 0 && (now - last_refresh[index]) < 1000ULL)
+	return;
+    last_refresh[index] = now;
+    windows_indom_reset[index] = 0;
+
+    if (index == LOADAV_INDOM || index == SERVICE_INDOM || index == PRESSURE_INDOM) {
+	windows_native_refresh_indom(index, indom);
+	return;
+    }
 
     for (i = 0; i < metricdesc_sz; i++) {
 	pdh_metric_t *mp = &metricdesc[i];
@@ -40,6 +54,11 @@ windows_instance_refresh(pmInDom indom)
 	if (!setup || (mp->flags & M_REDO))
 	    windows_visit_metric(mp, NULL);
 	break;
+    }
+
+    if (!windows_indom_setup[index] ||
+	index == CPU_INDOM || index == FILESYS_INDOM || index == NETIF_INDOM) {
+	windows_native_refresh_indom(index, indom);
     }
 
     /* Do we want to persist this instance domain to disk? */
@@ -207,10 +226,11 @@ windows_lookup_instance(char *path, pdh_metric_t *mp)
 	    p = strchr(path, '(');	// skip hostname and metric name
 	    if (p != NULL) {
 		p++;
-		if (strncmp(p, "_Total)", 7) == 0) {
+		if (strncmp(p, "_Total)", 7) == 0 ||
+		    strncmp(p, "HarddiskVolume", 14) == 0) {
 		    /*
-		     * The totals value makes no semantic sense,
-		     * just skip it here
+		     * The totals value and unmounted recovery volumes
+		     * make no semantic sense, just skip them here
 		     */
 		    return -1;
 		}

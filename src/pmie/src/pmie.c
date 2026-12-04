@@ -693,7 +693,7 @@ getargs(int argc, char *argv[])
     }
     if (!dfltConn && opts.nhosts) {
 	dfltConn = opts.context = PM_CONTEXT_HOST;
-	dfltHostConn = opts.hosts[c];
+	dfltHostConn = opts.hosts[0];
     }
 
     if (foreground)

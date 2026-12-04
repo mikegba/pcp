@@ -272,12 +272,14 @@ __dminit_parse(__pmContext *ctxp, const char *path, int recover)
     int		lsts;
 
     for (;;) {
-	q = strpbrk(p, ":;");
 #ifdef IS_MINGW
+	q = strpbrk(p, ":;");
 	while (q != NULL && *q == ':' && q == p + 1 && isalpha((unsigned char)p[0]) &&
 	       (q[1] == '/' || q[1] == '\\')) {
 	    q = strpbrk(q + 1, ":;");
 	}
+#else
+	q = strchr(p, ':');
 #endif
 	if (q == NULL)
 	    break;

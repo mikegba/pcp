@@ -430,14 +430,16 @@ aalloc(size_t align, size_t size)
     int		sts = 0;
 #ifdef HAVE_POSIX_MEMALIGN
     sts = posix_memalign(&p, align, size);
-#else
-#ifdef HAVE_MEMALIGN
+#elif defined(HAVE_MEMALIGN)
     p = memalign(align, size);
     if (p == NULL) sts = -1;
+#elif defined(IS_MINGW)
+    p = _aligned_malloc(size, align);
+    if (p == NULL) sts = -1;
+    else memset(p, 0, size);
 #else
     p = malloc(size);
     if (p == NULL) sts = -1;
-#endif
 #endif
     if (sts != 0) {
 	pmNoMem("pmie.aalloc", size, PM_FATAL_ERR);
