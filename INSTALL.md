@@ -115,20 +115,28 @@ Use 'svcs' command to check the state of the services, e.g.:
 
 ### 5. Windows Installation
 
-The only way to get PCP working on Windows is to build from source.
+PCP on 64-bit Windows 10/11 and Windows Server 2016–2025 can be installed
+either from a pre-built Windows Installer (`.msi`) package or built from
+source using MSYS2 (`MINGW64`) or Fedora MinGW-w64 cross-compilation.
 
-Set up PCP build environment manually. For that you can:
-
-- download Git for Windows SDK (https://github.com/git-for-windows/build-extra/releases)
-- build and install PCP from source (see below)
-- set PCP_DIR to C:\git-sdk-64\mingw64
-- add to the system PATH:
-..1. "C:\git-sdk-64\mingw64\bin"
-..2. "C:\git-sdk-64\mingw64\lib"
-..3. "C:\git-sdk-64\mingw64\libexec\pcp\bin"
-- start pmcd
+**Option A: Installing from the `.msi` package (Elevated or Non-Admin)**
 ```
-$PCP_DIR\libexec\pcp\bin\pmcd.exe
+# System-wide installation (Administrator — registers pmcd Windows Service):
+C:\> msiexec /i pcp-X.Y.Z-N.msi
+
+# Per-user installation (Standard User — no UAC / Administrator rights required):
+C:\> msiexec /i pcp-X.Y.Z-N.msi MSIINSTALLPERUSER=1
+```
+
+**Option B: Native Windows build & install from source (MSYS2 `MINGW64`)**
+See [build/windows/README.md](build/windows/README.md) for the complete
+MSYS2 `MINGW64` package list and build instructions:
+```
+$ export MSYSTEM=MINGW64
+$ export PATH="/mingw64/bin:/usr/bin:$PATH"
+$ ./configure --prefix=/mingw64 --disable-ssp --without-python3
+$ make default_pcp
+$ make -C build/windows pack_pcp
 ```
 
 ## Building from source
@@ -281,23 +289,28 @@ $ sudo tar -zxpf $tarball
 $ cd $here
 $ sudo ./postinstall
 ```
-[*] Windows builds require https://fedoraproject.org/wiki/MinGW
-cross-compilation.  Currently packaging is no longer performed,
-although previously MSI builds were possible.  Work on tackling
-this short-coming would be most welcome.
+**Windows MSI install**
+```
+C:\> msiexec /i build\windows\pcp-<version>.msi
+```
+[*] Windows builds are supported via both Fedora MinGW-w64 cross-compilation
+(see [build/ci/platforms/fedora42-mingw-container.yml](build/ci/platforms/fedora42-mingw-container.yml))
+and native Windows MSYS2 `MINGW64` compilation (see [build/windows/README.md](build/windows/README.md)).
+Standalone 64-bit `.msi` installers are built in `build/windows/` using `wixl` (`msitools`).
 
-Base package list needed for Fedora (39+) cross-compilation:
+Base package list needed for Fedora MinGW-w64 cross-compilation:
     mingw64-gcc
+    mingw64-gcc-c++
     mingw64-binutils
-    mingw64-qt6-qttools
-    mingw64-qt6-qtsvg
-    mingw64-qt6-qt3d
+    mingw64-crt
+    mingw64-headers
     mingw64-pkg-config
-    mingw64-readline
+    mingw64-winpthreads
+    mingw64-zlib
     mingw64-xz-libs
-    mingw64-pdcurses
-    mingw64-libgnurx
-    mingw64-python3
+    mingw64-tre
+    msitools
+    wine-core
 
 ### 2. Account creation
 
@@ -332,11 +345,10 @@ $ su root
    wrote our own script (see "install-sh" in the top level directory),
    which works on every platform supported by PCP.
 
-   Note 2: the Windows build is particularly involved to setup, this
-   is primarily due to build tools not being available by default on
-   that platform.  See the PCP Glider scripts and notes in the pcpweb
-   tree to configure your environment before attempting to build from
-   source under Win32.
+   Note 2: for Windows builds (either native MSYS2 `MINGW64` on Windows 10/11
+   or Linux-hosted MinGW-w64 cross-compilation and WiX `.msi` packaging), see
+   [build/windows/README.md](build/windows/README.md) and
+   [build/ci/platforms/fedora42-mingw-container.yml](build/ci/platforms/fedora42-mingw-container.yml).
 
 ## Post-install steps
 

@@ -1,17 +1,64 @@
 Windows PMDA
 ============
 
-This PMDA collects performance data from a Microsoft Windows kernel.
+This PMDA (Domain 90 / WINDOWS) collects host performance and diagnostic
+telemetry from Microsoft Windows 10/11 and Windows Server systems.
 
-Metrics
-=======
+Architecture & Dual-Privilege Operation
+=======================================
 
-The help text is exported from the kernel via the PDH (Performance
-Data Helper) APIs.  To view the help text, install the PMDA, then
-the following command will list all the available metrics and their
-explanatory "help" text:
+The Windows PMDA combines the Windows Performance Data Helper (PDH) API
+with a native Win32 / NT Kernel (`ntdll`) / PSAPI / IP Helper (`iphlpapi`) /
+Processor Power (`powrprof`) / Service Control Manager (`advapi32`) /
+Event Log collector (`native.c`):
 
- $ pminfo -fT kernel disk mem network filesys sqlserver hinv pmda process
+ +  Non-Privileged Baseline (`standard_user` / `perfmon_user`):
+    When running without Administrator privileges or when Perflib/PDH
+    access is restricted, the PMDA automatically falls back to unprivileged
+    Win32, NT Kernel, PSAPI, IP Helper, Power, SCM, and Event Log APIs so
+    core host telemetry remains available.
+
+ +  Elevated Mode (`elevated` / `LocalSystem`):
+    When running with Administrator or LocalSystem privileges, the PMDA
+    automatically enables `SeDebugPrivilege` and
+    `SeProfileSingleProcessPrivilege` on its process token, unlocking full
+    Perflib/PDH counters, protected process introspection, and Security
+    Event Log telemetry (`eventlog.security.records`).
+    Active privilege status is exported via `pmda.privilege_mode` and
+    `pmda.elevated`.
+
+Metrics, Derived Config & pmie Rules
+====================================
+
+Help text is provided via both the compiled PCP help database (`help`) for
+native/Win32 metrics and PDH counter explain text for Perflib counters.
+To list all available metrics and their help text:
+
+ $ pminfo -fT kernel disk mem swap network filesys sqlserver hinv pmda process service eventlog w32time smb gpu hyperv
+
+Key capability areas include:
+ +  Linux Parity Metrics: `kernel.all.load`, `kernel.all.runnable`,
+    `kernel.all.intr`, `kernel.all.syscalls`, `kernel.all.cpu.dpc`,
+    `mem.util.{available,cached,committed,commit_limit}`,
+    `swap.{pagesin,pagesout}`, `filesys.{avail,mountdir,readonly,type}`,
+    `network.interface.{in.drops,out.drops,up,mtu}`, `network.tcp6.*`,
+    `network.udp.*`, `network.udp6.*`.
+ +  Linux PSI (Pressure Stall Information) Parity:
+    `kernel.all.pressure.{cpu.some,memory.some,memory.full,io.some,io.full,irq.full}.{avg,total,pct}`
+    across 10-second, 1-minute, and 5-minute windows, plus Windows kernel
+    memory watermarks (`mem.windows.{low,high}_memory_notification`).
+ +  Windows-Native Observability: system timer resolution
+    (`kernel.windows.timer.*`), executive object counts
+    (`kernel.windows.objects.*`), memory page lists (`mem.windows.*`),
+    per-core clock frequency/throttling (`kernel.percpu.cpu.*`), Windows
+    services (`service.*`), Event Logs (`eventlog.*`), W32Time (`w32time.*`),
+    SMB client (`smb.client.*`), GPU adapter memory (`gpu.adapter.*`),
+    Hyper-V root virtual processor (`hyperv.root_vp.*`), and GUI object
+    quotas (`kernel.windows.gui.*`).
+ +  Derived Metrics & Alerting: installs `windows-derived.conf` into
+    `$PCP_VAR_DIR/config/derived/windows.conf` and a 32-rule production
+    `pmie` ruleset (`windows.pmie`) into
+    `$PCP_VAR_DIR/config/pmie/config.windows`.
 
 Installation
 ============
@@ -107,8 +154,8 @@ d. Choose a name and where to put the new metric in the namespace ...
    Check you've got it right with
 
    	$ pminfo -m -n root sqlserver.cache_mgr
-	sqlserver.cache_mgr.all.cache_hit_ratio PMID: 79.0.81
-	sqlserver.cache_mgr.cache.cache_hit_ratio PMID: 79.0.82
+	sqlserver.cache_mgr.all.cache_hit_ratio PMID: 90.0.81
+	sqlserver.cache_mgr.cache.cache_hit_ratio PMID: 90.0.82
 
 e. Metric semantics ... you'll need a complete metricdesc[i]
    initializer from pmda.c ... pick one that is similar, copy, paste

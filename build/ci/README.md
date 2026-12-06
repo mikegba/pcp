@@ -37,6 +37,7 @@ See `.github/workflows/ci.yml` for the authoritative list of platforms being tes
 - centos-stream8-container (CentOS Stream 8)
 - centos-stream9-container (CentOS Stream 9)
 - centos-stream10-container (CentOS Stream 10)
+- fedora42-mingw-container (Fedora 42 x86_64 MinGW-w64 Windows cross-build, MSI packaging & Wine smoke test)
 
 Additional platforms available in the codebase but not in the default CI matrix (see comments in `.github/workflows/ci.yml`):
 - debian12-container

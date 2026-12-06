@@ -1,0 +1,42 @@
+Windows Per-Socket PMDA (windows_sockets)
+=========================================
+
+This PMDA (Domain 154 / SOCKETS) collects per-socket TCP (IPv4 and IPv6)
+connection state, process ownership, timer, queue, and RFC 4898 Extended
+TCP Statistics (ESTATS) telemetry on Microsoft Windows 10/11 and Windows
+Server systems.
+
+It provides 65-metric `network.persocket.*` parity with the Linux
+`pmda_sockets` (`src/pmdas/linux_sockets`) agent, plus auto-loaded
+derived socket summary (`network.sockstat.*`) and rate metrics in
+`sockets-derived.conf`.
+
+Dual-Privilege Operation
+========================
+
+ +  Non-Privileged Baseline (Standard User):
+    Uses `GetExtendedTcpTable` (`TCP_TABLE_OWNER_MODULE_ALL`) and Toolhelp
+    process snapshots to export all IPv4 and IPv6 TCP connections, socket
+    states, local/remote endpoints, owning PIDs, process names, and
+    service tags without requiring Administrator privileges.
+
+ +  Elevated Mode (Administrator / `LocalSystem`):
+    Automatically enables per-connection RFC 4898 TCP Extended Statistics
+    (`SetPerTcpConnectionEStats` / `GetPerTcpConnectionEStats`) across
+    `Data`, `SndCong`, `Path`, `SendBuff`, `Rec`, `ObsRec`, `AppPerf`,
+    `Bandwidth`, and `FineRtt` categories, populating per-socket RTT
+    (`rtt`, `rttvar`, `min_rtt`), congestion window (`cwnd`, `ssthresh`),
+    retransmissions, byte/segment counters, and bandwidth estimates.
+
+Installation
+============
+
+ +  # cd $PCP_PMDAS_DIR/sockets
+ +  # ./Install
+
+Configuration & Derived Metrics
+===============================
+
+ +  Filter configuration: `$PCP_SYSCONF_DIR/sockets/filter.conf`
+ +  Derived metrics: `$PCP_VAR_DIR/config/derived/sockets.conf`
+    (installed from `sockets-derived.conf`)
