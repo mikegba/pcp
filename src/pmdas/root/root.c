@@ -40,7 +40,9 @@ static char socket_path[MAXPATHLEN];
 static __pmSockAddr *socket_addr;
 static int socket_fd = -1;
 static int pmcd_fd = -1;
+#if defined(HAVE_PWD_H) || defined(HAVE_STRUCT_UCRED) || defined(HAVE_GETPEEREID)
 static uid_t pcp_uid;
+#endif
 
 static __pmFdSet connected_fds;
 int root_maximum_fd;

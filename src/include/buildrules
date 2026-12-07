@@ -22,6 +22,10 @@ ifndef _BUILDDEFS_INCLUDED_
 include $(TOPDIR)/src/include/builddefs
 endif
 
+ifeq ($(TARGET_OS), mingw)
+LLDLIBS := $(filter-out -lc,$(LLDLIBS))
+endif
+
 #
 # Standard targets
 #

@@ -19,8 +19,10 @@
 #include "pmda.h"
 #include <sys/types.h>
 #include <sys/stat.h>
+#ifndef IS_MINGW
 #include <pwd.h>
 #include <grp.h>
+#endif
 
 static int
 allmyoptions(int opt, pmOptions *optsp)
@@ -58,11 +60,13 @@ main(int argc, char **argv)
     int		badarg = 0;
     pmInDom	indom;
     char	*user = NULL;
+    char	*group = NULL;
+#ifndef IS_MINGW
     uid_t	uid = geteuid();
     struct passwd	*pwp = NULL;
-    char	*group = NULL;
     gid_t	gid = getegid();
     struct group	*grp = NULL;
+#endif
     int		mflag = 0;
     mode_t	mode = 0660;	/* default user:rw group:rw other:none */
     char	*endp;
@@ -74,6 +78,7 @@ main(int argc, char **argv)
 	switch (c) {
 
 	    case 'g':		/* group */
+#ifndef IS_MINGW
 		grp = getgrnam(opts.optarg);
 		if (grp == NULL) {
 		    fprintf(stderr, "%s: Error: getgrnam(%s) failed\n", pmGetProgname(), opts.optarg);
@@ -83,6 +88,10 @@ main(int argc, char **argv)
 		    group = opts.optarg;
 		    gid = grp->gr_gid;
 		}
+#else
+		fprintf(stderr, "%s: Error: -g (%s) is not supported on Windows\n", pmGetProgname(), opts.optarg);
+		badarg++;
+#endif
 		break;
 
 	    case 'l':		/* list/dump */
@@ -102,6 +111,7 @@ main(int argc, char **argv)
 		break;
 
 	    case 'u':		/* user */
+#ifndef IS_MINGW
 		pwp = getpwnam(opts.optarg);
 		if (pwp == NULL) {
 		    fprintf(stderr, "%s: Error: getpwnam(%s) failed\n", pmGetProgname(), opts.optarg);
@@ -111,6 +121,10 @@ main(int argc, char **argv)
 		    user = opts.optarg;
 		    uid = pwp->pw_uid;
 		}
+#else
+		fprintf(stderr, "%s: Error: -u (%s) is not supported on Windows\n", pmGetProgname(), opts.optarg);
+		badarg++;
+#endif
 		break;
 
 	    case 'w':		/* warnings */
@@ -135,10 +149,12 @@ main(int argc, char **argv)
 	exit(1);
     }
 
+#ifndef IS_MINGW
     if (user != NULL && group == NULL) {
 	/* -u and no -g, use user's default group */
 	gid = pwp->pw_gid;
     }
+#endif
 
     if (sscanf(argv[opts.optind], "%u.%u", &domain, &serial) != 2) {
 	fprintf(stderr, "%s: Error: bad format domain.serial: %s\n", pmGetProgname(), argv[opts.optind]);
@@ -211,6 +227,7 @@ main(int argc, char **argv)
 	fprintf(stderr, "Error: %s: create %s failed: %s\n", pmGetProgname(), pathname, pmErrStr(sts));
 	exit(1);
     }
+#ifndef IS_MINGW
     if (user || group) {
 	/* change owner and group */
 	if (chown(pathname, uid, gid) < 0) {
@@ -218,6 +235,7 @@ main(int argc, char **argv)
 	    exit(1);
 	}
     }
+#endif
     /* explicitly set mode ... */
     if (chmod(pathname, mode) < 0) {
 	fprintf(stderr, "%s: Error: created %s, but cannot change mode to 0%o: %s\n", pmGetProgname(), pathname, mode, pmErrStr(-oserror()));

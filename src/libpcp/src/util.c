@@ -380,7 +380,9 @@ logreopen(const char *progname, const char *logname, FILE *oldstream,
 		char	cmdbuf[MAXPATHLEN+11];
 		char	*dir = strdup(logname);
 		fprintf(stderr, "logreopen: triage for failure to freopen %s ...\n", logname);
+#ifndef IS_MINGW
 		fprintf(stderr, "euid=%d, egid=%d\n", (int)geteuid(), (int)getegid());
+#endif
 		if (getcwd(cmdbuf, sizeof(cmdbuf)) != NULL)
 		    fprintf(stderr, "cwd=%s\n", cmdbuf);
 		else
@@ -428,13 +430,19 @@ logreopen(const char *progname, const char *logname, FILE *oldstream,
 	 * in this case)
 	 */
 	char	lognamelink[MAXPATHLEN+11];
-	int	sts;
-	pmsprintf(lognamelink, sizeof(lognamelink), "%s.%d", logname, getpid());
+	pmsprintf(lognamelink, sizeof(lognamelink), "%s.%d", logname, (int)getpid());
 	(void)unlink(lognamelink);
-	if ((sts = link(logname, lognamelink)) < 0) {
+#ifndef IS_MINGW
+	if (link(logname, lognamelink) < 0) {
 	    pmprintf("%s: make link for \"%s\": %s\n",
 		progname, lognamelink, osstrerror_r(errmsg, sizeof(errmsg)));
 	}
+#else
+	if (!CreateHardLinkA(lognamelink, logname, NULL)) {
+	    pmprintf("%s: make link for \"%s\": %s\n",
+		progname, lognamelink, osstrerror_r(errmsg, sizeof(errmsg)));
+	}
+#endif
     }
 
     return outstream;

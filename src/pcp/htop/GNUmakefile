@@ -225,6 +225,12 @@ default:	build-me
 include $(BUILDRULES)
 
 ifeq "$(HAVE_NCURSESW)" "true"
+ifneq "$(TARGET_OS)" "mingw"
+BUILD_HTOP = true
+endif
+endif
+
+ifeq "$(BUILD_HTOP)" "true"
 $(OBJECTS): $(HFILES)
 build-me: $(TOPXFILES) $(SUBXFILES) $(CFGXFILES) $(CMDTARGET) $(DISTLINKS) $(MAN_PAGES)
 

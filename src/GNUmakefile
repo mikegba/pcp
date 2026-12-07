@@ -35,12 +35,13 @@ LIBS_SUBDIRS = \
 	libpcp_qwt \
 	libvalkey \
 	libpcp_web \
-	libpcp_fault \
 	#
 
-# ABI compatibility (libpcp.so.3, libpcp_import.so.1)
+ifneq ($(TARGET_OS),mingw)
+# Fault injection and ELF ABI compatibility (libpcp.so.3, libpcp_import.so.1)
 #
-LIBS_SUBDIRS += libpcp3 libpcp_import1
+LIBS_SUBDIRS += libpcp_fault libpcp3 libpcp_import1
+endif
 
 # ones that generate .static executables and may be used later on
 # in the build

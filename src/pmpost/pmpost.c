@@ -107,6 +107,7 @@ main(int argc, char **argv)
     char	*dir;
     struct stat	sbuf;
     struct timeval	now;
+    time_t	now_sec;
     int		lastday = LAST_UNDEFINED;
     struct tm	*tmp;
     int		sts = 0;
@@ -171,6 +172,7 @@ main(int argc, char **argv)
 	    fprintf(stderr, "pmpost: cannot open or create file \"%s\": %s\n",
 		notices, osstrerror());
 	    if (pmDebugOptions.dev2) {
+#ifndef IS_MINGW
 		char	shellcmd[2*MAXPATHLEN];
 		int	lsts;
 		/*
@@ -184,6 +186,7 @@ main(int argc, char **argv)
 		pmsprintf(shellcmd, sizeof(shellcmd), "[ -x /bin/ls ] && /bin/ls -l %s >&2", notices);
 		if ((lsts = system(shellcmd)) != 0)
 		    fprintf(stderr, "command exit=%d?\n", lsts);
+#endif
 	    }
 	    goto oops;
 	}
@@ -249,10 +252,11 @@ main(int argc, char **argv)
     }
 
     gettimeofday(&now, NULL);
-    tmp = localtime(&now.tv_sec);
+    now_sec = now.tv_sec;
+    tmp = localtime(&now_sec);
 
     if (lastday != tmp->tm_yday) {
-	if (fprintf(np, "\nDATE: %s", ctime(&now.tv_sec)) < 0)
+	if (fprintf(np, "\nDATE: %s", ctime(&now_sec)) < 0)
 	    sts = oserror();
     }
 
@@ -280,7 +284,8 @@ main(int argc, char **argv)
 oops:
     fprintf(stderr, "pmpost: unposted message: [");
     gettimeofday(&now, NULL);
-    for (p = ctime(&now.tv_sec); *p != '\n'; p++)
+    now_sec = now.tv_sec;
+    for (p = ctime(&now_sec); *p != '\n'; p++)
 	fputc(*p, stderr);
     fputc(']', stderr);
     for (i = opts.optind; i < argc; i++) {

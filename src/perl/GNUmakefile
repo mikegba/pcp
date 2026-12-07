@@ -17,7 +17,9 @@ TOPDIR	= ../..
 include $(TOPDIR)/src/include/builddefs
 
 ifeq "$(HAVE_PERL)" "true"
+ifneq "$(TARGET_OS)" "mingw"
 SUBDIRS	= PMDA LogSummary MMV LogImport
+endif
 endif
 
 ifeq "$(shell [ '$(PACKAGE_DISTRIBUTION)' = mandriva ] && echo 1)" "1"
