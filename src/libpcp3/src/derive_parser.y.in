@@ -2292,6 +2292,8 @@ __dminit_configfile(const char *fname)
     }
     p = buf;
     while ((c = fgetc(fp)) != EOF) {
+	if (c == '\r')
+	    continue;
 	if (p == &buf[buflen]) {
 	    if ((buf = (char *)realloc(buf, 2*buflen)) == NULL) {
 		/* registered.mutex not locked in this case */
@@ -2484,6 +2486,8 @@ __dminit_configfile(const char *fname)
 				c = '\n';
 			    else {
 				c = fgetc(fp);
+				while (c == '\r')
+				    c = fgetc(fp);
 				if (c == EOF) {
 				    /* string value not terminated */
 				    break;

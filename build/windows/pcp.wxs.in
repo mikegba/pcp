@@ -92,17 +92,7 @@
               <File Id="libpcp_mmv.dll" Source="$(var.SourceDir)/lib/libpcp_mmv.dll" />
               <File Id="libpcp_import.dll" Source="$(var.SourceDir)/lib/libpcp_import.dll" />
               <File Id="libpcp_gui.dll" Source="$(var.SourceDir)/lib/libpcp_gui.dll" />
-              <File Id="libgcc_s_seh_1.dll" Source="$(var.SourceDir)/lib/libgcc_s_seh-1.dll" />
-              <File Id="libwinpthread_1.dll" Source="$(var.SourceDir)/lib/libwinpthread-1.dll" />
-              <File Id="liblzma_5.dll" Source="$(var.SourceDir)/lib/liblzma-5.dll" />
-              <File Id="libsystre_0.dll" Source="$(var.SourceDir)/lib/libsystre-0.dll" />
-              <File Id="libtre_5.dll" Source="$(var.SourceDir)/lib/libtre-5.dll" />
-              <File Id="libintl_8.dll" Source="$(var.SourceDir)/lib/libintl-8.dll" />
-              <File Id="libiconv_2.dll" Source="$(var.SourceDir)/lib/libiconv-2.dll" />
-              <File Id="libuv_1.dll" Source="$(var.SourceDir)/lib/libuv-1.dll" />
-              <File Id="libssl_3_x64.dll" Source="$(var.SourceDir)/lib/libssl-3-x64.dll" />
-              <File Id="libcrypto_3_x64.dll" Source="$(var.SourceDir)/lib/libcrypto-3-x64.dll" />
-              <File Id="zlib1.dll" Source="$(var.SourceDir)/lib/zlib1.dll" />
+@RUNTIME_DLL_FILES@
             </Component>
           </Directory>
           <Directory Id="ETC_DIR" Name="etc">

@@ -13,7 +13,7 @@ Install MSYS2 (`https://www.msys2.org/`, either via the standard installer or by
 
 ```bash
 pacman -S --needed --noconfirm \
-  git make autoconf automake libtool bison flex \
+  git make autoconf automake libtool bison flex perl \
   diffutils patch tar gzip xz sed gawk grep which pkgconf \
   mingw-w64-x86_64-gcc \
   mingw-w64-x86_64-binutils \
@@ -27,8 +27,10 @@ pacman -S --needed --noconfirm \
   mingw-w64-x86_64-libuv \
   mingw-w64-x86_64-openssl \
   mingw-w64-x86_64-sqlite3 \
-  mingw-w64-x86_64-msitools
+  mingw-w64-ucrt-x86_64-msitools
 ```
+
+> **Line-Ending Note (`core.autocrlf=false`):** Always clone the repository with `LF` line endings preserved (`git clone -c core.autocrlf=false https://github.com/mikegba/pcp.git`) so MSYS2 `/bin/sh`, `awk`, `sed`, `bison`, and `m4` scripts execute without `CRLF` errors.
 
 ---
 
@@ -53,7 +55,7 @@ make default_pcp
 
 ## 3. Building the Dual-Privilege WiX MSI Installer (`pcp-<version>.msi`)
 
-Once the binaries and PMDAs (`src/pmdas/windows` and `src/pmdas/windows_sockets`) are built, generate the `.msi` package using `wixl` (`mingw-w64-x86_64-msitools`):
+Once the binaries and PMDAs (`src/pmdas/windows` and `src/pmdas/windows_sockets`) are built, generate the `.msi` package using `wixl` (`mingw-w64-ucrt-x86_64-msitools`, automatically detected at `/ucrt64/bin/wixl` or on `PATH`):
 
 ```bash
 make -C build/windows pack_pcp

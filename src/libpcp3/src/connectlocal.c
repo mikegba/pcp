@@ -550,6 +550,7 @@ __pmLocalPMDA(int op, int domain, const char *name, const char *init)
 		    pmNoMem("__pmLocalPMDA name", strlen(name)+1, PM_RECOV_ERR);
 		    return sts;
 		}
+		dsotab[numdso].name = __pmNativePath(dsotab[numdso].name);
 	    }
 	    if (init == NULL) {
 		/* odd, will fail later at initialization call */

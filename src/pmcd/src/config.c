@@ -1835,14 +1835,15 @@ static pid_t
 CreateAgentWin32(AgentInfo *aPtr)
 {
     pid_t	pid;
-    char	*argv[2];
+    char	**argv = NULL;
 
     if (aPtr->ipcType == AGENT_PIPE)
-	argv[0] = aPtr->ipc.pipe.commandLine;
+	argv = aPtr->ipc.pipe.argv;
     else if (aPtr->ipcType == AGENT_SOCKET)
-	argv[0] = aPtr->ipc.socket.commandLine;
-    argv[1] = NULL;
+	argv = aPtr->ipc.socket.argv;
 
+    if (argv == NULL || argv[0] == NULL)
+	return (pid_t)-1;
 
     if ((pid = __pmProcessCreate(argv, &aPtr->outFd, &aPtr->inFd)) < (pid_t)0) {
 	fprintf(stderr, "pmcd: CreateProcess for \"%s\" agent: %s: %s\n",

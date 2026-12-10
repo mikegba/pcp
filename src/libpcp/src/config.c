@@ -189,8 +189,8 @@ char *__pmNativePath(char *path)
 	return path;
     }
 
-    if (init) {
-	/* one-trip initialization */
+    if (init || pcp_dir == NULL) {
+	/* initialize (or re-check if pcp.conf subsequently populated PCP_DIR) */
 	pcp_dir = getenv("PCP_DIR");		/* THREADSAFE */
 	init = 0;
     }
@@ -256,6 +256,26 @@ posix_formatter(char *var, char *prefix, char *val)
     if ((length = vend - vp + 1) > sizeof(envbuf))
 	length = sizeof(envbuf);
     pmsprintf(envbuf, sizeof(envbuf), "%.*s", length, vp);
+#ifdef IS_MINGW
+    if (prefix != NULL && prefix[0] != '\0' && envbuf[0] == '/') {
+	const char *sfx = strrchr(var, '_');
+	if (sfx != NULL && (strcmp(sfx, "_DIR") == 0 || strcmp(sfx, "_PATH") == 0) &&
+	    strcmp(var, "PCP_DIR") != 0) {
+	    char	winbuf[MAXPATHLEN];
+	    char	*p;
+	    size_t	plen = strlen(prefix);
+	    while (plen > 0 && (prefix[plen - 1] == '/' || prefix[plen - 1] == '\\'))
+		plen--;
+	    pmsprintf(winbuf, sizeof(winbuf), "%.*s%s", (int)plen, prefix, envbuf);
+	    for (p = winbuf; *p; p++) {
+		if (*p == '\\')
+		    *p = '/';
+	    }
+	    setenv(var, winbuf, 1);	/* THREADSAFE */
+	    return;
+	}
+    }
+#endif
     setenv(var, envbuf, 1);		/* THREADSAFE */
 }
 
@@ -348,6 +368,8 @@ __pmconfig(__pmConfigCallback formatter, int fatal)
 	val = p+1;
 	if ((p = strrchr(val, '\n')) != NULL)
 	    *p = '\0';
+	if ((p = strrchr(val, '\r')) != NULL)
+	    *p = '\0';
 	PM_LOCK(__pmLock_extcall);
 	p = getenv(var);		/* THREADSAFE */
 	if (p != NULL)
@@ -358,7 +380,12 @@ __pmconfig(__pmConfigCallback formatter, int fatal)
 	     * really dos_formatter() or posix_formatter()
 	     */
 	    formatter(var, pcp_dir, val);
+	    p = getenv(var);
+	    if (p != NULL)
+		val = p;
 	}
+	if (pcp_dir == NULL && strcmp(var, "PCP_DIR") == 0 && val[0] != '\0')
+	    pcp_dir = strdup(val);
 	if (pmDebugOptions.config)
 	    fprintf(stderr, "pmgetconfig: (init) %s=%s\n", var, val);
 	PM_UNLOCK(__pmLock_extcall);

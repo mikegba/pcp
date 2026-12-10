@@ -217,18 +217,63 @@ pmSetProgname(const char *program)
 static LPTSTR
 append_option(LPTSTR cmdline, int *size, const char *option)
 {
-    int sz = *size, length = strlen(option);
+    int sz = *size;
+    int length = (int)strlen(option);
+    int need_quotes = (length == 0);
+    const char *p;
+    int max_extra;
+    char *dst;
 
-    /* add 1space or 1null */
-    if ((cmdline = realloc(cmdline, sz + length + 1)) == NULL) {
-	pmNoMem("__pmServerStart", sz + length + 1, PM_FATAL_ERR);
+    for (p = option; *p; p++) {
+	if (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\v' || *p == '"') {
+	    need_quotes = 1;
+	    break;
+	}
+    }
+
+    /* worst case: 2 quotes + every char escaped with a backslash + 1 space/null */
+    max_extra = (length * 2) + 4;
+    if ((cmdline = realloc(cmdline, sz + max_extra)) == NULL) {
+	pmNoMem("append_option", sz + max_extra, PM_FATAL_ERR);
 	/* NOTREACHED */
     }
-    strcpy(&cmdline[sz], option);
-    cmdline[sz + length] = ' ';
-    sz += length + 1;
 
-    *size = sz;
+    dst = &cmdline[sz];
+    if (!need_quotes) {
+	memcpy(dst, option, length);
+	dst += length;
+    }
+    else {
+	*dst++ = '"';
+	for (p = option; ; ) {
+	    int num_backslashes = 0;
+	    while (*p == '\\') {
+		p++;
+		num_backslashes++;
+	    }
+	    if (*p == '\0') {
+		/* Escape all backslashes before closing quote */
+		memset(dst, '\\', num_backslashes * 2);
+		dst += num_backslashes * 2;
+		break;
+	    }
+	    else if (*p == '"') {
+		/* Escape all backslashes and the embedded quote */
+		memset(dst, '\\', num_backslashes * 2 + 1);
+		dst += num_backslashes * 2 + 1;
+		*dst++ = *p++;
+	    }
+	    else {
+		/* Backslashes not before quote are literal */
+		memset(dst, '\\', num_backslashes);
+		dst += num_backslashes;
+		*dst++ = *p++;
+	    }
+	}
+	*dst++ = '"';
+    }
+    *dst++ = ' ';
+    *size = (int)(dst - cmdline);
     return cmdline;
 }
 
@@ -251,22 +296,24 @@ __pmServerStart(int argc, char **argv, int flags)
 	pcp_dir_init = 0;
     }
 
-    /* Flatten the argv array for the Windows CreateProcess API */
-    if (pcp_dir != NULL) {
-	if (argv[0][0] == '/') {
-	    /*
-	     * if argv[0] starts with a / no $PATH searching happens,
-	     * so we need to prefix argv[0] with $PCP_DIR
-	     */
-	    cmdline = strdup(pcp_dir);
-	    sz = strlen(cmdline);
-	    /* append argv[0] (with leading slash) at cmdline[sz] */
-	}
-    }
+    /* Flatten and quote the argv array for the Windows CreateProcess API */
     for (command = argv[0], i = 0;
 	 i < argc && command && *command;
 	 command = argv[++i]) {
-	cmdline = append_option(cmdline, &sz, command);
+	if (i == 0 && pcp_dir != NULL && command[0] == '/') {
+	    size_t combined_len = strlen(pcp_dir) + strlen(command) + 1;
+	    char *combined = (char *)malloc(combined_len);
+	    if (combined == NULL) {
+		pmNoMem("__pmServerStart", combined_len, PM_FATAL_ERR);
+		/* NOTREACHED */
+	    }
+	    pmsprintf(combined, combined_len, "%s%s", pcp_dir, command);
+	    cmdline = append_option(cmdline, &sz, combined);
+	    free(combined);
+	}
+	else {
+	    cmdline = append_option(cmdline, &sz, command);
+	}
     }
     if (flags & 0x1) {
 	/*
@@ -275,7 +322,8 @@ __pmServerStart(int argc, char **argv, int flags)
 	 */
 	cmdline = append_option(cmdline, &sz, "-f");
     }
-    cmdline[sz - 1] = '\0';
+    if (sz > 0)
+	cmdline[sz - 1] = '\0';
 
     if (pmDebugOptions.exec)
 	fprintf(stderr, "__pmServerStart: cmdline=%s\n", cmdline);
@@ -304,12 +352,16 @@ __pmServerStart(int argc, char **argv, int flags)
 	char	errmsg[PM_MAXERRMSGLEN];
 	lasterror = GetLastError();
 	fprintf(stderr, "__pmServerStart: CreateProcess(NULL, \"%s\", ...) failed, lasterror=%ld %s\n", cmdline, lasterror, osstrerror_r(errmsg, sizeof(errmsg)));
+	free(cmdline);
 	/* but keep going */
     }
     else {
 	/* parent, let her exit, but avoid ugly "Log finished" messages */
 	if (pmDebugOptions.exec)
 	    fprintf(stderr, "__pmServerStart: background PID=%" FMT_PID "\n", (pid_t)piProcInfo.dwProcessId);
+	CloseHandle(piProcInfo.hProcess);
+	CloseHandle(piProcInfo.hThread);
+	free(cmdline);
 	fclose(stderr);
 	exit(0);
     }
@@ -444,32 +496,25 @@ __pmProcessCreate(char **argv, int *fromChild, int *toChild)
 	siStartInfo.dwFlags |= STARTF_USESTDHANDLES;
     }
 
-    /* Flatten the argv array for the Windows CreateProcess API */
-    if (pcp_dir != NULL) {
-	if (argv[0][0] == '/') {
-	    /*
-	     * if argv[0] starts with a / no $PATH searching happens,
-	     * so we need to prefix argv[0] with $PCP_DIR
-	     */
-	    cmdline = strdup(pcp_dir);
-	    sz = strlen(cmdline);
-	    /* append argv[0] (with leading slash) at cmdline[sz] */
-	}
-    }
-
- 
+    /* Flatten and quote the argv array for the Windows CreateProcess API */
     for (command = argv[0], i = 0; command && *command; command = argv[++i]) {
-	int length = strlen(command);
-	/* add 1space or 1null */
-	if ((cmdline = realloc(cmdline, sz + length + 1)) == NULL) {
-	    pmNoMem("__pmProcessCreate", sz + length + 1, PM_FATAL_ERR);
-	    /* NOTREACHED */
+	if (i == 0 && pcp_dir != NULL && command[0] == '/') {
+	    size_t combined_len = strlen(pcp_dir) + strlen(command) + 1;
+	    char *combined = (char *)malloc(combined_len);
+	    if (combined == NULL) {
+		pmNoMem("__pmProcessCreate", combined_len, PM_FATAL_ERR);
+		/* NOTREACHED */
+	    }
+	    pmsprintf(combined, combined_len, "%s%s", pcp_dir, command);
+	    cmdline = append_option(cmdline, &sz, combined);
+	    free(combined);
 	}
-	strcpy(&cmdline[sz], command);
-	cmdline[sz + length] = ' ';
-	sz += length + 1;
+	else {
+	    cmdline = append_option(cmdline, &sz, command);
+	}
     }
-    cmdline[sz - 1] = '\0';
+    if (sz > 0)
+	cmdline[sz - 1] = '\0';
     if (pmDebugOptions.exec)
 	fprintf(stderr, "__pmProcessCreate: cmdline=%s\n", cmdline);
 
@@ -489,6 +534,7 @@ __pmProcessCreate(char **argv, int *fromChild, int *toChild)
 	char	errmsg[PM_MAXERRMSGLEN];
 	lasterror = GetLastError();
 	fprintf(stderr, "__pmProcessCreate: CreateProcess(NULL, \"%s\", ...) failed, lasterror=%ld %s\n", cmdline, lasterror, osstrerror_r(errmsg, sizeof(errmsg)));
+	free(cmdline);
 	if (fromChild != NULL && toChild != NULL) {
 	    CloseHandle(hChildStdinRd);
 	    CloseHandle(hChildStdinWr);
@@ -498,6 +544,7 @@ __pmProcessCreate(char **argv, int *fromChild, int *toChild)
 	return -1;
     }
     else {
+	free(cmdline);
 	if ((sts = CloseHandle(piProcInfo.hProcess)) != 1) {
 	    if (pmDebugOptions.exec)
 		fprintf(stderr, "Warning: CloseHandle() failed for child process sts=%d\n", sts);
@@ -524,25 +571,28 @@ pid_t
 __pmProcessWait(pid_t pid, int nowait, int *code, int *signal)
 {
     HANDLE ph;
-    DWORD status;
+    DWORD status = 0;
 
     if (pid == (pid_t)-1 || pid == (pid_t)-2) {
 	if (pmDebugOptions.exec)
 	    fprintf(stderr, "__pmProcessWait: pid=%" FMT_PID " is unexpected\n", pid);
 	return -1;
     }
-    if ((ph = OpenProcess(SYNCHRONIZE, FALSE, pid)) == NULL) {
+    ph = OpenProcess(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+    if (ph == NULL)
+	ph = OpenProcess(SYNCHRONIZE | PROCESS_QUERY_INFORMATION, FALSE, pid);
+    if (ph == NULL) {
 	if (pmDebugOptions.exec)
 	    fprintf(stderr, "__pmProcessWait: OpenProcess pid=%" FMT_PID " failed\n", pid);
 	return -1;
     }
-    if (WaitForSingleObject(ph, (DWORD)(-1L)) == WAIT_FAILED) {
+    if (WaitForSingleObject(ph, nowait ? 0 : (DWORD)(-1L)) == WAIT_FAILED) {
 	CloseHandle(ph);
 	if (pmDebugOptions.exec)
 	    fprintf(stderr, "__pmProcessWait: WaitForSingleObject pid=%" FMT_PID " failed\n", pid);
 	return -1;
     }
-    if (GetExitCodeProcess(ph, &status)) {
+    if (!GetExitCodeProcess(ph, &status)) {
 	CloseHandle(ph);
 	if (pmDebugOptions.exec)
 	    fprintf(stderr, "__pmProcessWait: GetExitCodeProcess pid=%" FMT_PID " failed\n", pid);
