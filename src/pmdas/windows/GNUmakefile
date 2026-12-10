@@ -20,7 +20,7 @@ WINDIR = $(TOPDIR)/src/win32ctl
 
 IAM		= windows
 DOMAIN		= WINDOWS
-CFILES		= pmda.c error.c open.c instance.c fetch.c helptext.c native.c hal.c storage_win.c hardware_win.c
+CFILES		= pmda.c error.c open.c instance.c fetch.c helptext.c native.c hal.c storage_win.c hardware_win.c hyperv_win.c
 HFILES		= hypnotoad.h indom_registry.h nonblocking_guard.h hal_mock.h
 LCFLAGS		= -DWIN32_LEAN_AND_MEAN -D_WIN32_WINNT=0x0A00
 # Modern MinGW-w64 uses standard SDK headers and CRT libraries
@@ -30,10 +30,10 @@ PMNS		= pmns.disk pmns.kernel pmns.mem pmns.network \
 		  pmns.sqlserver pmns.filesys pmns.hinv pmns.pmda \
 		  pmns.process pmns.hardware pmns.hyperv
 LIBTARGET	= pmda_windows.dll
-EXTRATARGETS	= pdhlist.exe test_gate1_foundation.exe test_gate2_storage.exe test_gate4_hardware.exe help.dir help.pag
+EXTRATARGETS	= pdhlist.exe test_gate1_foundation.exe test_gate2_storage.exe test_gate4_hardware.exe test_gate5_hyperv.exe help.dir help.pag
 
 LDIRT		= root_windows domain.h $(IAM).log pmda$(IAM) \
-		  $(EXTRATARGETS) pdhlist.o test_gate1_foundation.o test_gate2_storage.o test_gate4_hardware.o
+		  $(EXTRATARGETS) pdhlist.o test_gate1_foundation.o test_gate2_storage.o test_gate4_hardware.o test_gate5_hyperv.o
 
 PMDATMPDIR 	= $(PCP_PMDAS_DIR)/$(IAM)
 PMDAADMDIR 	= $(PCP_PMDASADM_DIR)/$(IAM)
@@ -85,7 +85,7 @@ root_windows:	../../pmns/stdpmid $(PMNS) root
 domain.h: ../../pmns/stdpmid
 	$(DOMAIN_MAKERULE)
 
-$(OBJECTS) test_gate1_foundation.o test_gate2_storage.o test_gate4_hardware.o:	$(HFILES) domain.h
+$(OBJECTS) test_gate1_foundation.o test_gate2_storage.o test_gate4_hardware.o test_gate5_hyperv.o:	$(HFILES) domain.h
 
 pdhlist.exe:	pdhlist.o error.o
 	$(CCF) -o pdhlist.exe pdhlist.o error.o $(LLDFLAGS) -L$(TOPDIR)/src/libpcp/src -lpcp -lpdh
@@ -98,5 +98,8 @@ test_gate2_storage.exe:	test_gate2_storage.o storage_win.o hal.o
 
 test_gate4_hardware.exe:	test_gate4_hardware.o hardware_win.o hal.o
 	$(CCF) -o test_gate4_hardware.exe test_gate4_hardware.o hardware_win.o hal.o $(LLDFLAGS) -L$(TOPDIR)/src/libpcp/src -L$(TOPDIR)/src/libpcp_pmda/src -lpcp_pmda -lpcp -lm
+
+test_gate5_hyperv.exe:	test_gate5_hyperv.o hyperv_win.o hal.o
+	$(CCF) -o test_gate5_hyperv.exe test_gate5_hyperv.o hyperv_win.o hal.o $(LLDFLAGS) -L$(TOPDIR)/src/libpcp/src -L$(TOPDIR)/src/libpcp_pmda/src -lpcp_pmda -lpcp -lm
 
 $(OBJECTS):	$(TOPDIR)/src/include/pcp/libpcp.h

@@ -48,6 +48,9 @@ enum {
     HW_GPU_INDOM,
     HW_FAN_INDOM,
     HW_VOLTAGE_INDOM,
+    HV_VM_INDOM,
+    HV_VSWITCH_INDOM,
+    HV_CONTAINER_INDOM,
     NUMINDOMS
 };
 
@@ -60,7 +63,8 @@ enum {
     CLUSTER_WIN_SUBSYS = 5,
     CLUSTER_PRESSURE = 6,
     CLUSTER_STORAGE_WIN = 7,
-    CLUSTER_HARDWARE = 8
+    CLUSTER_HARDWARE = 8,
+    CLUSTER_HYPERV = 9
 };
 
 typedef enum {
@@ -129,6 +133,13 @@ extern void windows_hardware_init(int);
 extern void windows_hardware_refresh_indom(int, pmInDom);
 extern void windows_hardware_fetch_refresh(int);
 extern int windows_hardware_fetch_callback(unsigned int, unsigned int, unsigned int, pmAtomValue *);
+
+extern void windows_hyperv_init(int);
+extern void windows_hyperv_refresh_indom(int, pmInDom);
+extern void windows_hyperv_fetch_refresh(int);
+extern int windows_hyperv_fetch_callback(unsigned int, unsigned int, unsigned int, pmAtomValue *);
+extern int windows_hyperv_register_vm(int, const char *, unsigned int, unsigned int);
+extern int windows_hyperv_unregister_vm(int, const char *);
 
 extern void windows_open(int);
 extern int windows_indom_fixed(int);

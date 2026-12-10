@@ -149,3 +149,19 @@ The memory page size of the running kernel in bytes.
 @ hardware.gpu.hotspot_c GPU die/hotspot temperature in degrees Celsius
 @ hardware.fans.rpm Motherboard Super I/O cooling fan speed in RPM
 @ hardware.voltage.mv Motherboard Super I/O voltage rail reading in millivolts
+@ hyperv.root.hypercalls Cumulative Hyper-V root partition hypercalls executed
+@ hyperv.root.intercepts Cumulative Hyper-V hypervisor guest intercepts (VMEXITs)
+@ hyperv.root.slat_faults Cumulative Second Level Address Translation (SLAT / EPT / NPT) faults
+@ hyperv.root.logical_procs Number of logical processors managed by the Hyper-V hypervisor
+@ hyperv.vm.cpu.run_ms Cumulative Hyper-V virtual processor guest run time in milliseconds
+@ hyperv.vm.cpu.wait_ms Cumulative Hyper-V virtual processor hypervisor dispatch wait time (steal time) in milliseconds
+@ hyperv.vm.mem.assigned_mb Physical memory currently assigned to each Hyper-V VM partition in MiB
+@ hyperv.vm.mem.demand_mb Dynamic memory demand requested by each Hyper-V VM partition in MiB
+@ hyperv.vswitch.rx_bytes Cumulative bytes received across each Hyper-V virtual switch
+@ hyperv.vswitch.tx_bytes Cumulative bytes transmitted across each Hyper-V virtual switch
+@ hyperv.vswitch.dropped_pkts Cumulative packets dropped by each Hyper-V virtual switch
+@ hyperv.vswitch.broadcast_pkts Cumulative broadcast packets forwarded by each Hyper-V virtual switch
+@ hyperv.vswitch.offload_qdepth Current VMQ/RSC hardware offload queue depth on each Hyper-V virtual switch
+@ hyperv.container.cpu_time_ms Cumulative CPU execution time for each WSL2 / Windows container environment in milliseconds
+@ hyperv.container.mem_wset_mb Current working set memory of each WSL2 / Windows container environment in MiB
+@ hyperv.container.mem_limit_mb Configured memory cap for each WSL2 / Windows container environment in MiB

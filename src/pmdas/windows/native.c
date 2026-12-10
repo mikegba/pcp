@@ -822,6 +822,7 @@ windows_native_init(int domain)
     refresh_pressure_psi(domain);
     windows_storage_init(domain);
     windows_hardware_init(domain);
+    windows_hyperv_init(domain);
 }
 
 void
@@ -855,6 +856,11 @@ windows_native_refresh_indom(int serial, pmInDom indom)
     case HW_FAN_INDOM:
     case HW_VOLTAGE_INDOM:
 	windows_hardware_refresh_indom(serial, indom);
+	break;
+    case HV_VM_INDOM:
+    case HV_VSWITCH_INDOM:
+    case HV_CONTAINER_INDOM:
+	windows_hyperv_refresh_indom(serial, indom);
 	break;
     default:
 	break;

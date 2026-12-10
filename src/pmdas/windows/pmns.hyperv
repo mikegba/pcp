@@ -1,7 +1,47 @@
 hyperv {
     root_vp
+    root
+    vm
+    vswitch
+    container
 }
 
 hyperv.root_vp {
     total_run_time		WINDOWS:5:11
+}
+
+hyperv.root {
+    hypercalls			WINDOWS:9:0
+    intercepts			WINDOWS:9:1
+    slat_faults			WINDOWS:9:2
+    logical_procs		WINDOWS:9:3
+}
+
+hyperv.vm {
+    cpu
+    mem
+}
+
+hyperv.vm.cpu {
+    run_ms			WINDOWS:9:4
+    wait_ms			WINDOWS:9:5
+}
+
+hyperv.vm.mem {
+    assigned_mb			WINDOWS:9:6
+    demand_mb			WINDOWS:9:7
+}
+
+hyperv.vswitch {
+    rx_bytes			WINDOWS:9:8
+    tx_bytes			WINDOWS:9:9
+    dropped_pkts		WINDOWS:9:10
+    broadcast_pkts		WINDOWS:9:11
+    offload_qdepth		WINDOWS:9:12
+}
+
+hyperv.container {
+    cpu_time_ms			WINDOWS:9:13
+    mem_wset_mb			WINDOWS:9:14
+    mem_limit_mb		WINDOWS:9:15
 }

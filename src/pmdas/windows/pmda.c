@@ -1999,6 +1999,86 @@ pdh_metric_t metricdesc[] = {
 	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
 	"Motherboard Super I/O voltage rail reading in millivolts"
     },
+/* hyperv.root.hypercalls */
+    { { PMDA_PMID(9,0), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Cumulative Hyper-V root partition hypercalls executed"
+    },
+/* hyperv.root.intercepts */
+    { { PMDA_PMID(9,1), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Cumulative Hyper-V hypervisor guest intercepts (VMEXITs)"
+    },
+/* hyperv.root.slat_faults */
+    { { PMDA_PMID(9,2), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Cumulative Second Level Address Translation (SLAT / EPT / NPT) faults"
+    },
+/* hyperv.root.logical_procs */
+    { { PMDA_PMID(9,3), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_DISCRETE,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Number of logical processors managed by the Hyper-V hypervisor"
+    },
+/* hyperv.vm.cpu.run_ms */
+    { { PMDA_PMID(9,4), PM_TYPE_U64, HV_VM_INDOM, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 1, 0, 0, PM_TIME_MSEC, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Cumulative Hyper-V virtual processor guest run time in milliseconds"
+    },
+/* hyperv.vm.cpu.wait_ms */
+    { { PMDA_PMID(9,5), PM_TYPE_U64, HV_VM_INDOM, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 1, 0, 0, PM_TIME_MSEC, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Cumulative Hyper-V virtual processor hypervisor dispatch wait time (steal time) in milliseconds"
+    },
+/* hyperv.vm.mem.assigned_mb */
+    { { PMDA_PMID(9,6), PM_TYPE_U32, HV_VM_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(1, 0, 0, PM_SPACE_MBYTE, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Physical memory currently assigned to each Hyper-V VM partition in MiB"
+    },
+/* hyperv.vm.mem.demand_mb */
+    { { PMDA_PMID(9,7), PM_TYPE_U32, HV_VM_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(1, 0, 0, PM_SPACE_MBYTE, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Dynamic memory demand requested by each Hyper-V VM partition in MiB"
+    },
+/* hyperv.vswitch.rx_bytes */
+    { { PMDA_PMID(9,8), PM_TYPE_U64, HV_VSWITCH_INDOM, PM_SEM_COUNTER,
+	PMDA_PMUNITS(1, 0, 0, PM_SPACE_BYTE, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Cumulative bytes received across each Hyper-V virtual switch"
+    },
+/* hyperv.vswitch.tx_bytes */
+    { { PMDA_PMID(9,9), PM_TYPE_U64, HV_VSWITCH_INDOM, PM_SEM_COUNTER,
+	PMDA_PMUNITS(1, 0, 0, PM_SPACE_BYTE, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Cumulative bytes transmitted across each Hyper-V virtual switch"
+    },
+/* hyperv.vswitch.dropped_pkts */
+    { { PMDA_PMID(9,10), PM_TYPE_U64, HV_VSWITCH_INDOM, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Cumulative packets dropped by each Hyper-V virtual switch"
+    },
+/* hyperv.vswitch.broadcast_pkts */
+    { { PMDA_PMID(9,11), PM_TYPE_U64, HV_VSWITCH_INDOM, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Cumulative broadcast packets forwarded by each Hyper-V virtual switch"
+    },
+/* hyperv.vswitch.offload_qdepth */
+    { { PMDA_PMID(9,12), PM_TYPE_U32, HV_VSWITCH_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Current VMQ/RSC hardware offload queue depth on each Hyper-V virtual switch"
+    },
+/* hyperv.container.cpu_time_ms */
+    { { PMDA_PMID(9,13), PM_TYPE_U64, HV_CONTAINER_INDOM, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 1, 0, 0, PM_TIME_MSEC, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Cumulative CPU execution time for each WSL2 / Windows container environment in milliseconds"
+    },
+/* hyperv.container.mem_wset_mb */
+    { { PMDA_PMID(9,14), PM_TYPE_U32, HV_CONTAINER_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(1, 0, 0, PM_SPACE_MBYTE, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Current working set memory of each WSL2 / Windows container environment in MiB"
+    },
+/* hyperv.container.mem_limit_mb */
+    { { PMDA_PMID(9,15), PM_TYPE_U32, HV_CONTAINER_INDOM, PM_SEM_DISCRETE,
+	PMDA_PMUNITS(1, 0, 0, PM_SPACE_MBYTE, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Configured memory cap for each WSL2 / Windows container environment in MiB"
+    },
 };
 int metricdesc_sz = sizeof(metricdesc) / sizeof(metricdesc[0]);
 
@@ -2162,6 +2242,9 @@ windows_fetch_callback(pmdaMetric *mdesc, unsigned int inst, pmAtomValue *atom)
 
     if (cluster == CLUSTER_HARDWARE)
 	return windows_hardware_fetch_callback(domain, item, inst, atom);
+
+    if (cluster == CLUSTER_HYPERV)
+	return windows_hyperv_fetch_callback(domain, item, inst, atom);
 
     if (cluster != CLUSTER_PDH || windows_find_metric(0, item) == NULL ||
 	(item == 120 || item == 121)) /* dummies */

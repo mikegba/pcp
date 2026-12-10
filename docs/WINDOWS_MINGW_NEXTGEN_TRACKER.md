@@ -107,16 +107,16 @@ flowchart TD
 
 ---
 
-### Gate 5: Hyper-V Root/Guest Partition, VP Wait Time (Steal Time), vSwitch & WSL2/Containers [PENDING]
+### Gate 5: Hyper-V Root/Guest Partition, VP Wait Time (Steal Time), vSwitch & WSL2/Containers [DONE]
 * **Target Directory:** `src/pmdas/windows/` (`CLUSTER_HYPERV = 9`, `HV_VM_INDOM`, `HV_VSWITCH_INDOM`, `HV_CONTAINER_INDOM`)
 * **Objective:** Expose Hyper-V root hypervisor counters, guest VM CPU run vs. wait time (Windows CPU steal time), vSwitch packet/drop/offload queues, and WSL2/HostProcess container resource usage.
 
-- [ ] **Task 5.1 (Tidy-First):** Standardize dynamic instance lookup helpers in `src/pmdas/windows/instance.c` to use `pcp_dyn_indom_t`.
-- [ ] **Task 5.2 (Implementation — `hyperv.root.*` & `hyperv.vm.*`):** Add `hyperv.root.{hypercalls,intercepts,slat_faults,logical_procs}` and `hyperv.vm.{cpu.run_ms,cpu.wait_ms,mem.assigned_mb,mem.demand_mb}` using PDH `Hyper-V Hypervisor*` counters with Dual-Mode HAL fallback.
-- [ ] **Task 5.3 (Implementation — `hyperv.vswitch.*` & `hyperv.container.*`):** Add `hyperv.vswitch.{rx_bytes,tx_bytes,dropped_pkts,broadcast_pkts,offload_qdepth}` and `hyperv.container.{cpu_time_ms,mem_wset_mb,mem_limit_mb}` (discovering `vmwp.exe`, `vmmemWSL`, and Windows container job objects).
-- [ ] **Task 5.4 (PMNS & Help Text):** Add `pmns.hyperv` to `src/pmdas/windows/GNUmakefile` and update `src/pmdas/windows/help`.
-- [ ] **Task 5.5 (Adversarial Multi-Lens Review — Gate 5):** Execute 5-lens adversarial review of Gate 5 (dynamic VM/container churn handling, zero memory leaks on VM unregister, unit/semantic accuracy).
-- [ ] **Task 5.6 (Remediation & Sign-Off — Gate 5):** Remediate all Gate 5 review findings and record additive commit.
+- [x] **Task 5.1 (Tidy-First):** Standardize dynamic instance lookup helpers in `src/pmdas/windows/instance.c` to use `pcp_dyn_indom_t`.
+- [x] **Task 5.2 (Implementation — `hyperv.root.*` & `hyperv.vm.*`):** Add `hyperv.root.{hypercalls,intercepts,slat_faults,logical_procs}` and `hyperv.vm.{cpu.run_ms,cpu.wait_ms,mem.assigned_mb,mem.demand_mb}` using PDH `Hyper-V Hypervisor*` counters with Dual-Mode HAL fallback.
+- [x] **Task 5.3 (Implementation — `hyperv.vswitch.*` & `hyperv.container.*`):** Add `hyperv.vswitch.{rx_bytes,tx_bytes,dropped_pkts,broadcast_pkts,offload_qdepth}` and `hyperv.container.{cpu_time_ms,mem_wset_mb,mem_limit_mb}` (discovering `vmwp.exe`, `vmmemWSL`, and Windows container job objects).
+- [x] **Task 5.4 (PMNS & Help Text):** Add `pmns.hyperv` to `src/pmdas/windows/GNUmakefile` and update `src/pmdas/windows/help`.
+- [x] **Task 5.5 (Adversarial Multi-Lens Review — Gate 5):** Execute 5-lens adversarial review of Gate 5 (dynamic VM/container churn handling, zero memory leaks on VM unregister, unit/semantic accuracy).
+- [x] **Task 5.6 (Remediation & Sign-Off — Gate 5):** Remediate all Gate 5 review findings and record additive commit.
 
 ---
 
