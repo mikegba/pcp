@@ -68,12 +68,23 @@ static pfnNtQuerySystemInformation fnNtQuerySystemInformation;
 static pfnNtQueryTimerResolution fnNtQueryTimerResolution;
 static pfnCallNtPowerInformation fnCallNtPowerInformation;
 
-#define MAX_WIN_CPUS 256
 static WIN_PROC_PERF_INFO cpu_perf[MAX_WIN_CPUS];
 static WIN_PROC_POWER_INFO cpu_power[MAX_WIN_CPUS];
 static unsigned int cpu_count_queried;
 static int have_cpu_perf;
 static int have_cpu_power;
+
+int
+windows_get_core_mhz(unsigned int core_id, unsigned long *cur_mhz, unsigned long *max_mhz)
+{
+    if (!have_cpu_power || core_id >= windows_ncpu_Fallback || core_id >= MAX_WIN_CPUS)
+	return 0;
+    if (cur_mhz)
+	*cur_mhz = cpu_power[core_id].CurrentMhz;
+    if (max_mhz)
+	*max_mhz = cpu_power[core_id].MaxMhz;
+    return 1;
+}
 
 static PERFORMANCE_INFORMATION win_perf_info;
 static int have_perf_info;

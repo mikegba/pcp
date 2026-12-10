@@ -24,6 +24,7 @@
 
 #define MAX_M_PATH_LEN	128	/* pattern passed to PdhExpandCounterPath */
 #define MAX_M_TEXT_LEN	512	/* longest long-text string that we allow */
+#define MAX_WIN_CPUS	256	/* maximum logical processors tracked natively */
 #define INDOM(x,y)	(((x)<<22)|(y))	/* pmdaCache interfaces use indom */
 
 enum {
@@ -102,6 +103,7 @@ extern int windows_indom_setup[];
 extern int windows_indom_reset[];
 extern unsigned long windows_pagesize;
 extern unsigned int windows_ncpu_Fallback;
+extern int windows_get_core_mhz(unsigned int, unsigned long *, unsigned long *);
 extern MEMORYSTATUSEX windows_memstat;
 extern void windows_fetch_memstat(void);
 
