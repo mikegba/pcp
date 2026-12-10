@@ -1,0 +1,18 @@
+#kmchart
+version 1
+
+chart title "Physical RAM Breakdown" style stacking
+    plot legend "Used RAM" color #e74c3c metric mem.util.used
+    plot legend "Standby/Cache" color #f39c12 metric mem.util.cached
+    plot legend "Available RAM" color #2ecc71 metric mem.available
+
+chart title "Virtual Memory Commit Charge vs Commit Limit" style plot
+    plot legend "Committed" color #e74c3c metric mem.util.committed
+    plot legend "Commit Limit" color #9b59b6 metric mem.util.commit_limit
+
+chart title "Kernel Executive Pools (Paged vs Non-Paged Pool)" style bar
+    plot legend "Non-Paged Pool" color #e74c3c metric mem.pool.non_paged_bytes
+    plot legend "Paged Pool" color #3498db metric mem.pool.paged_bytes
+
+chart title "ETW Hard Page Faults by Process" style stacking
+    plot legend "Hard Faults" color #d35400 metric etw.memory.proc.hard_faults

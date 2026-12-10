@@ -129,7 +129,9 @@ C:\> msiexec /i pcp-X.Y.Z-N.msi MSIINSTALLPERUSER=1
 ```
 
 **Option B: Native Windows build & install from source (MSYS2 `MINGW64`)**
-See [build/windows/README.md](build/windows/README.md) for the complete
+See [build/windows/README.md](build/windows/README.md),
+[src/pmdas/windows/README](src/pmdas/windows/README), and
+[src/pmdas/etw/README](src/pmdas/etw/README) for the complete
 MSYS2 `MINGW64` setup (including two-stage `pacman -Syu`, `perl`,
 `mingw-w64-ucrt-x86_64-msitools`, and `git clone -c core.autocrlf=false`):
 ```

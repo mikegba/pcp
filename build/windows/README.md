@@ -78,7 +78,7 @@ make default_pcp
 
 ## 3. Building the Dual-Privilege WiX MSI Installer (`pcp-<version>.msi`)
 
-Once the binaries and PMDAs (`src/pmdas/windows` and `src/pmdas/windows_sockets`) are built, generate the `.msi` package using `wixl` (`mingw-w64-ucrt-x86_64-msitools`, automatically detected at `/ucrt64/bin/wixl` or on `PATH`):
+Once the binaries and PMDAs ([`src/pmdas/windows/README`](../../src/pmdas/windows/README), [`src/pmdas/etw/README`](../../src/pmdas/etw/README), and `src/pmdas/windows_sockets`) are built, generate the `.msi` package using `wixl` (`mingw-w64-ucrt-x86_64-msitools`, automatically detected at `/ucrt64/bin/wixl` or on `PATH`):
 
 ```bash
 make -C build/windows pack_pcp

@@ -34,7 +34,7 @@ Help text is provided via both the compiled PCP help database (`help`) for
 native/Win32 metrics and PDH counter explain text for Perflib counters.
 To list all available metrics and their help text:
 
- $ pminfo -fT kernel disk mem swap network filesys sqlserver hinv pmda process service eventlog w32time smb gpu hyperv
+ $ pminfo -fT kernel disk mem swap network filesys sqlserver hinv pmda process service eventlog w32time smb gpu hyperv hardware iis active_directory
 
 Key capability areas include:
  +  Linux Parity Metrics: `kernel.all.load`, `kernel.all.runnable`,
@@ -55,10 +55,37 @@ Key capability areas include:
     SMB client (`smb.client.*`), GPU adapter memory (`gpu.adapter.*`),
     Hyper-V root virtual processor (`hyperv.root_vp.*`), and GUI object
     quotas (`kernel.windows.gui.*`).
- +  Derived Metrics & Alerting: installs `windows-derived.conf` into
-    `$PCP_VAR_DIR/config/derived/windows.conf` and a 32-rule production
-    `pmie` ruleset (`windows.pmie`) into
-    `$PCP_VAR_DIR/config/pmie/config.windows`.
+ +  Storage, FltMgr Mini-Filters, S2D & NVMe SMART (`CLUSTER_STORAGE_WIN = 7`):
+    `disk.fltmgr.{altitude,ops_intercepted,injected_latency_us}` via runtime
+    `fltlib.dll` enumeration, `disk.s2d.{read_cache_hit_pct,write_cache_hit_pct,rebuild_progress,pool_health_state}`,
+    and `disk.nvme.{wear_pct,avail_spare_pct,temp_celsius,controller_busy_min,media_errors,data_units_read,data_units_written}`
+    via `DeviceIoControl(IOCTL_STORAGE_QUERY_PROPERTY)` with Dual-Mode HAL fallback.
+ +  Physical Hardware, RAPL Power, TjMax Thermals & Dynamic GPU (`CLUSTER_HARDWARE = 8`):
+    `hardware.cpu.{tjmax_c,pkg_temp_c,pkg_energy_uj,dram_energy_uj,pkg_watts,dram_watts,throttle_flags,core_temp_c,core_freq_mhz}`,
+    `hardware.gpu.{util_pct,vram_used_mb,vram_total_mb,pcie_rx_kbps,pcie_tx_kbps,clock_mhz,hotspot_c}`
+    (dynamically loaded from `nvml.dll` via `LOAD_LIBRARY_SEARCH_SYSTEM32` with
+    Dual-Mode HAL fallback), `hardware.fans.rpm`, and `hardware.voltage.mv`.
+ +  Hyper-V Root/Guest, VP Wait Time (Steal Time), vSwitch & Containers (`CLUSTER_HYPERV = 9`):
+    `hyperv.root.{hypercalls,intercepts,slat_faults,logical_procs}`,
+    `hyperv.vm.{cpu.run_ms,cpu.wait_ms,mem.assigned_mb,mem.demand_mb}` backed
+    by the zero-allocation `pcp_dyn_indom_t` dynamic instance registry,
+    `hyperv.vswitch.{rx_bytes,tx_bytes,dropped_pkts,broadcast_pkts,offload_qdepth}`,
+    and `hyperv.container.{cpu_time_ms,mem_wset_mb,mem_limit_mb}`.
+ +  Enterprise Workloads & Circuit-Breaker Guard (`CLUSTER_WORKLOADS = 10`):
+    `iis.pool.{w3wp_count,http_queue_len,requests_total,requests_4xx,requests_5xx,ssl_handshake_ms,thread_starvation}`,
+    `active_directory.{ldap_latency_ms,kerberos_ops,ntlm_ops,pending_auths,max_auth_capacity,ntds_cache_hit_pct,repl_backlog}`,
+    and `sqlserver.workload.{buffer_hit_pct,latch_wait_ms,page_splits,full_scans,index_searches,deadlocks}`
+    isolated behind `pcp_service_guard_t` non-blocking circuit breakers
+    (`pmda.guard.timeouts`, `pmda.guard.responsive`, `pmda.hal_mode`,
+    `hinv.hypervisor.{vendor,virtualized}`).
+ +  Companion ETW PMDA (`src/pmdas/etw/README`, Domain 87): provides lock-free
+    SPSC ring-buffer kernel latency histograms and per-process I/O / hard
+    fault attribution (`etw.session.*`, `etw.disk.*`, `etw.network.tcp.*`,
+    `etw.memory.*`, `etw.kernel.process.*`).
+ +  Derived Metrics, pmchart Views & Alerting: installs `windows-derived.conf`
+    into `$PCP_VAR_DIR/config/derived/windows.conf`, 6 Windows `.pmchart` views
+    into `$PCP_VAR_DIR/config/pmchart/`, and a 44-rule production `pmie`
+    ruleset (`windows.pmie`) into `$PCP_VAR_DIR/config/pmie/config.windows`.
 
 Installation
 ============

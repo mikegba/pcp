@@ -109,6 +109,7 @@
                 <File Id="pmns_stdpmid" Source="$(var.SourceDir)/var/pmns/stdpmid" />
                 <File Id="pmns_root_pmcd" Source="$(var.SourceDir)/var/pmns/root_pmcd" />
                 <File Id="pmns_root_windows" Source="$(var.SourceDir)/var/pmns/root_windows" />
+                <File Id="pmns_root_etw" Source="$(var.SourceDir)/var/pmns/root_etw" />
                 <File Id="pmns_root_sockets" Source="$(var.SourceDir)/var/pmns/root_sockets" />
               </Component>
             </Directory>
@@ -122,6 +123,16 @@
               <Directory Id="PMIE_CONFIG_DIR" Name="pmie">
                 <Component Id="PcpPmieConfigComponent" Guid="9C84B210-3D7A-4F62-8A19-5E2B7C401D88" Win64="yes">
                   <File Id="pmie_config.windows" Source="$(var.SourceDir)/var/config/pmie/config.windows" KeyPath="yes" />
+                </Component>
+              </Directory>
+              <Directory Id="PMCHART_CONFIG_DIR" Name="pmchart">
+                <Component Id="PcpPmchartViewsComponent" Guid="5B12C849-7A3E-4D12-8C91-3A6E9F204B51" Win64="yes">
+                  <File Id="view_WindowsSystemOverview" Source="$(var.SourceDir)/var/config/pmchart/WindowsSystemOverview" KeyPath="yes" />
+                  <File Id="view_WindowsMemoryAndPools" Source="$(var.SourceDir)/var/config/pmchart/WindowsMemoryAndPools" />
+                  <File Id="view_WindowsStorageAndMiniFilters" Source="$(var.SourceDir)/var/config/pmchart/WindowsStorageAndMiniFilters" />
+                  <File Id="view_WindowsETWLatencyAndNetwork" Source="$(var.SourceDir)/var/config/pmchart/WindowsETWLatencyAndNetwork" />
+                  <File Id="view_WindowsHardwareAndThermals" Source="$(var.SourceDir)/var/config/pmchart/WindowsHardwareAndThermals" />
+                  <File Id="view_WindowsHyperVVirtualization" Source="$(var.SourceDir)/var/config/pmchart/WindowsHyperVVirtualization" />
                 </Component>
               </Directory>
             </Directory>
@@ -143,6 +154,16 @@
                 <File Id="help.pag" Source="$(var.SourceDir)/pmdas/windows/help.pag" />
                 <File Id="windows_derived.conf" Source="$(var.SourceDir)/pmdas/windows/windows-derived.conf" />
                 <File Id="windows.pmie" Source="$(var.SourceDir)/pmdas/windows/windows.pmie" />
+              </Component>
+            </Directory>
+            <Directory Id="ETW_PMDA_DIR" Name="etw">
+              <Component Id="EtwPmdaComponent" Guid="3F62A918-4D7B-4E21-9C83-2B5D7E104A62" Win64="yes">
+                <File Id="pmda_etw.dll" Source="$(var.SourceDir)/pmdas/etw/pmda_etw.dll" KeyPath="yes" />
+                <File Id="tdhlist.exe" Source="$(var.SourceDir)/pmdas/etw/tdhlist.exe" />
+                <File Id="root_etw" Source="$(var.SourceDir)/pmdas/etw/root_etw" />
+                <File Id="etw_domain.h" Source="$(var.SourceDir)/pmdas/etw/domain.h" />
+                <File Id="etw_help.dir" Source="$(var.SourceDir)/pmdas/etw/help.dir" />
+                <File Id="etw_help.pag" Source="$(var.SourceDir)/pmdas/etw/help.pag" />
               </Component>
             </Directory>
             <Directory Id="SOCKETS_PMDA_DIR" Name="sockets">
@@ -175,8 +196,10 @@
       <ComponentRef Id="PcpPmnsComponent" />
       <ComponentRef Id="PcpDerivedComponent" />
       <ComponentRef Id="PcpPmieConfigComponent" />
+      <ComponentRef Id="PcpPmchartViewsComponent" />
       <ComponentRef Id="PmcdPmdaComponent" />
       <ComponentRef Id="WindowsPmdaComponent" />
+      <ComponentRef Id="EtwPmdaComponent" />
       <ComponentRef Id="SocketsPmdaComponent" />
       <ComponentRef Id="PcpManifestComponent" />
     </Feature>

@@ -18,7 +18,7 @@ pack_pcp : pcp.wxs.in
 	DIST_DIR=$${DIST_ROOT:-$$HERE/../..}; \
 	STAGE_DIR="$$HERE/stage"; \
 	rm -rf "$$STAGE_DIR"; \
-	mkdir -p "$$STAGE_DIR/bin" "$$STAGE_DIR/lib" "$$STAGE_DIR/etc" "$$STAGE_DIR/var/pmns" "$$STAGE_DIR/var/config/derived" "$$STAGE_DIR/var/config/pmie" "$$STAGE_DIR/pmdas/pmcd" "$$STAGE_DIR/pmdas/windows" "$$STAGE_DIR/pmdas/sockets" "$$STAGE_DIR/manifests"; \
+	mkdir -p "$$STAGE_DIR/bin" "$$STAGE_DIR/lib" "$$STAGE_DIR/etc" "$$STAGE_DIR/var/pmns" "$$STAGE_DIR/var/config/derived" "$$STAGE_DIR/var/config/pmie" "$$STAGE_DIR/var/config/pmchart" "$$STAGE_DIR/pmdas/pmcd" "$$STAGE_DIR/pmdas/windows" "$$STAGE_DIR/pmdas/etw" "$$STAGE_DIR/pmdas/sockets" "$$STAGE_DIR/manifests"; \
 	cp "$$HERE/pcp.manifest" "$$STAGE_DIR/manifests/pcp.manifest"; \
 	cp "$$HERE/pcp.conf" "$$STAGE_DIR/etc/pcp.conf"; \
 	cp "$$HERE/pmcd.conf" "$$STAGE_DIR/etc/pmcd.conf"; \
@@ -62,7 +62,7 @@ pack_pcp : pcp.wxs.in
 	done; \
 	if command -v objdump >/dev/null 2>&1; then \
 	    for pass in 1 2; do \
-	        for dll in `objdump -p "$$STAGE_DIR"/bin/*.exe "$$STAGE_DIR"/lib/*.dll 2>/dev/null | sed -n 's/^[ 	]*DLL Name:[ 	]*//p' | sort -u`; do \
+	        for dll in `objdump -p "$$STAGE_DIR"/bin/*.exe "$$STAGE_DIR"/lib/*.dll "$$STAGE_DIR"/pmdas/*/*.dll "$$STAGE_DIR"/pmdas/*/*.exe 2>/dev/null | sed -n 's/^[ 	]*DLL Name:[ 	]*//p' | sort -u`; do \
 	            if test ! -f "$$STAGE_DIR/lib/$$dll"; then \
 	                for d in /mingw64/bin /usr/x86_64-w64-mingw32/sys-root/mingw/bin; do \
 	                    if test -f "$$d/$$dll"; then \
@@ -104,6 +104,22 @@ pack_pcp : pcp.wxs.in
 	if test -f "$$STAGE_DIR/pmdas/windows/windows.pmie"; then \
 	    cp "$$STAGE_DIR/pmdas/windows/windows.pmie" "$$STAGE_DIR/var/config/pmie/config.windows"; \
 	fi; \
+	for f in pmda_etw.dll tdhlist.exe root_etw domain.h help.dir help.pag; do \
+	    src=""; \
+	    if test -f "$$DIST_DIR/src/pmdas/etw/$$f"; then \
+	        src="$$DIST_DIR/src/pmdas/etw/$$f"; \
+	    else \
+	        src=`find "$$DIST_DIR" -path "*/etw/$$f" 2>/dev/null | head -n 1`; \
+	    fi; \
+	    if test -n "$$src" && test -f "$$src"; then \
+	        cp "$$src" "$$STAGE_DIR/pmdas/etw/"; \
+	    fi; \
+	done; \
+	for f in WindowsSystemOverview WindowsMemoryAndPools WindowsStorageAndMiniFilters WindowsETWLatencyAndNetwork WindowsHardwareAndThermals WindowsHyperVVirtualization; do \
+	    if test -f "$$DIST_DIR/src/pmchart/views/$$f"; then \
+	        cp "$$DIST_DIR/src/pmchart/views/$$f" "$$STAGE_DIR/var/config/pmchart/"; \
+	    fi; \
+	done; \
 	for f in pmda_sockets.dll pmdasockets.exe root_sockets domain.h help.dir help.pag filter.conf sockets-derived.conf; do \
 	    src=""; \
 	    if test -f "$$DIST_DIR/src/pmdas/windows_sockets/$$f"; then \
@@ -128,8 +144,12 @@ pack_pcp : pcp.wxs.in
 	if test -f "$$STAGE_DIR/pmdas/sockets/root_sockets"; then \
 	    cp "$$STAGE_DIR/pmdas/sockets/root_sockets" "$$STAGE_DIR/var/pmns/root_sockets"; \
 	    if test -f "$$STAGE_DIR/var/pmns/root_windows"; then \
-	        sed -e '/^root {/,/^}/ s/^\([ 	]*process\)\r*$$/\1\n    pmcd/' -e '/^network {/,/^}/ s/^\([ 	]*tcp\)\r*$$/\1\n    persocket/' "$$STAGE_DIR/var/pmns/root_windows" > "$$STAGE_DIR/var/pmns/root"; \
+	        sed -e '/^root {/,/^}/ s/^\([ 	]*process\)\r*$$/\1\n    pmcd\n    etw/' -e '/^network {/,/^}/ s/^\([ 	]*tcp\)\r*$$/\1\n    persocket/' "$$STAGE_DIR/var/pmns/root_windows" > "$$STAGE_DIR/var/pmns/root"; \
 	        sed -n '/^network\.persocket {/,$$p' "$$STAGE_DIR/pmdas/sockets/root_sockets" >> "$$STAGE_DIR/var/pmns/root"; \
+	        if test -f "$$STAGE_DIR/pmdas/etw/root_etw"; then \
+	            cp "$$STAGE_DIR/pmdas/etw/root_etw" "$$STAGE_DIR/var/pmns/root_etw"; \
+	            sed -n '/^etw {/,$$p' "$$STAGE_DIR/pmdas/etw/root_etw" >> "$$STAGE_DIR/var/pmns/root"; \
+	        fi; \
 	        if test -f "$$STAGE_DIR/pmdas/pmcd/root_pmcd"; then \
 	            cp "$$STAGE_DIR/pmdas/pmcd/root_pmcd" "$$STAGE_DIR/var/pmns/root_pmcd"; \
 	            sed -n '/^pmcd {/,$$p' "$$STAGE_DIR/pmdas/pmcd/root_pmcd" | sed -e 's/PMCD:/2:/g' -e '/^\/\*/,/\*\//d' -e '/^#/d' >> "$$STAGE_DIR/var/pmns/root"; \

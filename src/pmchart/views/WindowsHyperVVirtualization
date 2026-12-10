@@ -1,0 +1,18 @@
+#kmchart
+version 1
+
+chart title "Hyper-V Root Partition Hypercalls & Intercepts / sec" style plot
+    plot legend "Hypercalls" color #3498db metric hyperv.root.hypercalls
+    plot legend "Intercepts" color #f39c12 metric hyperv.root.intercepts
+
+chart title "Hyper-V VM Virtual Processor Run Time vs Hypervisor Wait Time" style stacking
+    plot legend "VP Run Time" color #2ecc71 metric hyperv.vm.cpu.run_ms
+    plot legend "VP Wait Time" color #e74c3c metric hyperv.vm.cpu.wait_ms
+
+chart title "Hyper-V Dynamic Memory Assigned vs Demand (MiB)" style bar
+    plot legend "Assigned MiB" color #3498db metric hyperv.vm.mem.assigned_mb
+    plot legend "Demand MiB" color #e74c3c metric hyperv.vm.mem.demand_mb
+
+chart title "Virtual Switch (vSwitch) RX & TX Throughput" style plot
+    plot legend "vSwitch RX" color #2ecc71 metric hyperv.vswitch.rx_bytes
+    plot legend "vSwitch TX" color #9b59b6 metric hyperv.vswitch.tx_bytes

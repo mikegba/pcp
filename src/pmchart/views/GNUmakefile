@@ -4,7 +4,9 @@ include $(TOPDIR)/src/include/builddefs
 VIEWS	= CPU Disk Diskbytes Loadavg NFS2 NFS3 Filesystem Memory Netbytes \
 	  Netpackets PMCD Syscalls Paging Overview Schemes Sockets Swap \
 	  ApacheServer ElasticsearchServer vCPU MemAvailable Iostat Iostat.DM \
-	  Iostat.MD
+	  Iostat.MD WindowsSystemOverview WindowsMemoryAndPools \
+	  WindowsStorageAndMiniFilters WindowsETWLatencyAndNetwork \
+	  WindowsHardwareAndThermals WindowsHyperVVirtualization
 	  
 EXEC_VIEWS	= BusyCPU
 

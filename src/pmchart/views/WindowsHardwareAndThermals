@@ -1,0 +1,18 @@
+#kmchart
+version 1
+
+chart title "CPU Package & Core Temperatures vs TjMax (Celsius)" style plot
+    plot legend "TjMax Limit" color #9b59b6 metric hardware.cpu.tjmax_c
+    plot legend "Package Temp" color #e74c3c metric hardware.cpu.pkg_temp_c
+    plot legend "Core Temp" color #f39c12 metric hardware.cpu.core_temp_c
+
+chart title "RAPL Package & DRAM Power Consumption (Watts)" style stacking
+    plot legend "Package Power (W)" color #e74c3c metric hardware.cpu.pkg_watts
+    plot legend "DRAM Power (W)" color #3498db metric hardware.cpu.dram_watts
+
+chart title "Motherboard Super I/O Cooling Fan Speeds (RPM)" style bar
+    plot legend "Fan Tachometer (RPM)" color #2ecc71 metric hardware.fans.rpm
+
+chart title "GPU Utilization (%) & Hotspot Temperature (C)" style plot
+    plot legend "GPU Util (%)" color #2ecc71 metric hardware.gpu.util_pct
+    plot legend "GPU Hotspot (C)" color #e74c3c metric hardware.gpu.hotspot_c

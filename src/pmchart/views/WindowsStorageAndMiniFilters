@@ -1,0 +1,17 @@
+#kmchart
+version 1
+
+chart title "Disk Read & Write IOPS" style stacking
+    plot legend "Read IOPS" color #2ecc71 metric disk.dev.read
+    plot legend "Write IOPS" color #e74c3c metric disk.dev.write
+
+chart title "Disk Read & Write Throughput (Bytes/sec)" style plot
+    plot legend "Read Bytes" color #3498db metric disk.dev.read_bytes
+    plot legend "Write Bytes" color #f39c12 metric disk.dev.write_bytes
+
+chart title "NVMe Composite Temperature (C) & Wear (%)" style plot
+    plot legend "NVMe Temp (C)" color #9b59b6 metric disk.nvme.temp_celsius
+    plot legend "NVMe Wear (%)" color #e74c3c metric disk.nvme.wear_pct
+
+chart title "Filter Manager (FltMgr) Mini-Filter Injected Latency (us)" style bar
+    plot legend "Injected Latency (us)" color #e74c3c metric disk.fltmgr.injected_latency_us

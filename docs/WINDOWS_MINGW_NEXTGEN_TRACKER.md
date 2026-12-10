@@ -133,13 +133,13 @@ flowchart TD
 
 ---
 
-### Gate 7: `.pmchart` Views, Derived Configs, `pmie` Rules, WiX MSI Packaging & Clean-Clone Verification [PENDING]
+### Gate 7: `.pmchart` Views, Derived Configs, `pmie` Rules, WiX MSI Packaging & Clean-Clone Verification [DONE]
 * **Target Directories:** `src/pmchart/views/`, `src/pmie/examples/`, `build/windows/pcp.wxs`, `qa/`, `INSTALL.md`, `src/pmdas/windows/README`
 * **Objective:** Bundle all 6 `.pmchart` views, 6 derived metric configs, and 4 `pmie` rule packs from `metrics_providers`, wire `pmda_etw.dll` and the new configs into `build/windows/pcp.wxs`, update existing documentation in place, and verify an end-to-end clean-clone build (`make default_pcp` + `make -C build/windows pack_pcp`).
 
-- [ ] **Task 7.1 (Tidy-First):** Align metric names across `views/*.pmchart`, `derived/*.conf`, and `rules/*.pmie` with the canonical PCP Domain 79 (`WINDOWS`) and Domain 87 (`ETW`) PMNS paths.
-- [ ] **Task 7.2 (Implementation — Configs, Views & Rules):** Install the 6 Windows `.pmchart` views, derived metric configs (`windows-nextgen-derived.conf`), and `pmie` rule packs (`windows_kernel.pmie`, `windows_memory.pmie`, `windows_storage.pmie`, `windows_network_hyperv.pmie`).
-- [ ] **Task 7.3 (Implementation — WiX MSI & `qa/` Stress Suite):** Update `build/windows/pcp.wxs` to package `pmda_etw.dll`, `tdhlist.exe`, and the new views/rules/derived configs; add a unified MinGW C test runner (`src/pmdas/windows/test_nextgen_suite.exe`) executing 10,000 rapid fetch cycles across all new clusters.
-- [ ] **Task 7.4 (Documentation Update in Place):** Update `INSTALL.md`, `docs/MINGW_W64_WINDOWS_BUILD_GUIDE.md`, `src/pmdas/windows/README`, and `src/pmdas/etw/README` (per `AGENTS.md` Rule 3).
-- [ ] **Task 7.5 (Adversarial Multi-Lens Review — Gate 7):** Execute full-system 5-lens adversarial review across all 7 gates, MSI contents, PMNS tree, and documentation.
-- [ ] **Task 7.6 (Remediation, Clean-Clone Verification & Final Sign-Off — Gate 7):** Remediate all Gate 7 review findings, validate `make default_pcp` + `make -C build/windows pack_pcp` in a clean clone (`AGENTS.md` Rule 2), and push additive commits to `origin`.
+- [x] **Task 7.1 (Tidy-First):** Align metric names across `views/*.pmchart`, `derived/*.conf`, and `rules/*.pmie` with the canonical PCP Domain 79 (`WINDOWS`) and Domain 87 (`ETW`) PMNS paths.
+- [x] **Task 7.2 (Implementation — Configs, Views & Rules):** Install the 6 Windows `.pmchart` views, derived metric configs (`windows-nextgen-derived.conf`), and `pmie` rule packs (`windows_kernel.pmie`, `windows_memory.pmie`, `windows_storage.pmie`, `windows_network_hyperv.pmie`).
+- [x] **Task 7.3 (Implementation — WiX MSI & `qa/` Stress Suite):** Update `build/windows/pcp.wxs` to package `pmda_etw.dll`, `tdhlist.exe`, and the new views/rules/derived configs; add a unified MinGW C test runner (`src/pmdas/windows/test_nextgen_suite.exe`) executing 10,000 rapid fetch cycles across all new clusters.
+- [x] **Task 7.4 (Documentation Update in Place):** Update `INSTALL.md`, `docs/MINGW_W64_WINDOWS_BUILD_GUIDE.md`, `src/pmdas/windows/README`, and `src/pmdas/etw/README` (per `AGENTS.md` Rule 3).
+- [x] **Task 7.5 (Adversarial Multi-Lens Review — Gate 7):** Execute full-system 5-lens adversarial review across all 7 gates, MSI contents, PMNS tree, and documentation.
+- [x] **Task 7.6 (Remediation, Clean-Clone Verification & Final Sign-Off — Gate 7):** Remediate all Gate 7 review findings, validate `make default_pcp` + `make -C build/windows pack_pcp` in a clean clone (`AGENTS.md` Rule 2), and push additive commits to `origin`.

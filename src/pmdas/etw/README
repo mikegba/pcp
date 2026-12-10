@@ -1,0 +1,41 @@
+Event Tracing for Windows (ETW) PMDA
+====================================
+
+This PMDA (Domain 87 / ETW) collects high-frequency Windows Kernel event
+telemetry via Event Tracing for Windows (`evntrace.h` / `tdh.h`) using a
+lock-free Single-Producer Single-Consumer (SPSC) circular ring buffer
+(`ring_buffer.h`, 4,096 slots).
+
+Metric Subtrees
+===============
+
+ +  `etw.session.*` (Cluster 1):
+    - `etw.session.events_processed`: Cumulative ETW events drained from the
+      lock-free SPSC ring buffer.
+    - `etw.session.buffers_dropped`: Cumulative events dropped due to ring
+      buffer saturation.
+    - `etw.session.buffer_pool_kb`: Non-paged ETW session pool size in KiB.
+
+ +  `etw.disk.*` (Cluster 2):
+    - `etw.disk.latency.bucket_count`: Disk I/O completion counts across 6
+      latency buckets (`le_10us`, `le_100us`, `le_1ms`, `le_10ms`, `le_100ms`,
+      `gt_100ms`).
+    - `etw.disk.proc.read_bytes` / `etw.disk.proc.write_bytes`: Per-process
+      attributed disk I/O bytes.
+    - `etw.disk.p99_latency_us`: Rolling 99th-percentile disk completion
+      latency in microseconds.
+
+ +  `etw.network.tcp.*` (Cluster 3):
+    - `etw.network.tcp.{segments_sent,retransmits,rtt_us,syn_flood_drops,zero_window_probes}`.
+
+ +  `etw.memory.*` (Cluster 4):
+    - `etw.memory.hard_faults_total` and `etw.memory.proc.hard_faults`.
+
+ +  `etw.kernel.process.*` (Cluster 0):
+    - Process start/exit, thread start/stop, and image load/unload event
+      queues (`pmdaEventQueue*`).
+
+Verification
+============
+
+ $ pminfo -L -fT etw.session etw.disk etw.network etw.memory

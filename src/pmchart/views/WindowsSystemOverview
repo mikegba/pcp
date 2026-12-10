@@ -1,0 +1,21 @@
+#kmchart
+version 1
+
+chart title "Windows CPU Breakdown (User, Kernel, DPC, Interrupt, Idle)" style stacking
+    plot legend "User" color #2ecc71 metric kernel.all.cpu.user
+    plot legend "Kernel" color #e74c3c metric kernel.all.cpu.sys
+    plot legend "DPC" color #f39c12 metric kernel.all.cpu.dpc
+    plot legend "Interrupt" color #d35400 metric kernel.all.cpu.intr
+    plot legend "Idle" color #3498db metric kernel.all.cpu.idle
+
+chart title "Physical Memory Allocation (Used, Cached, Free)" style stacking
+    plot legend "Used" color #e74c3c metric mem.util.used
+    plot legend "Cached" color #f39c12 metric mem.util.cached
+    plot legend "Free" color #2ecc71 metric mem.util.free
+
+chart title "Kernel Scheduler Context Switches / sec" style plot
+    plot legend "Context Switches" color #3498db metric kernel.all.pswitch
+
+chart title "System Calls & Dispatcher Runnable Threads" style plot
+    plot legend "System Calls" color #9b59b6 metric kernel.all.syscall
+    plot legend "Runnable Threads" color #e74c3c metric kernel.all.runnable

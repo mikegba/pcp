@@ -1,0 +1,15 @@
+#kmchart
+version 1
+
+chart title "ETW Kernel-Disk Latency Histogram Buckets" style bar
+    plot legend "I/O Count by Bucket" color #3498db metric etw.disk.latency.bucket_count
+
+chart title "ETW Disk p99 Tail Latency (us)" style plot
+    plot legend "p99 Latency (us)" color #e74c3c metric etw.disk.p99_latency_us
+
+chart title "ETW Kernel-Network TCP Segments Sent vs Retransmits" style plot
+    plot legend "Segments Sent" color #2ecc71 metric etw.network.tcp.segments_sent
+    plot legend "Retransmits" color #e74c3c metric etw.network.tcp.retransmits
+
+chart title "ETW TCP Round-Trip Time (RTT us)" style plot
+    plot legend "TCP RTT (us)" color #9b59b6 metric etw.network.tcp.rtt_us

@@ -199,3 +199,88 @@ psi_io_stall =
 psi_irq_stall =
     some_inst ( kernel.all.pressure.irq.full.avg > 15.0 )
     -> print "PSI-04 [WARN]: IRQ/DPC preemption stall pressure >15% on %i window (%v%)";
+
+// ============================================================================
+// Category G: Filter Manager (FltMgr) Mini-Filters, S2D & NVMe SMART Health
+// ============================================================================
+
+// STR-01: Filter Manager Mini-Filter Synchronous I/O Latency Penalty (>25ms)
+minifilter_io_penalty =
+    some_inst ( disk.fltmgr.injected_latency_us > 25000.0 )
+    -> print "STR-01 [WARN]: Filesystem mini-filter %i injecting >25ms I/O latency (%v us)";
+
+// STR-02: NVMe SMART Available Spare Depletion (<15%)
+nvme_spare_critical =
+    some_inst ( disk.nvme.avail_spare_pct < 15 )
+    -> print "STR-02 [CRIT]: NVMe drive %i available spare capacity below 15% (%v%)";
+
+// STR-03: Storage Spaces Direct (S2D) Degraded Pool or Active Rebuild
+s2d_pool_degraded =
+    some_inst ( disk.s2d.pool_health_state > 0 || disk.s2d.rebuild_progress < 100.0 )
+    -> print "STR-03 [WARN]: Storage Spaces pool %i degraded or rebuilding";
+
+// ============================================================================
+// Category H: Event Tracing for Windows (ETW Domain 87) Kernel Telemetry
+// ============================================================================
+
+// ETW-01: ETW Disk I/O p99 Tail Latency Spike (>20ms)
+etw_disk_tail_latency =
+    ( etw.disk.p99_latency_us > 20000.0 )
+    -> print "ETW-01 [WARN]: ETW disk p99 tail latency exceeds 20ms (%v us)";
+
+// ETW-02: ETW Per-Process Hard Page Fault Thrashing (>500 faults/sec)
+etw_proc_hard_faults =
+    some_inst ( etw.memory.proc.hard_faults > 500 )
+    -> print "ETW-02 [WARN]: High hard page fault rate (>500/sec) in process %i";
+
+// ============================================================================
+// Category I: Physical Hardware, RAPL Power, TjMax Thermals & GPU
+// ============================================================================
+
+// HDW-01: CPU Package Thermal Throttling Headroom Low (<10C below TjMax)
+hw_cpu_thermal_headroom =
+    some_inst ( ( hardware.cpu.tjmax_c - hardware.cpu.pkg_temp_c ) < 10.0 )
+    -> print "HDW-01 [CRIT]: CPU socket %i within 10C of TjMax thermal limit";
+
+// HDW-02: GPU Hotspot Thermal Alert (>88C)
+hw_gpu_hotspot_high =
+    some_inst ( hardware.gpu.hotspot_c > 88.0 )
+    -> print "HDW-02 [WARN]: GPU %i hotspot temperature exceeds 88C (%v C)";
+
+// ============================================================================
+// Category J: Hyper-V Virtualization, VP Steal Time & Containers
+// ============================================================================
+
+// HYV-01: Hyper-V Virtual Processor Overcommit Wait Starvation (>25% steal time)
+hyperv_vp_wait_starvation =
+    some_inst ( hyperv.vm.cpu.overcommit_penalty_ratio > 0.25 )
+    -> print "HYV-01 [CRIT]: Hyper-V VM %i experiencing >25% hypervisor VP wait penalty";
+
+// HYV-02: Hyper-V vSwitch Packet Drops
+hyperv_vswitch_drops =
+    some_inst ( hyperv.vswitch.dropped_pkts > 10 )
+    -> print "HYV-02 [WARN]: Hyper-V vSwitch %i dropping packets (%v/sec)";
+
+// ============================================================================
+// Category K: Enterprise Workloads (IIS, AD DS, MSSQL) & Circuit Breakers
+// ============================================================================
+
+// WKL-01: IIS Application Pool Thread Starvation or HTTP 5xx Surge
+iis_pool_degraded =
+    some_inst ( iis.pool.thread_starvation > 0 || iis.pool.requests_5xx > 10 )
+    -> print "WKL-01 [CRIT]: IIS application pool %i experiencing thread starvation or 5xx errors";
+
+// WKL-02: Active Directory LDAP Latency or Replication Backlog
+ad_ds_degraded =
+    ( active_directory.ldap_latency_ms > 25.0 || active_directory.repl_backlog > 100 )
+    -> print "WKL-02 [WARN]: Active Directory LDAP latency >25ms or replication backlog >100";
+
+// WKL-03: SQL Server Lock Deadlocks or Low Buffer Cache Hit Ratio
+mssql_workload_degraded =
+    some_inst ( sqlserver.workload.deadlocks > 0 || sqlserver.workload.buffer_hit_pct < 90.0 )
+    -> print "WKL-03 [WARN]: SQL Server instance %i experiencing deadlocks or buffer cache <90%";
+
+// WKL-04: PMDA Subsystem Non-Blocking Circuit Breaker Tripped
+pmda_guard_tripped =
+    ( pmda.guard.responsive == 0 )
+    -> print "WKL-04 [WARN]: Windows PMDA non-blocking service guard circuit breaker tripped";
