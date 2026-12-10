@@ -1,0 +1,7 @@
+hyperv {
+    root_vp
+}
+
+hyperv.root_vp {
+    total_run_time		WINDOWS:5:11
+}

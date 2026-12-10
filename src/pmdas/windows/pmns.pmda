@@ -68,11 +68,3 @@ gpu.adapter {
     dedicated_used_bytes	WINDOWS:5:9
     shared_used_bytes		WINDOWS:5:10
 }
-
-hyperv {
-    root_vp
-}
-
-hyperv.root_vp {
-    total_run_time		WINDOWS:5:11
-}

@@ -28,7 +28,7 @@ LLDFLAGS	=
 LLDLIBS		= $(PCP_PMDALIB) -lpdh -liphlpapi -lws2_32 -ladvapi32 -lpsapi -luser32 -lm
 PMNS		= pmns.disk pmns.kernel pmns.mem pmns.network \
 		  pmns.sqlserver pmns.filesys pmns.hinv pmns.pmda \
-		  pmns.process pmns.hardware
+		  pmns.process pmns.hardware pmns.hyperv
 LIBTARGET	= pmda_windows.dll
 EXTRATARGETS	= pdhlist.exe test_gate1_foundation.exe test_gate2_storage.exe test_gate4_hardware.exe help.dir help.pag
 

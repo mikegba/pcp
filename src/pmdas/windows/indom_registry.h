@@ -124,7 +124,7 @@ pcp_dyn_indom_lookup(const pcp_dyn_indom_t *reg, unsigned int inst)
 }
 
 static inline void
-pcp_dyn_indom_sync_cache(const pcp_dyn_indom_t *reg, pmInDom indom)
+pcp_dyn_indom_sync_cache(pcp_dyn_indom_t *reg, pmInDom indom)
 {
     int i;
 
@@ -133,9 +133,25 @@ pcp_dyn_indom_sync_cache(const pcp_dyn_indom_t *reg, pmInDom indom)
     pmdaCacheOp(indom, PMDA_CACHE_INACTIVE);
     for (i = 0; i < PCP_DYNAMIC_INDOM_MAX_INSTS; ++i) {
 	if (reg->slots[i].active) {
-	    pmdaCacheStore(indom, PMDA_CACHE_ADD, reg->slots[i].name, (void *)&reg->slots[i]);
+	    int cid = pmdaCacheStore(indom, PMDA_CACHE_ADD, reg->slots[i].name, (void *)&reg->slots[i]);
+	    if (cid >= 0)
+		reg->slots[i].inst_id = cid;
 	}
     }
+}
+
+static inline int
+pcp_dyn_indom_find_slot_by_inst(const pcp_dyn_indom_t *reg, unsigned int inst)
+{
+    int i;
+
+    if (!reg)
+	return -1;
+    for (i = 0; i < PCP_DYNAMIC_INDOM_MAX_INSTS; ++i) {
+	if (reg->slots[i].active && (unsigned int)reg->slots[i].inst_id == inst)
+	    return i;
+    }
+    return -1;
 }
 
 #endif /* PCP_WINDOWS_INDOM_REGISTRY_H */

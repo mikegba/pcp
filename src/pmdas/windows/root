@@ -34,4 +34,5 @@ root {
 #include "pmns.pmda"
 #include "pmns.process"
 #include "pmns.hardware"
+#include "pmns.hyperv"
 
