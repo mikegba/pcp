@@ -40,6 +40,9 @@ enum {
     LOADAV_INDOM,
     SERVICE_INDOM,
     PRESSURE_INDOM,
+    MINIFILTER_INDOM,
+    S2D_POOL_INDOM,
+    NVME_INDOM,
     NUMINDOMS
 };
 
@@ -50,7 +53,8 @@ enum {
     CLUSTER_WIN_KERNEL = 3,
     CLUSTER_WIN_SERVICE = 4,
     CLUSTER_WIN_SUBSYS = 5,
-    CLUSTER_PRESSURE = 6
+    CLUSTER_PRESSURE = 6,
+    CLUSTER_STORAGE_WIN = 7
 };
 
 typedef enum {
@@ -108,6 +112,11 @@ extern void windows_native_fetch_refresh(int, int, int, int, int, int);
 extern int windows_native_fetch_callback(unsigned int, unsigned int, unsigned int, unsigned int, pmAtomValue *);
 extern int windows_native_fallback_cluster0(unsigned int, unsigned int, unsigned int, pmAtomValue *);
 extern int windows_filesys_native(unsigned int, unsigned int, unsigned int, pmAtomValue *);
+
+extern void windows_storage_init(int);
+extern void windows_storage_refresh_indom(int, pmInDom);
+extern void windows_storage_fetch_refresh(int);
+extern int windows_storage_fetch_callback(unsigned int, unsigned int, unsigned int, pmAtomValue *);
 
 extern void windows_open(int);
 extern int windows_indom_fixed(int);

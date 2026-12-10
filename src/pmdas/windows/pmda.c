@@ -1839,6 +1839,76 @@ pdh_metric_t metricdesc[] = {
 	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
 	"1 if running inside a virtual machine/hypervisor (CPUID leaf 1 bit 31), 0 if bare metal"
     },
+/* disk.fltmgr.altitude */
+    { { PMDA_PMID(7,0), PM_TYPE_U32, MINIFILTER_INDOM, PM_SEM_DISCRETE,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Windows Filter Manager (FltMgr) mini-filter driver altitude"
+    },
+/* disk.fltmgr.ops_intercepted */
+    { { PMDA_PMID(7,1), PM_TYPE_U64, MINIFILTER_INDOM, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Cumulative I/O operations intercepted by each FltMgr mini-filter driver"
+    },
+/* disk.fltmgr.injected_latency_us */
+    { { PMDA_PMID(7,2), PM_TYPE_DOUBLE, MINIFILTER_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 1, 0, 0, PM_TIME_USEC, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Average synchronous I/O latency injected by each FltMgr mini-filter driver in microseconds"
+    },
+/* disk.s2d.read_cache_hit_pct */
+    { { PMDA_PMID(7,3), PM_TYPE_DOUBLE, S2D_POOL_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Storage Spaces Direct (S2D) / Storage Pool read cache hit ratio percentage"
+    },
+/* disk.s2d.write_cache_hit_pct */
+    { { PMDA_PMID(7,4), PM_TYPE_DOUBLE, S2D_POOL_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Storage Spaces Direct (S2D) / Storage Pool write cache hit ratio percentage"
+    },
+/* disk.s2d.rebuild_progress */
+    { { PMDA_PMID(7,5), PM_TYPE_DOUBLE, S2D_POOL_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Storage Spaces Direct (S2D) / Storage Pool resync/rebuild completion percentage"
+    },
+/* disk.s2d.pool_health_state */
+    { { PMDA_PMID(7,6), PM_TYPE_U32, S2D_POOL_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Storage Pool health state (0 = Healthy, 1 = Warning, 2 = Degraded/Unhealthy)"
+    },
+/* disk.nvme.wear_pct */
+    { { PMDA_PMID(7,7), PM_TYPE_U32, NVME_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"NVMe SMART Health Log Percentage Used (wear level percentage)"
+    },
+/* disk.nvme.avail_spare_pct */
+    { { PMDA_PMID(7,8), PM_TYPE_U32, NVME_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"NVMe SMART Health Log Available Spare capacity percentage"
+    },
+/* disk.nvme.temp_celsius */
+    { { PMDA_PMID(7,9), PM_TYPE_DOUBLE, NVME_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"NVMe composite controller temperature in degrees Celsius"
+    },
+/* disk.nvme.controller_busy_min */
+    { { PMDA_PMID(7,10), PM_TYPE_U64, NVME_INDOM, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 1, 0, 0, PM_TIME_MIN, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Cumulative NVMe controller busy time in minutes from SMART Log Page 0x02"
+    },
+/* disk.nvme.media_errors */
+    { { PMDA_PMID(7,11), PM_TYPE_U32, NVME_INDOM, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Cumulative NVMe unrecovered media and data integrity errors"
+    },
+/* disk.nvme.data_units_read */
+    { { PMDA_PMID(7,12), PM_TYPE_U64, NVME_INDOM, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Cumulative NVMe 512-byte data units read (in thousands, per NVMe spec)"
+    },
+/* disk.nvme.data_units_written */
+    { { PMDA_PMID(7,13), PM_TYPE_U64, NVME_INDOM, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Cumulative NVMe 512-byte data units written (in thousands, per NVMe spec)"
+    },
 };
 int metricdesc_sz = sizeof(metricdesc) / sizeof(metricdesc[0]);
 
@@ -1996,6 +2066,9 @@ windows_fetch_callback(pmdaMetric *mdesc, unsigned int inst, pmAtomValue *atom)
 
     if (cluster >= CLUSTER_PARITY && cluster <= CLUSTER_PRESSURE)
 	return windows_native_fetch_callback(domain, cluster, item, inst, atom);
+
+    if (cluster == CLUSTER_STORAGE_WIN)
+	return windows_storage_fetch_callback(domain, item, inst, atom);
 
     if (cluster != CLUSTER_PDH || windows_find_metric(0, item) == NULL ||
 	(item == 120 || item == 121)) /* dummies */

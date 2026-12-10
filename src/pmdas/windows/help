@@ -117,3 +117,17 @@ The memory page size of the running kernel in bytes.
 @ pmda.hal_mode Active Dual-Mode Hardware Abstraction Layer mode (live_driver or mock_fallback)
 @ hinv.hypervisor.vendor Detected hypervisor vendor from CPUID leaf 0x40000000 or Bare Metal
 @ hinv.hypervisor.virtualized 1 if running inside a virtual machine/hypervisor (CPUID leaf 1 bit 31), 0 if bare metal
+@ disk.fltmgr.altitude Windows Filter Manager (FltMgr) mini-filter driver altitude
+@ disk.fltmgr.ops_intercepted Cumulative I/O operations intercepted by each FltMgr mini-filter driver
+@ disk.fltmgr.injected_latency_us Average synchronous I/O latency injected by each FltMgr mini-filter driver in microseconds
+@ disk.s2d.read_cache_hit_pct Storage Spaces Direct (S2D) / Storage Pool read cache hit ratio percentage
+@ disk.s2d.write_cache_hit_pct Storage Spaces Direct (S2D) / Storage Pool write cache hit ratio percentage
+@ disk.s2d.rebuild_progress Storage Spaces Direct (S2D) / Storage Pool resync/rebuild completion percentage
+@ disk.s2d.pool_health_state Storage Pool health state (0 = Healthy, 1 = Warning, 2 = Degraded/Unhealthy)
+@ disk.nvme.wear_pct NVMe SMART Health Log Percentage Used (wear level percentage)
+@ disk.nvme.avail_spare_pct NVMe SMART Health Log Available Spare capacity percentage
+@ disk.nvme.temp_celsius NVMe composite controller temperature in degrees Celsius
+@ disk.nvme.controller_busy_min Cumulative NVMe controller busy time in minutes from SMART Log Page 0x02
+@ disk.nvme.media_errors Cumulative NVMe unrecovered media and data integrity errors
+@ disk.nvme.data_units_read Cumulative NVMe 512-byte data units read (in thousands, per NVMe spec)
+@ disk.nvme.data_units_written Cumulative NVMe 512-byte data units written (in thousands, per NVMe spec)

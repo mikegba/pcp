@@ -809,6 +809,7 @@ windows_native_init(int domain)
     refresh_filesys_indom_native(domain);
     refresh_netif_and_tcp_udp(domain);
     refresh_pressure_psi(domain);
+    windows_storage_init(domain);
 }
 
 void
@@ -831,6 +832,11 @@ windows_native_refresh_indom(int serial, pmInDom indom)
 	break;
     case PRESSURE_INDOM:
 	refresh_pressure_psi(domain);
+	break;
+    case MINIFILTER_INDOM:
+    case S2D_POOL_INDOM:
+    case NVME_INDOM:
+	windows_storage_refresh_indom(serial, indom);
 	break;
     default:
 	break;

@@ -62,17 +62,17 @@ flowchart TD
 
 ---
 
-### Gate 2: Storage, Filter Manager (`FltMgr`) Mini-Filter Latency, S2D & NVMe SMART IOCTLs [PENDING]
+### Gate 2: Storage, Filter Manager (`FltMgr`) Mini-Filter Latency, S2D & NVMe SMART IOCTLs [DONE]
 * **Target Directory:** `src/pmdas/windows/` (`CLUSTER_STORAGE_WIN = 7`, `MINIFILTER_INDOM`, `S2D_POOL_INDOM`, `NVME_INDOM`)
 * **Objective:** Expose file-system mini-filter injected latency (`disk.fltmgr.*`), Storage Spaces Direct tiering/health (`disk.s2d.*`), and direct NVMe SMART IOCTL health metrics (`disk.nvme.*`).
 
-- [ ] **Task 2.1 (Tidy-First):** Refactor disk and filesystem instance refresh helpers in `src/pmdas/windows/native.c` into modular section functions before adding storage sub-clusters.
-- [ ] **Task 2.2 (Implementation — `disk.fltmgr.*`):** Implement Filter Manager mini-filter enumeration (`FilterFindFirst`/`FilterFindNext` via runtime `LoadLibraryA("fltlib.dll")` + Dual-Mode HAL fallback) exposing `disk.fltmgr.altitude`, `disk.fltmgr.ops_intercepted`, and `disk.fltmgr.injected_latency_us`.
-- [ ] **Task 2.3 (Implementation — `disk.s2d.*`):** Implement Storage Spaces / S2D pool metrics (`disk.s2d.read_cache_hit_pct`, `disk.s2d.write_cache_hit_pct`, `disk.s2d.rebuild_progress`, `disk.s2d.pool_health_state`).
-- [ ] **Task 2.4 (Implementation — `disk.nvme.*`):** Implement NVMe SMART log queries via `DeviceIoControl` (`IOCTL_STORAGE_QUERY_PROPERTY`) with unprivileged/VM HAL fallback exposing `disk.nvme.{wear_pct,avail_spare_pct,temp_celsius,controller_busy_min,media_errors,data_units_read,data_units_written}`.
-- [ ] **Task 2.5 (PMNS & Help Text):** Update `src/pmdas/windows/pmns.disk` and `src/pmdas/windows/help`, and verify `newhelp` compilation.
-- [ ] **Task 2.6 (Adversarial Multi-Lens Review — Gate 2):** Execute 5-lens adversarial review of Gate 2 (`pmUnits` dimensional accuracy, unprivileged handle safety, MinGW `<winioctl.h>` compatibility).
-- [ ] **Task 2.7 (Remediation & Sign-Off — Gate 2):** Remediate all Gate 2 review findings, verify 10k-fetch stability, and record additive commit.
+- [x] **Task 2.1 (Tidy-First):** Refactor disk and filesystem instance refresh helpers in `src/pmdas/windows/native.c` into modular section functions before adding storage sub-clusters.
+- [x] **Task 2.2 (Implementation — `disk.fltmgr.*`):** Implement Filter Manager mini-filter enumeration (`FilterFindFirst`/`FilterFindNext` via runtime `LoadLibraryA("fltlib.dll")` + Dual-Mode HAL fallback) exposing `disk.fltmgr.altitude`, `disk.fltmgr.ops_intercepted`, and `disk.fltmgr.injected_latency_us`.
+- [x] **Task 2.3 (Implementation — `disk.s2d.*`):** Implement Storage Spaces / S2D pool metrics (`disk.s2d.read_cache_hit_pct`, `disk.s2d.write_cache_hit_pct`, `disk.s2d.rebuild_progress`, `disk.s2d.pool_health_state`).
+- [x] **Task 2.4 (Implementation — `disk.nvme.*`):** Implement NVMe SMART log queries via `DeviceIoControl` (`IOCTL_STORAGE_QUERY_PROPERTY`) with unprivileged/VM HAL fallback exposing `disk.nvme.{wear_pct,avail_spare_pct,temp_celsius,controller_busy_min,media_errors,data_units_read,data_units_written}`.
+- [x] **Task 2.5 (PMNS & Help Text):** Update `src/pmdas/windows/pmns.disk` and `src/pmdas/windows/help`, and verify `newhelp` compilation.
+- [x] **Task 2.6 (Adversarial Multi-Lens Review — Gate 2):** Execute 5-lens adversarial review of Gate 2 (`pmUnits` dimensional accuracy, unprivileged handle safety, MinGW `<winioctl.h>` compatibility).
+- [x] **Task 2.7 (Remediation & Sign-Off — Gate 2):** Remediate all Gate 2 review findings, verify 10k-fetch stability, and record additive commit.
 
 ---
 

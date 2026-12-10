@@ -21,7 +21,7 @@ int
 windows_indom_fixed(int serial)
 {
     return (serial != PROCESS_INDOM && serial != THREAD_INDOM &&
-	    serial != SERVICE_INDOM);
+	    serial != SERVICE_INDOM && serial < MINIFILTER_INDOM);
 }
 
 void
@@ -41,7 +41,7 @@ windows_instance_refresh(pmInDom indom)
     last_refresh[index] = now;
     windows_indom_reset[index] = 0;
 
-    if (index == LOADAV_INDOM || index == SERVICE_INDOM || index == PRESSURE_INDOM) {
+    if (index >= LOADAV_INDOM) {
 	windows_native_refresh_indom(index, indom);
 	return;
     }

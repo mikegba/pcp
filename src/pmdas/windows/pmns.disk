@@ -1,6 +1,9 @@
 disk {
     all
     dev
+    fltmgr
+    s2d
+    nvme
 }
 
 disk.all {
@@ -49,4 +52,27 @@ disk.dev.average {
     read_time		WINDOWS:0:229
     write_time		WINDOWS:0:230
     total_time		WINDOWS:0:231
+}
+
+disk.fltmgr {
+    altitude		WINDOWS:7:0
+    ops_intercepted	WINDOWS:7:1
+    injected_latency_us	WINDOWS:7:2
+}
+
+disk.s2d {
+    read_cache_hit_pct	WINDOWS:7:3
+    write_cache_hit_pct	WINDOWS:7:4
+    rebuild_progress	WINDOWS:7:5
+    pool_health_state	WINDOWS:7:6
+}
+
+disk.nvme {
+    wear_pct		WINDOWS:7:7
+    avail_spare_pct	WINDOWS:7:8
+    temp_celsius	WINDOWS:7:9
+    controller_busy_min	WINDOWS:7:10
+    media_errors	WINDOWS:7:11
+    data_units_read	WINDOWS:7:12
+    data_units_written	WINDOWS:7:13
 }
