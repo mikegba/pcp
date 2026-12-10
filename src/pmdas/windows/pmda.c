@@ -2079,6 +2079,106 @@ pdh_metric_t metricdesc[] = {
 	PMDA_PMUNITS(1, 0, 0, PM_SPACE_MBYTE, 0, 0) }, M_NONE, 0, 0, 0, NULL,
 	"Configured memory cap for each WSL2 / Windows container environment in MiB"
     },
+/* iis.pool.w3wp_count */
+    { { PMDA_PMID(10,0), PM_TYPE_U32, IIS_POOL_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Active IIS worker processes (w3wp.exe) per application pool"
+    },
+/* iis.pool.http_queue_len */
+    { { PMDA_PMID(10,1), PM_TYPE_U32, IIS_POOL_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Current HTTP.sys kernel request queue depth per IIS application pool"
+    },
+/* iis.pool.requests_total */
+    { { PMDA_PMID(10,2), PM_TYPE_U64, IIS_POOL_INDOM, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Cumulative HTTP requests processed per IIS application pool"
+    },
+/* iis.pool.requests_4xx */
+    { { PMDA_PMID(10,3), PM_TYPE_U64, IIS_POOL_INDOM, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Cumulative HTTP 4xx client error responses per IIS application pool"
+    },
+/* iis.pool.requests_5xx */
+    { { PMDA_PMID(10,4), PM_TYPE_U64, IIS_POOL_INDOM, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Cumulative HTTP 5xx server error responses per IIS application pool"
+    },
+/* iis.pool.ssl_handshake_ms */
+    { { PMDA_PMID(10,5), PM_TYPE_DOUBLE, IIS_POOL_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 1, 0, 0, PM_TIME_MSEC, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Average Schannel TLS/SSL handshake duration per IIS application pool in milliseconds"
+    },
+/* iis.pool.thread_starvation */
+    { { PMDA_PMID(10,6), PM_TYPE_U32, IIS_POOL_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"1 if CLR/IIS thread pool starvation is detected on the application pool, 0 otherwise"
+    },
+/* active_directory.ldap_latency_ms */
+    { { PMDA_PMID(10,7), PM_TYPE_DOUBLE, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 1, 0, 0, PM_TIME_MSEC, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Active Directory Domain Services (NTDS) average LDAP search latency in milliseconds"
+    },
+/* active_directory.kerberos_ops */
+    { { PMDA_PMID(10,8), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Cumulative Active Directory Kerberos authentication operations"
+    },
+/* active_directory.ntlm_ops */
+    { { PMDA_PMID(10,9), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Cumulative Active Directory NTLM authentication operations"
+    },
+/* active_directory.pending_auths */
+    { { PMDA_PMID(10,10), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Current pending LSASS / Netlogon authentication requests in Active Directory"
+    },
+/* active_directory.max_auth_capacity */
+    { { PMDA_PMID(10,11), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_DISCRETE,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Configured maximum concurrent Netlogon authentication semaphore capacity"
+    },
+/* active_directory.ntds_cache_hit_pct */
+    { { PMDA_PMID(10,12), PM_TYPE_DOUBLE, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Active Directory ESE/JET database buffer cache hit ratio percentage"
+    },
+/* active_directory.repl_backlog */
+    { { PMDA_PMID(10,13), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Active Directory inbound directory replication queue backlog objects"
+    },
+/* sqlserver.workload.buffer_hit_pct */
+    { { PMDA_PMID(10,14), PM_TYPE_DOUBLE, SQL_INST_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"SQL Server multi-instance buffer pool cache hit ratio percentage"
+    },
+/* sqlserver.workload.latch_wait_ms */
+    { { PMDA_PMID(10,15), PM_TYPE_DOUBLE, SQL_INST_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 1, 0, 0, PM_TIME_MSEC, 0) }, M_NONE, 0, 0, 0, NULL,
+	"SQL Server multi-instance average latch wait time in milliseconds"
+    },
+/* sqlserver.workload.page_splits */
+    { { PMDA_PMID(10,16), PM_TYPE_U64, SQL_INST_INDOM, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Cumulative SQL Server index/data page splits per instance"
+    },
+/* sqlserver.workload.full_scans */
+    { { PMDA_PMID(10,17), PM_TYPE_U64, SQL_INST_INDOM, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Cumulative SQL Server unrestricted full table/index scans per instance"
+    },
+/* sqlserver.workload.index_searches */
+    { { PMDA_PMID(10,18), PM_TYPE_U64, SQL_INST_INDOM, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Cumulative SQL Server B-tree index searches per instance"
+    },
+/* sqlserver.workload.deadlocks */
+    { { PMDA_PMID(10,19), PM_TYPE_U64, SQL_INST_INDOM, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Cumulative SQL Server lock monitor deadlocks detected per instance"
+    },
 };
 int metricdesc_sz = sizeof(metricdesc) / sizeof(metricdesc[0]);
 
@@ -2245,6 +2345,9 @@ windows_fetch_callback(pmdaMetric *mdesc, unsigned int inst, pmAtomValue *atom)
 
     if (cluster == CLUSTER_HYPERV)
 	return windows_hyperv_fetch_callback(domain, item, inst, atom);
+
+    if (cluster == CLUSTER_WORKLOADS)
+	return windows_workloads_fetch_callback(domain, item, inst, atom);
 
     if (cluster != CLUSTER_PDH || windows_find_metric(0, item) == NULL ||
 	(item == 120 || item == 121)) /* dummies */

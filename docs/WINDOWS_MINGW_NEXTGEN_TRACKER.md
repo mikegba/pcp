@@ -120,16 +120,16 @@ flowchart TD
 
 ---
 
-### Gate 6: Enterprise Windows Workloads (IIS `w3wp`, Active Directory `AD DS` & Enhanced MSSQL) [PENDING]
+### Gate 6: Enterprise Windows Workloads (IIS `w3wp`, Active Directory `AD DS` & Enhanced MSSQL) [DONE]
 * **Target Directory:** `src/pmdas/windows/` (`CLUSTER_WORKLOADS = 10`, `IIS_POOL_INDOM`, `SQL_INST_INDOM`)
 * **Objective:** Expose IIS worker pool health (`iis.*`), Active Directory Domain Services (`active_directory.*`), and low-overhead SQL Server buffer/latch/deadlock telemetry (`sqlserver.workload.*`) protected by `pcp_service_guard_t` circuit breakers.
 
-- [ ] **Task 6.1 (Tidy-First):** Audit existing `pmns.sqlserver` in `src/pmdas/windows` and isolate optional service probes behind `pcp_service_guard_t`.
-- [ ] **Task 6.2 (Implementation — `iis.*`):** Add `iis.pool.{w3wp_count,http_queue_len,requests_total,requests_4xx,requests_5xx,ssl_handshake_ms,thread_starvation}`.
-- [ ] **Task 6.3 (Implementation — `active_directory.*`):** Add `active_directory.{ldap_latency_ms,kerberos_ops,ntlm_ops,pending_auths,max_auth_capacity,ntds_cache_hit_pct,repl_backlog}`.
-- [ ] **Task 6.4 (Implementation — `sqlserver.workload.*`):** Add `sqlserver.workload.{buffer_hit_pct,latch_wait_ms,page_splits,full_scans,index_searches,deadlocks}` with circuit-breaker timeout isolation (`PM_ERR_AGAIN` when service is stopped/unresponsive).
-- [ ] **Task 6.5 (Adversarial Multi-Lens Review — Gate 6):** Execute 5-lens adversarial review of Gate 6 (circuit-breaker behavior when IIS/AD/SQL are absent, zero startup delay on workstation SKUs).
-- [ ] **Task 6.6 (Remediation & Sign-Off — Gate 6):** Remediate all Gate 6 review findings and record additive commit.
+- [x] **Task 6.1 (Tidy-First):** Audit existing `pmns.sqlserver` in `src/pmdas/windows` and isolate optional service probes behind `pcp_service_guard_t`.
+- [x] **Task 6.2 (Implementation — `iis.*`):** Add `iis.pool.{w3wp_count,http_queue_len,requests_total,requests_4xx,requests_5xx,ssl_handshake_ms,thread_starvation}`.
+- [x] **Task 6.3 (Implementation — `active_directory.*`):** Add `active_directory.{ldap_latency_ms,kerberos_ops,ntlm_ops,pending_auths,max_auth_capacity,ntds_cache_hit_pct,repl_backlog}`.
+- [x] **Task 6.4 (Implementation — `sqlserver.workload.*`):** Add `sqlserver.workload.{buffer_hit_pct,latch_wait_ms,page_splits,full_scans,index_searches,deadlocks}` with circuit-breaker timeout isolation (`PM_ERR_AGAIN` when service is stopped/unresponsive).
+- [x] **Task 6.5 (Adversarial Multi-Lens Review — Gate 6):** Execute 5-lens adversarial review of Gate 6 (circuit-breaker behavior when IIS/AD/SQL are absent, zero startup delay on workstation SKUs).
+- [x] **Task 6.6 (Remediation & Sign-Off — Gate 6):** Remediate all Gate 6 review findings and record additive commit.
 
 ---
 

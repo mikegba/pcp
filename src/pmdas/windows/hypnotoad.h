@@ -51,6 +51,8 @@ enum {
     HV_VM_INDOM,
     HV_VSWITCH_INDOM,
     HV_CONTAINER_INDOM,
+    IIS_POOL_INDOM,
+    SQL_INST_INDOM,
     NUMINDOMS
 };
 
@@ -64,7 +66,8 @@ enum {
     CLUSTER_PRESSURE = 6,
     CLUSTER_STORAGE_WIN = 7,
     CLUSTER_HARDWARE = 8,
-    CLUSTER_HYPERV = 9
+    CLUSTER_HYPERV = 9,
+    CLUSTER_WORKLOADS = 10
 };
 
 typedef enum {
@@ -141,6 +144,14 @@ extern void windows_hyperv_fetch_refresh(int);
 extern int windows_hyperv_fetch_callback(unsigned int, unsigned int, unsigned int, pmAtomValue *);
 extern int windows_hyperv_register_vm(int, const char *, unsigned int, unsigned int);
 extern int windows_hyperv_unregister_vm(int, const char *);
+
+extern void windows_workloads_init(int);
+extern void windows_workloads_refresh_indom(int, pmInDom);
+extern void windows_workloads_fetch_refresh(int);
+extern int windows_workloads_fetch_callback(unsigned int, unsigned int, unsigned int, pmAtomValue *);
+extern void windows_workloads_set_responsive(unsigned int, int);
+extern __uint64_t windows_workloads_guard_timeouts(void);
+extern int windows_workloads_guard_responsive(void);
 
 extern void windows_open(int);
 extern int windows_indom_fixed(int);

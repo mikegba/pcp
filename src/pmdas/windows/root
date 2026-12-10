@@ -22,6 +22,8 @@ root {
     gpu
     hyperv
     hardware
+    iis
+    active_directory
 }
 
 #include "pmns.hinv"

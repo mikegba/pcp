@@ -68,3 +68,27 @@ gpu.adapter {
     dedicated_used_bytes	WINDOWS:5:9
     shared_used_bytes		WINDOWS:5:10
 }
+
+iis {
+    pool
+}
+
+iis.pool {
+    w3wp_count			WINDOWS:10:0
+    http_queue_len		WINDOWS:10:1
+    requests_total		WINDOWS:10:2
+    requests_4xx		WINDOWS:10:3
+    requests_5xx		WINDOWS:10:4
+    ssl_handshake_ms		WINDOWS:10:5
+    thread_starvation		WINDOWS:10:6
+}
+
+active_directory {
+    ldap_latency_ms		WINDOWS:10:7
+    kerberos_ops		WINDOWS:10:8
+    ntlm_ops			WINDOWS:10:9
+    pending_auths		WINDOWS:10:10
+    max_auth_capacity		WINDOWS:10:11
+    ntds_cache_hit_pct		WINDOWS:10:12
+    repl_backlog		WINDOWS:10:13
+}

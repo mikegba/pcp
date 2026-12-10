@@ -836,6 +836,7 @@ windows_native_init(int domain)
     windows_storage_init(domain);
     windows_hardware_init(domain);
     windows_hyperv_init(domain);
+    windows_workloads_init(domain);
 }
 
 void
@@ -874,6 +875,10 @@ windows_native_refresh_indom(int serial, pmInDom indom)
     case HV_VSWITCH_INDOM:
     case HV_CONTAINER_INDOM:
 	windows_hyperv_refresh_indom(serial, indom);
+	break;
+    case IIS_POOL_INDOM:
+    case SQL_INST_INDOM:
+	windows_workloads_refresh_indom(serial, indom);
 	break;
     default:
 	break;
@@ -1383,8 +1388,8 @@ windows_native_fetch_callback(unsigned int domain, unsigned int cluster,
 	    }
 	case 12: atom->ul = gui_gdi_total; return 1;
 	case 13: atom->ul = gui_user_total; return 1;
-	case 20: atom->ull = scm_guard.timeout_count; return 1;
-	case 21: atom->ul = scm_guard.responsive ? 1 : 0; return 1;
+	case 20: atom->ull = scm_guard.timeout_count + windows_workloads_guard_timeouts(); return 1;
+	case 21: atom->ul = (scm_guard.responsive && windows_workloads_guard_responsive()) ? 1 : 0; return 1;
 	case 22: atom->cp = (char *)hal_get_mode_name(); return 1;
 	case 23: atom->cp = (char *)hal_get_hypervisor_name(); return 1;
 	case 24: atom->ul = hal_is_virtualized() ? 1 : 0; return 1;

@@ -9,6 +9,7 @@ sqlserver {
     connections			WINDOWS:0:83
     mem_mgr
     user_settable
+    workload
 }
 
 sqlserver.buf_mgr {
@@ -144,4 +145,13 @@ sqlserver.mem_mgr {
 
 sqlserver.user_settable {
     query			WINDOWS:0:238
+}
+
+sqlserver.workload {
+    buffer_hit_pct		WINDOWS:10:14
+    latch_wait_ms		WINDOWS:10:15
+    page_splits			WINDOWS:10:16
+    full_scans			WINDOWS:10:17
+    index_searches		WINDOWS:10:18
+    deadlocks			WINDOWS:10:19
 }
