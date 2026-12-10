@@ -48,17 +48,17 @@ flowchart TD
 
 ## 3. Detailed Gate Checklists & Progress Tracker
 
-### Gate 1: Foundation Primitives (`indom_registry.h`, `nonblocking_guard.h`, `hal_mock.h`) [PENDING]
+### Gate 1: Foundation Primitives (`indom_registry.h`, `nonblocking_guard.h`, `hal_mock.h`) [DONE]
 * **Target Directory:** `src/pmdas/windows/` & `src/pmdas/windows_sockets/`
 * **Objective:** Port the zero-allocation dynamic instance registry (`pcp_dyn_indom_t`), non-blocking circuit breaker (`pcp_service_guard_t`), and Dual-Mode Hardware Abstraction Layer (`hal_mock.c` / `hal_mock.h`) to MinGW-w64 C99.
 
-- [ ] **Task 1.1 (Tidy-First):** Prune duplicate Win32 header includes across `src/pmdas/windows/{pmda.c,native.c,fetch.c,instance.c}`, consolidate shared constants into `hypnotoad.h`, and commit with zero behavioral change.
-- [ ] **Task 1.2 (Implementation — `indom_registry.h`):** Port `pcp_dyn_indom_t` to MinGW C99 (replacing `strncpy_s` with `pmstrncpy`) for zero-allocation $O(1)$ dynamic instance registration in `src/pmdas/windows`.
-- [ ] **Task 1.3 (Implementation — `nonblocking_guard.h`):** Port `pcp_service_guard_t` circuit breaker and expose `pmda.guard.timeouts` (`WINDOWS:5:20`) and `pmda.guard.responsive` (`WINDOWS:5:21`).
-- [ ] **Task 1.4 (Implementation — Dual-Mode HAL `hal_mock.c`):** Port CPUID hypervisor vendor detection (`HAL_HYPERVISOR_*`) and `PCP_WINDOWS_MOCK_HAL=1` deterministic fallback into `src/pmdas/windows/hal.c` (`hinv.hypervisor.vendor`, `pmda.hal_mode`).
-- [ ] **Task 1.5 (Test Harness):** Add `src/pmdas/windows/test_foundation.c` verifying 10,000 rapid dynamic indom register/unregister cycles with 0 heap allocations and circuit-breaker trip/reset behavior.
-- [ ] **Task 1.6 (Adversarial Multi-Lens Review — Gate 1):** Execute 5-lens adversarial review of Gate 1 code, build rules, and PMNS/help entries.
-- [ ] **Task 1.7 (Remediation & Sign-Off — Gate 1):** Remediate all Gate 1 review findings, verify `make -C src/pmdas/windows`, and record additive commit.
+- [x] **Task 1.1 (Tidy-First):** Prune duplicate Win32 header includes across `src/pmdas/windows/{pmda.c,native.c,fetch.c,instance.c}`, consolidate shared constants into `hypnotoad.h`, and commit with zero behavioral change.
+- [x] **Task 1.2 (Implementation — `indom_registry.h`):** Port `pcp_dyn_indom_t` to MinGW C99 (replacing `strncpy_s` with `pmstrncpy`) for zero-allocation $O(1)$ dynamic instance registration in `src/pmdas/windows`.
+- [x] **Task 1.3 (Implementation — `nonblocking_guard.h`):** Port `pcp_service_guard_t` circuit breaker and expose `pmda.guard.timeouts` (`WINDOWS:5:20`) and `pmda.guard.responsive` (`WINDOWS:5:21`).
+- [x] **Task 1.4 (Implementation — Dual-Mode HAL `hal_mock.c`):** Port CPUID hypervisor vendor detection (`HAL_HYPERVISOR_*`) and `PCP_WINDOWS_MOCK_HAL=1` deterministic fallback into `src/pmdas/windows/hal.c` (`hinv.hypervisor.vendor`, `pmda.hal_mode`).
+- [x] **Task 1.5 (Test Harness):** Add `src/pmdas/windows/test_foundation.c` verifying 10,000 rapid dynamic indom register/unregister cycles with 0 heap allocations and circuit-breaker trip/reset behavior.
+- [x] **Task 1.6 (Adversarial Multi-Lens Review — Gate 1):** Execute 5-lens adversarial review of Gate 1 code, build rules, and PMNS/help entries.
+- [x] **Task 1.7 (Remediation & Sign-Off — Gate 1):** Remediate all Gate 1 review findings, verify `make -C src/pmdas/windows`, and record additive commit.
 
 ---
 

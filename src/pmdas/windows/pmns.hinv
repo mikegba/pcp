@@ -5,8 +5,14 @@ hinv {
     nfilesys		WINDOWS:0:232
     pagesize		WINDOWS:0:233
     cpu
+    hypervisor
 }
 
 hinv.cpu {
     clock		WINDOWS:3:19
+}
+
+hinv.hypervisor {
+    vendor		WINDOWS:5:23
+    virtualized		WINDOWS:5:24
 }

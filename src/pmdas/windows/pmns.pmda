@@ -3,6 +3,13 @@ pmda {
     version		WINDOWS:0:116
     privilege_mode	WINDOWS:0:239
     elevated		WINDOWS:0:240
+    hal_mode		WINDOWS:5:22
+    guard
+}
+
+pmda.guard {
+    timeouts		WINDOWS:5:20
+    responsive		WINDOWS:5:21
 }
 
 service {

@@ -112,3 +112,8 @@ The memory page size of the running kernel in bytes.
 @ kernel.all.pressure.irq.full.total Total cumulative IRQ/DPC pressure stall time (full) in microseconds
 @ mem.windows.low_memory_notification 1 when Windows Kernel LowMemoryResourceNotification watermark is signaled
 @ mem.windows.high_memory_notification 1 when Windows Kernel HighMemoryResourceNotification watermark is signaled
+@ pmda.guard.timeouts Total non-blocking circuit-breaker timeouts across Windows subsystem probes
+@ pmda.guard.responsive 1 when all Windows subsystem circuit breakers are responsive, 0 if tripped
+@ pmda.hal_mode Active Dual-Mode Hardware Abstraction Layer mode (live_driver or mock_fallback)
+@ hinv.hypervisor.vendor Detected hypervisor vendor from CPUID leaf 0x40000000 or Bare Metal
+@ hinv.hypervisor.virtualized 1 if running inside a virtual machine/hypervisor (CPUID leaf 1 bit 31), 0 if bare metal

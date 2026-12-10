@@ -28,6 +28,11 @@
 #include <math.h>
 #undef ANY_SIZE
 #include "hypnotoad.h"
+#include "indom_registry.h"
+#include "nonblocking_guard.h"
+#include "hal_mock.h"
+
+static pcp_service_guard_t scm_guard;
 
 char *windows_privilege_mode = "standard_user";
 unsigned int windows_is_elevated = 0;
@@ -463,16 +468,23 @@ refresh_services_scm(int domain)
     DWORD bytesNeeded = 0, numServices = 0, resumeHandle = 0;
     LPBYTE buf = NULL;
     DWORD i;
+    uint64_t t_start, t_elapsed;
     static void *seen = (void *)0xfeedbabe;
 
+    if (!pcp_service_guard_check_tick(&scm_guard, GetTickCount64()))
+	return;
+
+    t_start = GetTickCount64();
     service_count = 0;
     svc_running_total = 0;
     svc_stopped_total = 0;
     svc_pending_total = 0;
 
     hSCM = OpenSCManagerA(NULL, NULL, SC_MANAGER_ENUMERATE_SERVICE);
-    if (hSCM == NULL)
+    if (hSCM == NULL) {
+	pcp_service_guard_record_duration_tick(&scm_guard, scm_guard.timeout_threshold_ms + 1U, GetTickCount64());
 	return;
+    }
 
     EnumServicesStatusExA(hSCM, SC_ENUM_PROCESS_INFO, SERVICE_WIN32,
 			  SERVICE_STATE_ALL, NULL, 0, &bytesNeeded,
@@ -538,6 +550,8 @@ refresh_services_scm(int domain)
 
     free(buf);
     CloseServiceHandle(hSCM);
+    t_elapsed = GetTickCount64() - t_start;
+    pcp_service_guard_record_duration_tick(&scm_guard, (uint32_t)t_elapsed, GetTickCount64());
 }
 
 static __uint64_t
@@ -762,6 +776,8 @@ windows_native_init(int domain)
     HMODULE hNtdll, hPowr;
 
     saved_domain = domain;
+    pcp_service_guard_init(&scm_guard, 250);
+    hal_init(NULL);
     detect_privileges_and_enable_tokens();
 
     hNtdll = GetModuleHandleW(L"ntdll.dll");
@@ -1303,6 +1319,8 @@ windows_native_fetch_callback(unsigned int domain, unsigned int cluster,
     }
 
     if (cluster == CLUSTER_WIN_SUBSYS) {
+	if (inst != PM_IN_NULL)
+	    return 0;
 	switch (item) {
 	case 0: atom->ull = evt_system_records; return 1;
 	case 1: atom->ull = evt_application_records; return 1;
@@ -1317,6 +1335,11 @@ windows_native_fetch_callback(unsigned int domain, unsigned int cluster,
 	    }
 	case 12: atom->ul = gui_gdi_total; return 1;
 	case 13: atom->ul = gui_user_total; return 1;
+	case 20: atom->ull = scm_guard.timeout_count; return 1;
+	case 21: atom->ul = scm_guard.responsive ? 1 : 0; return 1;
+	case 22: atom->cp = (char *)hal_get_mode_name(); return 1;
+	case 23: atom->cp = (char *)hal_get_hypervisor_name(); return 1;
+	case 24: atom->ul = hal_is_virtualized() ? 1 : 0; return 1;
 	}
 	return 0;
     }

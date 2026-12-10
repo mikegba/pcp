@@ -20,8 +20,8 @@ WINDIR = $(TOPDIR)/src/win32ctl
 
 IAM		= windows
 DOMAIN		= WINDOWS
-CFILES		= pmda.c error.c open.c instance.c fetch.c helptext.c native.c
-HFILES		= hypnotoad.h
+CFILES		= pmda.c error.c open.c instance.c fetch.c helptext.c native.c hal.c
+HFILES		= hypnotoad.h indom_registry.h nonblocking_guard.h hal_mock.h
 LCFLAGS		= -DWIN32_LEAN_AND_MEAN -D_WIN32_WINNT=0x0A00
 # Modern MinGW-w64 uses standard SDK headers and CRT libraries
 LLDFLAGS	=
@@ -30,10 +30,10 @@ PMNS		= pmns.disk pmns.kernel pmns.mem pmns.network \
 		  pmns.sqlserver pmns.filesys pmns.hinv pmns.pmda \
 		  pmns.process
 LIBTARGET	= pmda_windows.dll
-EXTRATARGETS	= pdhlist.exe help.dir help.pag
+EXTRATARGETS	= pdhlist.exe test_gate1_foundation.exe help.dir help.pag
 
 LDIRT		= root_windows domain.h $(IAM).log pmda$(IAM) \
-		  $(EXTRATARGETS) pdhlist.o
+		  $(EXTRATARGETS) pdhlist.o test_gate1_foundation.o
 
 PMDATMPDIR 	= $(PCP_PMDAS_DIR)/$(IAM)
 PMDAADMDIR 	= $(PCP_PMDASADM_DIR)/$(IAM)
@@ -85,9 +85,12 @@ root_windows:	../../pmns/stdpmid $(PMNS)
 domain.h: ../../pmns/stdpmid
 	$(DOMAIN_MAKERULE)
 
-$(OBJECTS):	hypnotoad.h domain.h
+$(OBJECTS) test_gate1_foundation.o:	$(HFILES) domain.h
 
 pdhlist.exe:	pdhlist.o error.o
 	$(CCF) -o pdhlist.exe pdhlist.o error.o $(LLDFLAGS) -L$(TOPDIR)/src/libpcp/src -lpcp -lpdh
+
+test_gate1_foundation.exe:	test_gate1_foundation.o hal.o
+	$(CCF) -o test_gate1_foundation.exe test_gate1_foundation.o hal.o $(LLDFLAGS) -L$(TOPDIR)/src/libpcp/src -L$(TOPDIR)/src/libpcp_pmda/src -lpcp_pmda -lpcp -lm
 
 $(OBJECTS):	$(TOPDIR)/src/include/pcp/libpcp.h

@@ -1814,6 +1814,31 @@ pdh_metric_t metricdesc[] = {
 	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
 	"1 when Windows Kernel HighMemoryResourceNotification watermark is signaled"
     },
+/* pmda.guard.timeouts */
+    { { PMDA_PMID(5,20), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Total non-blocking circuit-breaker timeouts across Windows subsystem probes"
+    },
+/* pmda.guard.responsive */
+    { { PMDA_PMID(5,21), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"1 when all Windows subsystem circuit breakers are responsive, 0 if tripped"
+    },
+/* pmda.hal_mode */
+    { { PMDA_PMID(5,22), PM_TYPE_STRING, PM_INDOM_NULL, PM_SEM_DISCRETE,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Active Dual-Mode Hardware Abstraction Layer mode (live_driver or mock_fallback)"
+    },
+/* hinv.hypervisor.vendor */
+    { { PMDA_PMID(5,23), PM_TYPE_STRING, PM_INDOM_NULL, PM_SEM_DISCRETE,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Detected hypervisor vendor from CPUID leaf 0x40000000 or Bare Metal"
+    },
+/* hinv.hypervisor.virtualized */
+    { { PMDA_PMID(5,24), PM_TYPE_U32, PM_INDOM_NULL, PM_SEM_DISCRETE,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"1 if running inside a virtual machine/hypervisor (CPUID leaf 1 bit 31), 0 if bare metal"
+    },
 };
 int metricdesc_sz = sizeof(metricdesc) / sizeof(metricdesc[0]);
 

@@ -126,8 +126,6 @@ extern void windows_verify_callback(pdh_metric_t *, LPSTR, pdh_value_t *);
 extern void windows_collect_callback(pdh_metric_t *, LPTSTR, pdh_value_t *);
 extern int windows_extract_counter_value(pdh_metric_t *, PDH_HCOUNTER, pdh_value_t *);
 
-extern int windows_fetch(int, pmID *, pmResult **, pmdaExt *);
-extern int windows_instance(pmInDom, int, char *, __pmInResult **, pmdaExt *);
 extern int windows_help(int, int, char **, pmdaExt *);
 
 #endif	/* HYPNOTOAD_H */
