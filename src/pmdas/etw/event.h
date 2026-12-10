@@ -20,14 +20,20 @@
 #include "pmda.h"
 #include <tdh.h>
 #include <evntrace.h>
+#include "ring_buffer.h"
+
+enum {
+    INDOM_ETW_LATENCY_BUCKET	= 0,
+    INDOM_ETW_PROCESS		= 1
+};
 
 enum {
     CLUSTER_KERNEL_PROCESS		=  0,
-    CLUSTER_KERNEL_THREAD		=  1,
-    CLUSTER_KERNEL_IMAGE_LOAD		=  2,
-    CLUSTER_KERNEL_DISK_IO		=  3,
-    CLUSTER_KERNEL_DISK_FILE_IO		=  4,
-    CLUSTER_KERNEL_MEMORY_PAGE_FAULTS	=  5,
+    CLUSTER_ETW_SESSION			=  1,
+    CLUSTER_ETW_DISK			=  2,
+    CLUSTER_ETW_NETWORK			=  3,
+    CLUSTER_ETW_MEMORY			=  4,
+    CLUSTER_MEMORY_PAGE_FAULTS		=  5,
     CLUSTER_KERNEL_MEMORY_HARD_FAULTS	=  6,
     CLUSTER_KERNEL_NETWORK_TCPIP	=  7,
     CLUSTER_KERNEL_REGISTRY		=  8,
@@ -89,5 +95,10 @@ extern etw_event_t *event_table_lookup(LPGUID guid, int eventid, int version);
 
 void event_queue_lock(etw_event_t *entry);
 void event_queue_unlock(etw_event_t *entry);
+
+bool etw_ring_ingest_event(const pcp_etw_event_t *ev);
+uint32_t etw_ring_drain(void);
+void etw_ring_init_state(void);
+int etw_fetchCallBack(pmdaMetric *mdesc, unsigned int inst, pmAtomValue *atom);
 
 #endif /* _EVENT_H */

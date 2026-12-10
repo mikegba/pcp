@@ -19,7 +19,7 @@ WINDIR = $(TOPDIR)/src/win32ctl
 IAM		= etw
 DOMAIN		= ETW
 CFILES		= util.c event.c pmda.c
-HFILES		= util.h event.h
+HFILES		= util.h event.h ring_buffer.h
 LSRCFILES	= tdhlist.c tdhconsume.c pcp.xml pmns root help
 LCFLAGS		= -DWIN32_LEAN_AND_MEAN -D_WIN32_WINNT=0x0A00 -Wno-unused-variable -Wno-unused-but-set-variable
 LLDFLAGS	=
@@ -29,8 +29,8 @@ PMDAADMDIR	= $(PCP_PMDASADM_DIR)/$(IAM)
 PMDATMPDIR	= $(PCP_PMDAS_DIR)/$(IAM)
 
 LIBTARGET	= pmda_etw.dll
-EXTRATARGETS	= tdhlist.exe tdhconsume.exe help.dir help.pag
-LDIRT		= $(EXTRATARGETS) root_etw domain.h $(IAM).log tdhlist.o tdhconsume.o
+EXTRATARGETS	= tdhlist.exe tdhconsume.exe test_gate3_etw.exe help.dir help.pag
+LDIRT		= $(EXTRATARGETS) root_etw domain.h $(IAM).log tdhlist.o tdhconsume.o test_gate3_etw.o
 
 PMCDCONF_LINE	= "etw	87	dso	etw_init	$(PMDATMPDIR)/pmda_etw.dll"
 LOCALCONF_LINE	= $(PMCDCONF_LINE)
@@ -63,7 +63,7 @@ default_pcp:	default
 
 install_pcp:	install
 
-root_etw:	../../pmns/stdpmid $(PMNS)
+root_etw:	../../pmns/stdpmid pmns root
 	rm -f root_etw
 	sed -e 's;<stdpmid>;"../../pmns/stdpmid";' <root \
 	| ( $(PMCPP) ) \
@@ -72,10 +72,13 @@ root_etw:	../../pmns/stdpmid $(PMNS)
 domain.h: ../../pmns/stdpmid
 	$(DOMAIN_MAKERULE)
 
-$(OBJECTS):	domain.h util.h
+$(OBJECTS) test_gate3_etw.o:	domain.h $(HFILES)
 
 tdhlist.exe:	tdhlist.o util.o
 	$(CCF) -o tdhlist.exe tdhlist.o util.o $(LLDFLAGS) -L$(TOPDIR)/src/libpcp/src -lpcp -ltdh -ladvapi32
 
 tdhconsume.exe:	tdhconsume.o util.o
 	$(CCF) -o tdhconsume.exe tdhconsume.o util.o $(LLDFLAGS) -L$(TOPDIR)/src/libpcp/src -lpcp -ltdh -ladvapi32 -lws2_32
+
+test_gate3_etw.exe:	test_gate3_etw.o util.o event.o pmda.o
+	$(CCF) -o test_gate3_etw.exe test_gate3_etw.o util.o event.o pmda.o $(LLDFLAGS) -L$(TOPDIR)/src/libpcp/src -L$(TOPDIR)/src/libpcp_pmda/src -lpcp_pmda -lpcp -ltdh -ladvapi32 -lws2_32

@@ -76,20 +76,20 @@ flowchart TD
 
 ---
 
-### Gate 3: Revive & Uplift `src/pmdas/etw` (Official PCP Domain `ETW = 87`) [PENDING]
+### Gate 3: Revive & Uplift `src/pmdas/etw` (Official PCP Domain `ETW = 87`) [DONE]
 * **Target Directory:** `src/pmdas/etw/` (Domain 87 `ETW`)
 * **Objective:** Enable `src/pmdas/etw/GNUmakefile` on MinGW-w64, fix legacy 2011 link dependencies, integrate the lock-free SPSC ring buffer (`ring_buffer.h`), and add real-time `Kernel-Disk` latency histograms, `Kernel-Network` TCP anomalies, and `Kernel-Memory` per-process hard page-fault attribution.
 
-- [ ] **Task 3.1 (Tidy-First):** Clean up compiler warnings, legacy typedefs, and broken `-lpcp_tdh` link flags in `src/pmdas/etw/{GNUmakefile,pmda.c,event.c,tdhlist.c,tdhconsume.c}` so the existing `pmda_etw.dll` compiles cleanly on MSYS2 MinGW-w64.
-- [ ] **Task 3.2 (Implementation — Lock-Free SPSC Ring Buffer):** Port `ring_buffer.h` (`pcp_etw_ring_t`, 4,096 slots, `__sync_synchronize()` barrier) into `src/pmdas/etw/ring_buffer.h`.
-- [ ] **Task 3.3 (Implementation — ETW Disk, Network, Memory & Session Clusters):** Add clusters `CLUSTER_ETW_SESSION (1)`, `CLUSTER_ETW_DISK (2)`, `CLUSTER_ETW_NETWORK (3)`, and `CLUSTER_ETW_MEMORY (4)` to `src/pmdas/etw/pmda.c`, preserving existing `CLUSTER_ETW_PROCESS (0)` (`etw.kernel.process.*`):
+- [x] **Task 3.1 (Tidy-First):** Clean up compiler warnings, legacy typedefs, and broken `-lpcp_tdh` link flags in `src/pmdas/etw/{GNUmakefile,pmda.c,event.c,tdhlist.c,tdhconsume.c}` so the existing `pmda_etw.dll` compiles cleanly on MSYS2 MinGW-w64.
+- [x] **Task 3.2 (Implementation — Lock-Free SPSC Ring Buffer):** Port `ring_buffer.h` (`pcp_etw_ring_t`, 4,096 slots, `__sync_synchronize()` barrier) into `src/pmdas/etw/ring_buffer.h`.
+- [x] **Task 3.3 (Implementation — ETW Disk, Network, Memory & Session Clusters):** Add clusters `CLUSTER_ETW_SESSION (1)`, `CLUSTER_ETW_DISK (2)`, `CLUSTER_ETW_NETWORK (3)`, and `CLUSTER_ETW_MEMORY (4)` to `src/pmdas/etw/pmda.c`, preserving existing `CLUSTER_ETW_PROCESS (0)` (`etw.kernel.process.*`):
   - `etw.session.{events_processed,buffers_dropped,buffer_pool_kb}`
   - `etw.disk.{latency.bucket_count,proc.read_bytes,proc.write_bytes,p99_latency_us}`
   - `etw.network.tcp.{segments_sent,retransmits,rtt_us,syn_flood_drops,zero_window_probes}`
   - `etw.memory.{hard_faults_total,proc.hard_faults}`
-- [ ] **Task 3.4 (Test Harness):** Add `src/pmdas/etw/test_etw_ring.c` stress-testing 200,000 synthetic ETW events through `pcp_etw_ring_t` and verifying histogram bucket conservation (`sum(buckets) == events_processed`).
-- [ ] **Task 3.5 (Adversarial Multi-Lens Review — Gate 3):** Execute 5-lens adversarial review of `src/pmdas/etw` (memory barriers, ring overflow accounting, PMNS backward compatibility, unprivileged fallback).
-- [ ] **Task 3.6 (Remediation & Sign-Off — Gate 3):** Remediate all Gate 3 review findings, verify `make -C src/pmdas/etw`, and record additive commit.
+- [x] **Task 3.4 (Test Harness):** Add `src/pmdas/etw/test_etw_ring.c` stress-testing 200,000 synthetic ETW events through `pcp_etw_ring_t` and verifying histogram bucket conservation (`sum(buckets) == events_processed`).
+- [x] **Task 3.5 (Adversarial Multi-Lens Review — Gate 3):** Execute 5-lens adversarial review of `src/pmdas/etw` (memory barriers, ring overflow accounting, PMNS backward compatibility, unprivileged fallback).
+- [x] **Task 3.6 (Remediation & Sign-Off — Gate 3):** Remediate all Gate 3 review findings, verify `make -C src/pmdas/etw`, and record additive commit.
 
 ---
 

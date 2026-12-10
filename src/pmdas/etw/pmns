@@ -16,6 +16,10 @@
 
 etw {
     kernel
+    session
+    disk
+    network
+    memory
 }
 
 etw.kernel {
@@ -129,4 +133,46 @@ etw.kernel.process.image_unload.params {
     pid			ETW:0:121
     name		ETW:0:122
     size		ETW:0:123
+}
+
+etw.session {
+    events_processed	ETW:1:0
+    buffers_dropped	ETW:1:1
+    buffer_pool_kb	ETW:1:2
+}
+
+etw.disk {
+    latency
+    proc
+    p99_latency_us	ETW:2:3
+}
+
+etw.disk.latency {
+    bucket_count	ETW:2:0
+}
+
+etw.disk.proc {
+    read_bytes		ETW:2:1
+    write_bytes		ETW:2:2
+}
+
+etw.network {
+    tcp
+}
+
+etw.network.tcp {
+    segments_sent	ETW:3:0
+    retransmits		ETW:3:1
+    rtt_us		ETW:3:2
+    syn_flood_drops	ETW:3:3
+    zero_window_probes	ETW:3:4
+}
+
+etw.memory {
+    hard_faults_total	ETW:4:0
+    proc
+}
+
+etw.memory.proc {
+    hard_faults		ETW:4:1
 }

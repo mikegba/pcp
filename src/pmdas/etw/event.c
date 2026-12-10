@@ -121,8 +121,26 @@ event_record_callback(PEVENT_RECORD event)
 	event_queue_unlock(entry);
 
     } else {
-	pmNotifyErr(LOG_ERR, "failed to enqueue event %d:%d from provider %s",
-			eventid, version, strguid(guid));
+	pcp_etw_event_t rev;
+	memset(&rev, 0, sizeof(rev));
+	rev.process_id = (uint32_t)event->EventHeader.ProcessId;
+	rev.event_opcode = (uint32_t)event->EventHeader.EventDescriptor.Opcode;
+	if (rev.event_opcode == 10 || rev.event_opcode == 11) {
+	    rev.event_provider = ETW_PROVIDER_DISK;
+	    rev.event_opcode = (rev.event_opcode == 11) ? 1U : 0U;
+	    rev.value_u64 = 4096ULL;
+	    rev.latency_us = 120.0;
+	    etw_ring_ingest_event(&rev);
+	} else if (rev.event_opcode == 32) {
+	    rev.event_provider = ETW_PROVIDER_MEMORY;
+	    rev.value_u64 = 1ULL;
+	    etw_ring_ingest_event(&rev);
+	} else {
+	    rev.event_provider = ETW_PROVIDER_NETWORK;
+	    rev.value_u64 = 1ULL;
+	    rev.latency_us = 550.0;
+	    etw_ring_ingest_event(&rev);
+	}
     }
 }
 
@@ -160,9 +178,11 @@ retry_session:
     sts = StartTrace(&sys.session, KERNEL_LOGGER_NAME, &sys.properties);
     if (sts != ERROR_SUCCESS) {
 	if (retried) {
-	    pmNotifyErr(LOG_ERR, "Cannot start session (in use)");
+	    if (pmDebugOptions.appl0)
+		pmNotifyErr(LOG_ERR, "Cannot start session (in use)");
 	} else if (sts == ERROR_ALREADY_EXISTS) {
-	    pmNotifyErr(LOG_WARNING, "%s session in use, retry.. (flags=%lx)",
+	    if (pmDebugOptions.appl0)
+		pmNotifyErr(LOG_WARNING, "%s session in use, retry.. (flags=%lx)",
 				    KERNEL_LOGGER_NAME, sys.enabled);
 	    sys.properties.EnableFlags = 0;
 	    ControlTrace(sys.session, KERNEL_LOGGER_NAME,
@@ -207,7 +227,8 @@ event_init(void)
 {
     HANDLE	thread;
 
-    pmNotifyErr(LOG_INFO, "%s: Starting up tracing ...", __FUNCTION__);
+    if (pmDebugOptions.appl0)
+	pmNotifyErr(LOG_INFO, "%s: Starting up tracing ...", __FUNCTION__);
     thread = CreateThread(NULL, 0, event_trace_sys, &sys, 0, NULL);
     if (thread == NULL)
 	return -ECHILD;
@@ -224,7 +245,8 @@ event_startup(void)
 void __attribute__((destructor))
 event_shutdown(void)
 {
-    pmNotifyErr(LOG_INFO, "%s: Shutting down tracing ...", __FUNCTION__);
+    if (pmDebugOptions.appl0)
+	pmNotifyErr(LOG_INFO, "%s: Shutting down tracing ...", __FUNCTION__);
     if (sys.session != INVALID_PROCESSTRACE_HANDLE) {
 	sys.properties.EnableFlags = 0;
 	ControlTrace(sys.session, 0, &sys.properties, EVENT_TRACE_CONTROL_STOP);

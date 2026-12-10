@@ -66,3 +66,17 @@
 @ etw.kernel.process.image_unload.params.pid
 @ etw.kernel.process.image_unload.params.name
 @ etw.kernel.process.image_unload.params.size
+@ etw.session.events_processed Cumulative ETW events processed through the lock-free SPSC ring buffer
+@ etw.session.buffers_dropped Cumulative ETW events dropped due to SPSC ring buffer saturation
+@ etw.session.buffer_pool_kb Configured non-paged ETW session buffer pool size in kilobytes
+@ etw.disk.latency.bucket_count Cumulative disk I/O completions per latency histogram bucket (le_10us..gt_100ms)
+@ etw.disk.proc.read_bytes Cumulative disk bytes read attributed to each process via ETW DiskIo
+@ etw.disk.proc.write_bytes Cumulative disk bytes written attributed to each process via ETW DiskIo
+@ etw.disk.p99_latency_us Rolling 99th-percentile disk I/O completion latency in microseconds
+@ etw.network.tcp.segments_sent Cumulative TCP segments transmitted observed by ETW TcpIp provider
+@ etw.network.tcp.retransmits Cumulative TCP segment retransmissions observed by ETW TcpIp provider
+@ etw.network.tcp.rtt_us Smoothed TCP round-trip time in microseconds from ETW TcpIp events
+@ etw.network.tcp.syn_flood_drops Cumulative TCP SYN flood connection drops observed by ETW TcpIp provider
+@ etw.network.tcp.zero_window_probes Cumulative TCP zero-window probe events observed by ETW TcpIp provider
+@ etw.memory.hard_faults_total Cumulative system-wide hard page faults observed by ETW PageFault_V2
+@ etw.memory.proc.hard_faults Cumulative hard page faults attributed per process via ETW PageFault_V2
