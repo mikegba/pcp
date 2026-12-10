@@ -471,6 +471,19 @@ scm_state_to_str(DWORD state)
     }
 }
 
+int
+windows_is_service_running(const char *svc_name)
+{
+    int i;
+    if (!svc_name || svc_name[0] == '\0')
+	return 0;
+    for (i = 0; i < service_count; i++) {
+	if (strcasecmp(service_tab[i].name, svc_name) == 0)
+	    return (service_tab[i].state == SERVICE_RUNNING) ? 1 : 0;
+    }
+    return 0;
+}
+
 static void
 refresh_services_scm(int domain)
 {

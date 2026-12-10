@@ -113,6 +113,7 @@ extern int windows_indom_reset[];
 extern unsigned long windows_pagesize;
 extern unsigned int windows_ncpu_Fallback;
 extern int windows_get_core_mhz(unsigned int, unsigned long *, unsigned long *);
+extern int windows_is_service_running(const char *);
 extern MEMORYSTATUSEX windows_memstat;
 extern void windows_fetch_memstat(void);
 
