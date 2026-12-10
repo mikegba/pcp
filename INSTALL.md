@@ -130,11 +130,11 @@ C:\> msiexec /i pcp-X.Y.Z-N.msi MSIINSTALLPERUSER=1
 
 **Option B: Native Windows build & install from source (MSYS2 `MINGW64`)**
 See [build/windows/README.md](build/windows/README.md) for the complete
-MSYS2 `MINGW64` package list (`perl`, `mingw-w64-ucrt-x86_64-msitools`, etc.)
-and build instructions (clone with `git clone -c core.autocrlf=false`):
+MSYS2 `MINGW64` setup (including two-stage `pacman -Syu`, `perl`,
+`mingw-w64-ucrt-x86_64-msitools`, and `git clone -c core.autocrlf=false`):
 ```
 $ export MSYSTEM=MINGW64
-$ export PATH="/mingw64/bin:/usr/bin:$PATH"
+$ export PATH="/mingw64/bin:/usr/bin:/c/Windows/System32:/c/Windows"
 $ ./configure --prefix=/mingw64 --disable-ssp --without-python3
 $ make default_pcp
 $ make -C build/windows pack_pcp

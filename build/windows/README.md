@@ -9,38 +9,61 @@ This directory (`build/windows`) contains the WiX packaging definitions (`pcp.wx
 PCP supports both **Linux-hosted MinGW-w64 cross-compilation** (see [`build/ci/platforms/fedora42-mingw-container.yml`](file:///c:/Users/adm1xrw/Projects/External/pcp/build/ci/platforms/fedora42-mingw-container.yml)) and **native Windows compilation via MSYS2 (`MINGW64`)**.
 
 ### Native Windows (MSYS2 `MINGW64`) Setup
-Install MSYS2 (`https://www.msys2.org/`, either via the standard installer or by extracting `msys2-base-x86_64-latest.sfx.exe` for non-admin installation) and install the required packages:
 
-```bash
-pacman -S --needed --noconfirm \
-  git make autoconf automake libtool bison flex perl \
-  diffutils patch tar gzip xz sed gawk grep which pkgconf \
-  mingw-w64-x86_64-gcc \
-  mingw-w64-x86_64-binutils \
-  mingw-w64-x86_64-headers-git \
-  mingw-w64-x86_64-crt-git \
-  mingw-w64-x86_64-winpthreads-git \
-  mingw-w64-x86_64-pkgconf \
-  mingw-w64-x86_64-zlib \
-  mingw-w64-x86_64-xz \
-  mingw-w64-x86_64-libsystre \
-  mingw-w64-x86_64-libuv \
-  mingw-w64-x86_64-openssl \
-  mingw-w64-x86_64-sqlite3 \
-  mingw-w64-ucrt-x86_64-msitools
-```
+1. **Install MSYS2 (No Administrator Rights Required):**
+   Install via WinGet (`winget install --id MSYS2.MSYS2 --accept-source-agreements --accept-package-agreements`) or download `https://www.msys2.org/` (`msys2-base-x86_64-latest.sfx.exe` for portable non-admin extraction to `C:\msys64` or `C:\Users\<user>\msys64`).
 
-> **Line-Ending Note (`core.autocrlf=false`):** Always clone the repository with `LF` line endings preserved (`git clone -c core.autocrlf=false https://github.com/mikegba/pcp.git`) so MSYS2 `/bin/sh`, `awk`, `sed`, `bison`, and `m4` scripts execute without `CRLF` errors.
+2. **Initialize & Perform the Mandatory Two-Stage Core Upgrade:**
+   On a fresh MSYS2 installation, always run two passes of `pacman -Syu --noconfirm` before installing toolchain packages (Pass 1 updates `msys2-runtime`, `bash`, and `pacman`; Pass 2 updates the remaining base system and package databases):
+   ```powershell
+   C:\msys64\usr\bin\bash.exe -lc "pacman -Syu --noconfirm"
+   C:\msys64\usr\bin\bash.exe -lc "pacman -Syu --noconfirm"
+   ```
+
+3. **Install the Exact Required MSYS2 & `MINGW64` Packages:**
+   ```bash
+   pacman -S --needed --noconfirm \
+     git make autoconf automake libtool bison flex perl \
+     diffutils patch tar gzip xz sed gawk grep which pkgconf \
+     mingw-w64-x86_64-gcc \
+     mingw-w64-x86_64-binutils \
+     mingw-w64-x86_64-headers \
+     mingw-w64-x86_64-crt \
+     mingw-w64-x86_64-winpthreads \
+     mingw-w64-x86_64-pkgconf \
+     mingw-w64-x86_64-zlib \
+     mingw-w64-x86_64-xz \
+     mingw-w64-x86_64-libsystre \
+     mingw-w64-x86_64-libuv \
+     mingw-w64-x86_64-openssl \
+     mingw-w64-x86_64-sqlite3 \
+     mingw-w64-ucrt-x86_64-msitools
+   ```
+   - **Why `perl` is explicit:** Starting with MSYS2 `20260927`, `perl` is no longer pre-installed in the base image and is required by PCP build scripts and man/help generation.
+   - **Why `mingw-w64-ucrt-x86_64-msitools` is used for `wixl`:** MSYS2 relocated `msitools` (`wixl.exe`) from the `mingw64` repo to `ucrt64` (`/ucrt64/bin/wixl.exe`). `build/windows/GNUmakefile` automatically discovers `/ucrt64/bin/wixl` at packaging time while keeping `/ucrt64/bin` out of the `MINGW64` compiler `PATH`.
+   - **Avoid unbundled optional libraries:** Do not install optional libraries such as `mingw-w64-x86_64-readline` or `mingw-w64-x86_64-cyrus-sasl` into `/mingw64` unless you also stage their DLLs.
+
+4. **Clone with `LF` Line Endings (`core.autocrlf=false`):**
+   MSYS2 `/bin/sh`, `awk`, `sed`, `bison`, and `m4` require Unix `LF` line terminators in `configure`, `src/libpcp/src/mk.exports`, and helper scripts:
+   ```bash
+   git clone -c core.autocrlf=false https://github.com/mikegba/pcp.git
+   ```
+   If you already cloned the repository on Windows with `core.autocrlf=true` (`CRLF` working tree), normalize the checkout cleanly in place before running `./configure`:
+   ```bash
+   git config --local core.autocrlf false
+   git rm --cached -r .
+   git reset --hard
+   ```
 
 ---
 
 ## 2. Configuring & Building PCP under MSYS2 `MINGW64`
 
-Ensure `MSYSTEM=MINGW64` is set and `/mingw64/bin` precedes `/usr/bin` in `PATH`:
+Set `MSYSTEM=MINGW64` and isolate `PATH` so `/mingw64/bin` and `/usr/bin` precede Windows system directories (preventing external toolchains such as WinLibs, Strawberry Perl, or `/ucrt64/bin` from shadowing `/mingw64/bin/gcc`):
 
 ```bash
 export MSYSTEM=MINGW64
-export PATH="/mingw64/bin:/usr/bin:$PATH"
+export PATH="/mingw64/bin:/usr/bin:/c/Windows/System32:/c/Windows"
 
 ./configure --prefix=/mingw64 --disable-ssp --without-python3
 make default_pcp
@@ -64,11 +87,11 @@ make -C build/windows pack_pcp
 ### Dual-Privilege MSI Installation Modes
 - **Elevated / System-Wide Installation (Administrator):**
   ```powershell
-  msiexec /i build\windows\pcp-7.2.3-1.msi
+  msiexec /i build\windows\pcp-7.2.4-1.msi
   ```
-  Installs to `C:\Program Files\PCP` and registers `pmcd` as a Windows Service (`SeDebugPrivilege` and TCP ESTATS enabled).
+  Installs to `C:\Program Files\Performance Co-Pilot` and registers `pmcd` as a Windows Service (`SeDebugPrivilege` and TCP ESTATS enabled).
 - **Non-Elevated / Per-User Installation (Standard User, No UAC Prompt):**
   ```powershell
-  msiexec /i build\windows\pcp-7.2.3-1.msi MSIINSTALLPERUSER=1
+  msiexec /i build\windows\pcp-7.2.4-1.msi MSIINSTALLPERUSER=1
   ```
-  Installs to `%LOCALAPPDATA%\Programs\PCP` without requiring Administrator privileges.
+  Installs to `%LOCALAPPDATA%\Programs\Performance Co-Pilot` without requiring Administrator privileges.
