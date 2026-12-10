@@ -39,69 +39,6 @@ etw_event_t eventtab[] = {
       KERNEL_LOGGER_NAME, sizeof(KERNEL_LOGGER_NAME) },
 };
 
-#if 0
-static etw_event_t etwevents[] = {
-    { CLUSTER_KERNEL_PROCESS, 0, EVENT_TRACE_FLAG_PROCESS,
-    { CLUSTER_KERNEL_THREAD, 0,
-	EVENT_TRACE_FLAG_THREAD, "kernel.thread" },
-    { CLUSTER_KERNEL_IMAGE_LOAD, 0,
-	EVENT_TRACE_FLAG_IMAGE_LOAD, "kernel.image_load" },
-    { CLUSTER_KERNEL_DISK_IO, 0,
-	EVENT_TRACE_FLAG_DISK_IO, "kernel.disk_io"  },
-    { CLUSTER_KERNEL_DISK_FILE_IO, 0,
-	EVENT_TRACE_FLAG_DISK_FILE_IO, "kernel.disk_file_io" },
-    { CLUSTER_KERNEL_MEMORY_PAGE_FAULTS, 0,
-	EVENT_TRACE_FLAG_MEMORY_PAGE_FAULTS, "kernel.memory_page_faults" },
-    { CLUSTER_KERNEL_MEMORY_HARD_FAULTS, 0,
-	EVENT_TRACE_FLAG_MEMORY_HARD_FAULTS, "kernel.memory_hard_faults" },
-    { CLUSTER_KERNEL_NETWORK_TCPIP, 0,
-	EVENT_TRACE_FLAG_NETWORK_TCPIP, "kernel.network_tcpip" },
-    { CLUSTER_KERNEL_REGISTRY, 0,
-	EVENT_TRACE_FLAG_REGISTRY, "kernel.registry" },
-    { CLUSTER_KERNEL_DBGPRINT, 0,
-	EVENT_TRACE_FLAG_DBGPRINT, "kernel.dbgprint" },
-    { CLUSTER_KERNEL_PROCESS_COUNTERS, 0,
-	EVENT_TRACE_FLAG_PROCESS_COUNTERS, "kernel.process_counters" },
-    { CLUSTER_KERNEL_CSWITCH, 0,
-	EVENT_TRACE_FLAG_CSWITCH, "kernel.cswitch" },
-    { CLUSTER_KERNEL_DPC, 0,
-	EVENT_TRACE_FLAG_DPC, "kernel.dpc" },
-    { CLUSTER_KERNEL_INTERRUPT, 0,
-	EVENT_TRACE_FLAG_INTERRUPT, "kernel.interrupt" },
-    { CLUSTER_KERNEL_SYSTEMCALL, 0,
-	EVENT_TRACE_FLAG_SYSTEMCALL, "kernel.syscall" },
-    { CLUSTER_KERNEL_DISK_IO_INIT, 0,
-	EVENT_TRACE_FLAG_DISK_IO_INIT, "kernel.disk_io_init" },
-    { CLUSTER_KERNEL_ALPC, 0,
-	EVENT_TRACE_FLAG_ALPC, "kernel.alpc" },
-    { CLUSTER_KERNEL_SPLIT_IO, 0,
-	EVENT_TRACE_FLAG_SPLIT_IO, "kernel.split_io" },
-    { CLUSTER_KERNEL_DRIVER, 0,
-	EVENT_TRACE_FLAG_DRIVER, "kernel.driver" },
-    { CLUSTER_KERNEL_PROFILE, 0,
-	EVENT_TRACE_FLAG_PROFILE, "kernel.profile" },
-    { CLUSTER_KERNEL_FILE_IO, 0,
-	EVENT_TRACE_FLAG_FILE_IO, "kernel.file_io" },
-    { CLUSTER_KERNEL_FILE_IO_INIT, 0,
-	EVENT_TRACE_FLAG_FILE_IO_INIT, "kernel.file_io_init" },
-    { CLUSTER_KERNEL_DISPATCHER, 0,
-	EVENT_TRACE_FLAG_DISPATCHER, "kernel.dispatcher" },
-    { CLUSTER_KERNEL_VIRTUAL_ALLOC, 0,
-	EVENT_TRACE_FLAG_VIRTUAL_ALLOC, "kernel.virtual_alloc" },
-    { CLUSTER_KERNEL_EXTENSION, 0,
-	EVENT_TRACE_FLAG_EXTENSION, "kernel.extension" },
-    { CLUSTER_KERNEL_FORWARD_WMI, 0,
-	EVENT_TRACE_FLAG_FORWARD_WMI, "kernel.forward_wmi" },
-    { CLUSTER_KERNEL_ENABLE_RESERVE, 0,
-	EVENT_TRACE_FLAG_ENABLE_RESERVE, "kernel.enable_reserve" },
-
-    { CLUSTER_SQLSERVER_RPC_STARTING, 0, 0, "sqlserver.rpc.starting" },
-    { CLUSTER_SQLSERVER_BATCH_STARTING, 0, 0, "sqlserver.sql.batch_starting" },
-};
-static int numqueues = sizeof(etwevents)/sizeof(etw_event_t);
-#endif
-
-
 static pmdaMetric metrictab[] = {
 /* etw.kernel.process.start.count */
     { &eventtab[EVENT_PROCESS_START],
@@ -485,7 +422,7 @@ event_table_init(void)
 }
 
 void 
-etw_init(pmdaInterface *dp, const char *configfile)
+etw_init(pmdaInterface *dp)
 {
     char	helppath[MAXPATHLEN];
     int		sep = pmPathSeparator();

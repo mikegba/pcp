@@ -13,9 +13,9 @@
  * or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
  * for more details.
  */
+#include <winsock2.h>
 #include <pmapi.h>
 #include <tdh.h>
-#include <tdhmsg.h>
 #include <evntrace.h>
 #include <inttypes.h>
 #include "util.h"
@@ -145,7 +145,7 @@ FormatAndPrintData(PEVENT_RECORD pEvent, USHORT InType, USHORT OutType,
 		StringLength = DataSize;
 	    else
 		StringLength = wcslen((LPWSTR)pData);
-	    printf("%.*s\n", StringLength, pData);
+	    printf("%.*s\n", (int)StringLength, pData);
 	    break;
 
 	case TDH_INTYPE_ANSISTRING:
@@ -161,7 +161,7 @@ FormatAndPrintData(PEVENT_RECORD pEvent, USHORT InType, USHORT OutType,
 		StringLength = DataSize;
 	    else
 		StringLength = strlen((LPSTR)pData);
-	    printf("%.*s\n", StringLength, pData);
+	    printf("%.*s\n", (int)StringLength, pData);
 	    break;
 
 	case TDH_INTYPE_INT8:
@@ -213,14 +213,14 @@ FormatAndPrintData(PEVENT_RECORD pEvent, USHORT InType, USHORT OutType,
 	    break;
 
 	case TDH_INTYPE_INT64:
-	    printf("%I64d\n", *(PLONGLONG)pData);
+	    printf("%" PRId64 "\n", (int64_t)*(PLONGLONG)pData);
 	    break;
 
 	case TDH_INTYPE_UINT64:
 	    if (TDH_OUTTYPE_HEXINT64 == OutType)
-		printf("0x%I64x\n", *(PULONGLONG)pData);
+		printf("0x%" PRIx64 "\n", (uint64_t)*(PULONGLONG)pData);
 	    else
-		printf("%I64u\n", *(PULONGLONG)pData);
+		printf("%" PRIu64 "\n", (uint64_t)*(PULONGLONG)pData);
 	    break;
 
 	case TDH_INTYPE_FLOAT:
@@ -253,9 +253,10 @@ FormatAndPrintData(PEVENT_RECORD pEvent, USHORT InType, USHORT OutType,
 	case TDH_INTYPE_SIZET:
 	    if (EVENT_HEADER_FLAG_32_BIT_HEADER ==
 		(pEvent->EventHeader.Flags & EVENT_HEADER_FLAG_32_BIT_HEADER))
-		printf("0x%I32x\n", *(PULONG)pData);
+		printf("0x%lx\n", *(PULONG)pData);
 	    else
-		printf("0x%I64x\n", *(PULONGLONG)pData);
+		printf("0x%" PRIx64 "\n", (uint64_t)*(PULONGLONG)pData);
+	    break;
 
 	case TDH_INTYPE_FILETIME:
 	    break;
@@ -267,11 +268,11 @@ FormatAndPrintData(PEVENT_RECORD pEvent, USHORT InType, USHORT OutType,
 	    break;
 
 	case TDH_INTYPE_HEXINT32:
-	    printf("0x%I32x\n", *(PULONG)pData);
+	    printf("0x%lx\n", *(PULONG)pData);
 	    break;
 
 	case TDH_INTYPE_HEXINT64:
-	    printf("0x%I64x\n", *(PULONGLONG)pData);
+	    printf("0x%" PRIx64 "\n", (uint64_t)*(PULONGLONG)pData);
 	    break;
 
 	case TDH_INTYPE_UNICODECHAR:
@@ -557,9 +558,9 @@ PrintTimestamp(PEVENT_RECORD pEvent)
     TimeStamp = pEvent->EventHeader.TimeStamp.QuadPart;
     Nanoseconds = (TimeStamp % 10000000) * 100;
 
-    printf("Event TIMESTAMP: %02d/%02d/%02d %02d:%02d:%02d.%I64u\n", 
+    printf("Event TIMESTAMP: %02d/%02d/%02d %02d:%02d:%02d.%" PRIu64 "\n", 
 	    stLocal.wMonth, stLocal.wDay, stLocal.wYear, stLocal.wHour,
-	    stLocal.wMinute, stLocal.wSecond, Nanoseconds);
+	    stLocal.wMinute, stLocal.wSecond, (uint64_t)Nanoseconds);
 }
 
 void
@@ -726,7 +727,7 @@ void
 enableEventTrace(LPTSTR name, ULONG namelen, const GUID *guid,
 		 ULONG enableFlags, BOOL useGlobalSequence)
 {
-    TRACEHANDLE session;
+    TRACEHANDLE session = INVALID_PROCESSTRACE_HANDLE;
     EVENT_TRACE_PROPERTIES *properties;
     ULONG size, sts = ERROR_SUCCESS;
     int retryStartTrace = 0;

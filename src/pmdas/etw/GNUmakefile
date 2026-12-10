@@ -21,16 +21,16 @@ DOMAIN		= ETW
 CFILES		= util.c event.c pmda.c
 HFILES		= util.h event.h
 LSRCFILES	= tdhlist.c tdhconsume.c pcp.xml pmns root help
-LCFLAGS		= -DWIN32_LEAN_AND_MEAN -D_WIN32_WINNT=0x0A00 -DFORCEINLINE="static inline"
+LCFLAGS		= -DWIN32_LEAN_AND_MEAN -D_WIN32_WINNT=0x0A00 -Wno-unused-variable -Wno-unused-but-set-variable
 LLDFLAGS	=
-LLDLIBS		= $(PCP_PMDALIB) -ltdh
+LLDLIBS		= $(PCP_PMDALIB) -ltdh -ladvapi32
 
 PMDAADMDIR	= $(PCP_PMDASADM_DIR)/$(IAM)
 PMDATMPDIR	= $(PCP_PMDAS_DIR)/$(IAM)
 
 LIBTARGET	= pmda_etw.dll
 EXTRATARGETS	= tdhlist.exe tdhconsume.exe help.dir help.pag
-LDIRT		= $(EXTRATARGETS) root_etw domain.h $(IAM).log
+LDIRT		= $(EXTRATARGETS) root_etw domain.h $(IAM).log tdhlist.o tdhconsume.o
 
 PMCDCONF_LINE	= "etw	87	dso	etw_init	$(PMDATMPDIR)/pmda_etw.dll"
 LOCALCONF_LINE	= $(PMCDCONF_LINE)
@@ -39,7 +39,7 @@ default:	build-me
 
 include $(BUILDRULES)
 
-ifeq "$(TARGET_OS)" ""# "mingw"
+ifeq "$(TARGET_OS)" "mingw"
 build-me: root_etw $(LSRCFILES) $(LIBTARGET) $(EXTRATARGETS)
 	$(PMCDCONF_MAKERULE)
 	$(LOCALCONF_MAKERULE)
@@ -47,7 +47,7 @@ build-me: root_etw $(LSRCFILES) $(LIBTARGET) $(EXTRATARGETS)
 install: build-me
 	$(INSTALL) -m 755 -d $(PMDAADMDIR)
 	$(INSTALL) -m 755 -d $(PMDATMPDIR)
-	$(INSTALL) -m 755 -t $(PMDATMPDIR)/tdhlist.exe tdhlist.exe $(PMDAADMDIR)/tdhlist.exe
+	$(INSTALL) -m 755 -t $(PMDATMPDIR) tdhlist.exe $(LIBTARGET) $(PMDAADMDIR)
 	$(INSTALL) -m 644 -t $(PMDATMPDIR)/root pmns $(PMDAADMDIR)/root
 	$(INSTALL) -m 644 -t $(PMDATMPDIR) domain.h help.dir help.pag help $(PMDAADMDIR)
 	$(INSTALL) -m 644 -t $(PCP_PMNS_DIR)/root_etw root_etw $(PCP_PMNSADM_DIR)/root_etw
@@ -75,7 +75,7 @@ domain.h: ../../pmns/stdpmid
 $(OBJECTS):	domain.h util.h
 
 tdhlist.exe:	tdhlist.o util.o
-	$(CCF) -o tdhlist.exe tdhlist.o util.o $(LLDFLAGS) -lpcp_tdh
+	$(CCF) -o tdhlist.exe tdhlist.o util.o $(LLDFLAGS) -L$(TOPDIR)/src/libpcp/src -lpcp -ltdh -ladvapi32
 
 tdhconsume.exe:	tdhconsume.o util.o
-	$(CCF) -o tdhconsume.exe tdhconsume.o util.o $(LLDFLAGS) -lpcp_tdh -lwsock32
+	$(CCF) -o tdhconsume.exe tdhconsume.o util.o $(LLDFLAGS) -L$(TOPDIR)/src/libpcp/src -lpcp -ltdh -ladvapi32 -lws2_32
