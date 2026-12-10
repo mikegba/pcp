@@ -16,7 +16,6 @@
  */
 
 #include "hypnotoad.h"
-#include <winbase.h>
 
 #define roundup(x,y)	((((x) + ((y) - 1)) / (y)) * (y))
 
@@ -128,37 +127,6 @@ _typestr(int type)
 	return msg;
     }
 }
-
-#if 0	// debugging
-static char *
-_ctypestr(int ctype)
-{
-    if (ctype == PERF_COUNTER_COUNTER)
-	return "PERF_COUNTER_COUNTER";
-    else if (ctype == PERF_RAW_FRACTION)
-	return "PERF_RAW_FRACTION";
-    else if (ctype == PERF_LARGE_RAW_FRACTION)
-	return "PERF_LARGE_RAW_FRACTION";
-    else if (ctype == PERF_COUNTER_LARGE_RAWCOUNT_HEX)
-	return "PERF_COUNTER_LARGE_RAWCOUNT_HEX";
-    else if (ctype == PERF_COUNTER_LARGE_RAWCOUNT)
-	return "PERF_COUNTER_LARGE_RAWCOUNT";
-    else if (ctype == PERF_PRECISION_100NS_TIMER)
-	return "PERF_PRECISION_100NS_TIMER";
-    else if (ctype == PERF_100NSEC_TIMER)
-	return "PERF_100NSEC_TIMER";
-    else if (ctype == PERF_COUNTER_BULK_COUNT)
-	return "PERF_COUNTER_BULK_COUNT";
-    else if (ctype == PERF_COUNTER_RAWCOUNT_HEX)
-	return "PERF_COUNTER_RAWCOUNT_HEX";
-    else if (ctype == PERF_COUNTER_RAWCOUNT)
-	return "PERF_COUNTER_RAWCOUNT";
-    else if (ctype == PERF_COUNTER_COUNTER)
-	return "PERF_COUNTER_COUNTER";
-    else
-    	return "UNKNOWN";
-}
-#endif
 
 /*
  * Based on documentation from ...
