@@ -863,26 +863,31 @@ windows_native_fetch_refresh(int domain, int need_mem, int need_parity,
     }
 }
 
-int
-windows_filesys_native(unsigned int domain, unsigned int item, unsigned int inst, pmAtomValue *atom)
+static int
+resolve_filesys_rootpath(pmInDom fs_indom, unsigned int inst, char *rootpath, size_t rootpath_sz)
 {
-    pmInDom fs_indom = INDOM(domain, FILESYS_INDOM);
     char *name = NULL;
     void *sp = NULL;
-    char rootpath[16] = {0};
-    ULARGE_INTEGER freeCaller, totalBytes, totalFree;
 
     if (pmdaCacheLookup(fs_indom, inst, &name, &sp) != PMDA_CACHE_ACTIVE || name == NULL)
 	return 0;
 
     if (strlen(name) == 2 && name[1] == ':')
-	pmsprintf(rootpath, sizeof(rootpath), "%s\\", name);
+	pmsprintf(rootpath, rootpath_sz, "%s\\", name);
     else
-	pmstrncpy(rootpath, sizeof(rootpath), name);
+	pmstrncpy(rootpath, rootpath_sz, name);
+    return 1;
+}
 
-    if (item == 7 && pmID_cluster(item) == 0) {
-	/* unused */
-    }
+int
+windows_filesys_native(unsigned int domain, unsigned int item, unsigned int inst, pmAtomValue *atom)
+{
+    pmInDom fs_indom = INDOM(domain, FILESYS_INDOM);
+    char rootpath[16] = {0};
+    ULARGE_INTEGER freeCaller, totalBytes, totalFree;
+
+    if (!resolve_filesys_rootpath(fs_indom, inst, rootpath, sizeof(rootpath)))
+	return 0;
 
     if (!GetDiskFreeSpaceExA(rootpath, &freeCaller, &totalBytes, &totalFree) || totalBytes.QuadPart == 0)
 	return 0;
