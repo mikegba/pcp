@@ -64,8 +64,8 @@ typedef struct seriesQueryBaton {
     void		*userdata;
     keySlots		*slots;
     int			error;
-    seriesGetLookup	lookup;
     seriesGetQuery	query;
+    seriesGetLookup	lookup;	/* has series[] flexible array: must be last */
 } seriesQueryBaton;
 
 static void series_pattern_match(seriesQueryBaton *, node_t *);
@@ -218,6 +218,7 @@ initSeriesQueryBaton(seriesQueryBaton *baton,
 	return;
     }
     initSeriesBatonMagic(baton, MAGIC_QUERY);
+    seriesBatonSetTraced(baton, pmDebugOptions.desperate);
     baton->callbacks = &settings->callbacks;
     baton->info = settings->module.on_info;
     baton->slots = data->slots;
@@ -254,6 +255,12 @@ freeSeriesGetLookup(seriesQueryBaton *baton)
 
     seriesBatonCheckMagic(baton, MAGIC_QUERY, "freeSeriesGetLookup");
     seriesBatonCheckCount(baton, "freeSeriesGetLookup");
+
+    /* pmSeriesValues stores a synthetic query node in baton->query.root;
+     * free it here since series_lookup_finished (not series_query_finished)
+     * is the terminal phase for values requests. */
+    if (baton->query.root)
+	freeSeriesQueryNode(baton->query.root);
 
     nseries = baton->lookup.nseries;
     for (i = 0; i < nseries; i++) {
