@@ -21,6 +21,7 @@ root {
     smb
     gpu
     hyperv
+    hardware
 }
 
 #include "pmns.hinv"
@@ -32,4 +33,5 @@ root {
 #include "pmns.sqlserver"
 #include "pmns.pmda"
 #include "pmns.process"
+#include "pmns.hardware"
 

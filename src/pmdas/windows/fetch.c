@@ -174,7 +174,7 @@ windows_fetch_refresh(int numpmid, pmID pmidlist[], pmdaExt *pmda)
     int extra_hinv_ncpu = -1, extra_hinv_ndisk = -1;
     int extra_network = -1;
     int need_parity = 0, need_win_kernel = 0, need_win_service = 0, need_win_subsys = 0;
-    int need_storage = 0;
+    int need_storage = 0, need_hardware = 0;
 
     for (i = 0; i < NUMINDOMS; i++)
 	windows_indom_reset[i] = 0;
@@ -218,6 +218,9 @@ windows_fetch_refresh(int numpmid, pmID pmidlist[], pmdaExt *pmda)
 	    continue;
 	} else if (cluster == CLUSTER_STORAGE_WIN) {
 	    need_storage = 1;
+	    continue;
+	} else if (cluster == CLUSTER_HARDWARE) {
+	    need_hardware = 1;
 	    continue;
 	} else if (cluster != CLUSTER_PDH) {
 	    continue;
@@ -284,6 +287,8 @@ windows_fetch_refresh(int numpmid, pmID pmidlist[], pmdaExt *pmda)
 				 need_win_kernel, need_win_service, need_win_subsys);
     if (need_storage)
 	windows_storage_fetch_refresh(pmda->e_domain);
+    if (need_hardware)
+	windows_hardware_fetch_refresh(pmda->e_domain);
 
     for (i = 0; i < NUMINDOMS; i++) {
 	/* Do we want to persist this instance domain to disk? */

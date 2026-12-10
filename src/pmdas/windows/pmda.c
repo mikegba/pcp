@@ -1909,6 +1909,96 @@ pdh_metric_t metricdesc[] = {
 	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
 	"Cumulative NVMe 512-byte data units written (in thousands, per NVMe spec)"
     },
+/* hardware.cpu.tjmax_c */
+    { { PMDA_PMID(8,0), PM_TYPE_DOUBLE, HW_SOCKET_INDOM, PM_SEM_DISCRETE,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"CPU package thermal junction maximum (TjMax) threshold in degrees Celsius"
+    },
+/* hardware.cpu.pkg_temp_c */
+    { { PMDA_PMID(8,1), PM_TYPE_DOUBLE, HW_SOCKET_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"CPU package digital thermal sensor (DTS) temperature in degrees Celsius"
+    },
+/* hardware.cpu.pkg_energy_uj */
+    { { PMDA_PMID(8,2), PM_TYPE_U64, HW_SOCKET_INDOM, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Cumulative CPU package RAPL energy consumed in microjoules"
+    },
+/* hardware.cpu.dram_energy_uj */
+    { { PMDA_PMID(8,3), PM_TYPE_U64, HW_SOCKET_INDOM, PM_SEM_COUNTER,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Cumulative DRAM subsystem RAPL energy consumed in microjoules"
+    },
+/* hardware.cpu.pkg_watts */
+    { { PMDA_PMID(8,4), PM_TYPE_DOUBLE, HW_SOCKET_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Instantaneous CPU package RAPL power draw in Watts"
+    },
+/* hardware.cpu.dram_watts */
+    { { PMDA_PMID(8,5), PM_TYPE_DOUBLE, HW_SOCKET_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Instantaneous DRAM subsystem RAPL power draw in Watts"
+    },
+/* hardware.cpu.throttle_flags */
+    { { PMDA_PMID(8,6), PM_TYPE_U32, HW_SOCKET_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"CPU package thermal and power-limit throttling bitmask (0x1=Thermal, 0x2=PL1/PL2, 0x4=EDC)"
+    },
+/* hardware.cpu.core_temp_c */
+    { { PMDA_PMID(8,7), PM_TYPE_DOUBLE, CPU_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Per-core CPU digital thermal sensor (DTS) temperature in degrees Celsius"
+    },
+/* hardware.cpu.core_freq_mhz */
+    { { PMDA_PMID(8,8), PM_TYPE_DOUBLE, CPU_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Per-core effective clock frequency in MHz"
+    },
+/* hardware.gpu.util_pct */
+    { { PMDA_PMID(8,9), PM_TYPE_U32, HW_GPU_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"GPU compute engine utilization percentage (NVML / HAL)"
+    },
+/* hardware.gpu.vram_used_mb */
+    { { PMDA_PMID(8,10), PM_TYPE_U64, HW_GPU_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(1, 0, 0, PM_SPACE_MBYTE, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"GPU dedicated VRAM currently allocated in MiB"
+    },
+/* hardware.gpu.vram_total_mb */
+    { { PMDA_PMID(8,11), PM_TYPE_U64, HW_GPU_INDOM, PM_SEM_DISCRETE,
+	PMDA_PMUNITS(1, 0, 0, PM_SPACE_MBYTE, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Total GPU dedicated physical VRAM capacity in MiB"
+    },
+/* hardware.gpu.pcie_rx_kbps */
+    { { PMDA_PMID(8,12), PM_TYPE_U64, HW_GPU_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(1, -1, 0, PM_SPACE_KBYTE, PM_TIME_SEC, 0) }, M_NONE, 0, 0, 0, NULL,
+	"GPU PCIe host-to-device receive throughput in KB/sec"
+    },
+/* hardware.gpu.pcie_tx_kbps */
+    { { PMDA_PMID(8,13), PM_TYPE_U64, HW_GPU_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(1, -1, 0, PM_SPACE_KBYTE, PM_TIME_SEC, 0) }, M_NONE, 0, 0, 0, NULL,
+	"GPU PCIe device-to-host transmit throughput in KB/sec"
+    },
+/* hardware.gpu.clock_mhz */
+    { { PMDA_PMID(8,14), PM_TYPE_U32, HW_GPU_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"GPU graphics/SM core clock frequency in MHz"
+    },
+/* hardware.gpu.hotspot_c */
+    { { PMDA_PMID(8,15), PM_TYPE_DOUBLE, HW_GPU_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"GPU die/hotspot temperature in degrees Celsius"
+    },
+/* hardware.fans.rpm */
+    { { PMDA_PMID(8,16), PM_TYPE_U32, HW_FAN_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 1, 0, 0, PM_COUNT_ONE) }, M_NONE, 0, 0, 0, NULL,
+	"Motherboard Super I/O cooling fan speed in RPM"
+    },
+/* hardware.voltage.mv */
+    { { PMDA_PMID(8,17), PM_TYPE_U32, HW_VOLTAGE_INDOM, PM_SEM_INSTANT,
+	PMDA_PMUNITS(0, 0, 0, 0, 0, 0) }, M_NONE, 0, 0, 0, NULL,
+	"Motherboard Super I/O voltage rail reading in millivolts"
+    },
 };
 int metricdesc_sz = sizeof(metricdesc) / sizeof(metricdesc[0]);
 
@@ -2069,6 +2159,9 @@ windows_fetch_callback(pmdaMetric *mdesc, unsigned int inst, pmAtomValue *atom)
 
     if (cluster == CLUSTER_STORAGE_WIN)
 	return windows_storage_fetch_callback(domain, item, inst, atom);
+
+    if (cluster == CLUSTER_HARDWARE)
+	return windows_hardware_fetch_callback(domain, item, inst, atom);
 
     if (cluster != CLUSTER_PDH || windows_find_metric(0, item) == NULL ||
 	(item == 120 || item == 121)) /* dummies */

@@ -44,6 +44,10 @@ enum {
     MINIFILTER_INDOM,
     S2D_POOL_INDOM,
     NVME_INDOM,
+    HW_SOCKET_INDOM,
+    HW_GPU_INDOM,
+    HW_FAN_INDOM,
+    HW_VOLTAGE_INDOM,
     NUMINDOMS
 };
 
@@ -55,7 +59,8 @@ enum {
     CLUSTER_WIN_SERVICE = 4,
     CLUSTER_WIN_SUBSYS = 5,
     CLUSTER_PRESSURE = 6,
-    CLUSTER_STORAGE_WIN = 7
+    CLUSTER_STORAGE_WIN = 7,
+    CLUSTER_HARDWARE = 8
 };
 
 typedef enum {
@@ -119,6 +124,11 @@ extern void windows_storage_init(int);
 extern void windows_storage_refresh_indom(int, pmInDom);
 extern void windows_storage_fetch_refresh(int);
 extern int windows_storage_fetch_callback(unsigned int, unsigned int, unsigned int, pmAtomValue *);
+
+extern void windows_hardware_init(int);
+extern void windows_hardware_refresh_indom(int, pmInDom);
+extern void windows_hardware_fetch_refresh(int);
+extern int windows_hardware_fetch_callback(unsigned int, unsigned int, unsigned int, pmAtomValue *);
 
 extern void windows_open(int);
 extern int windows_indom_fixed(int);

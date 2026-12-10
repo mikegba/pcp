@@ -821,6 +821,7 @@ windows_native_init(int domain)
     refresh_netif_and_tcp_udp(domain);
     refresh_pressure_psi(domain);
     windows_storage_init(domain);
+    windows_hardware_init(domain);
 }
 
 void
@@ -848,6 +849,12 @@ windows_native_refresh_indom(int serial, pmInDom indom)
     case S2D_POOL_INDOM:
     case NVME_INDOM:
 	windows_storage_refresh_indom(serial, indom);
+	break;
+    case HW_SOCKET_INDOM:
+    case HW_GPU_INDOM:
+    case HW_FAN_INDOM:
+    case HW_VOLTAGE_INDOM:
+	windows_hardware_refresh_indom(serial, indom);
 	break;
     default:
 	break;

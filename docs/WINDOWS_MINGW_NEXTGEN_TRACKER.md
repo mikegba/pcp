@@ -93,17 +93,17 @@ flowchart TD
 
 ---
 
-### Gate 4: Physical Hardware, RAPL Power, $T_{j,\max}$ Thermals & Dynamic GPU Telemetry [PENDING]
+### Gate 4: Physical Hardware, RAPL Power, $T_{j,\max}$ Thermals & Dynamic GPU Telemetry [DONE]
 * **Target Directory:** `src/pmdas/windows/` (`CLUSTER_HARDWARE = 8`, `HW_SOCKET_INDOM`, `HW_GPU_INDOM`, `HW_FAN_INDOM`, `HW_VOLTAGE_INDOM`)
 * **Objective:** Expose per-socket CPU/DRAM RAPL energy & power (`hardware.cpu.*`), per-core temperatures vs. $T_{j,\max}$, dynamic `nvml.dll`/`atiadlxx.dll` GPU metrics (`hardware.gpu.*`), and Super I/O fan/voltage sensors (`hardware.fans.*`, `hardware.voltage.*`).
 
-- [ ] **Task 4.1 (Tidy-First):** Organize `CPU_INDOM` and power/frequency structures in `src/pmdas/windows/native.c` for clean socket/core/GPU hierarchy.
-- [ ] **Task 4.2 (Implementation — CPU/DRAM RAPL & Core Thermals):** Add `hardware.cpu.{tjmax_c,pkg_temp_c,pkg_energy_uj,dram_energy_uj,pkg_watts,dram_watts,throttle_flags,core_temp_c,core_freq_mhz}` backed by the Dual-Mode HAL.
-- [ ] **Task 4.3 (Implementation — Runtime Dynamic GPU Loader + HAL Fallback):** Load `nvml.dll` (`nvmlInit_v2`, `nvmlDeviceGetUtilizationRates`, `nvmlDeviceGetMemoryInfo`, `nvmlDeviceGetTemperature`) via `LoadLibraryA` / `GetProcAddress` with automatic Dual-Mode HAL fallback (`hardware.gpu.{util_pct,vram_used_mb,vram_total_mb,pcie_rx_kbps,pcie_tx_kbps,clock_mhz,hotspot_c}`).
-- [ ] **Task 4.4 (Implementation — Super I/O Fans & Voltages):** Add `hardware.fans.rpm[fan]` and `hardware.voltage.mv[rail]` with monotonic counter and bounds validation.
-- [ ] **Task 4.5 (PMNS & Help Text):** Add `pmns.hardware` to `src/pmdas/windows/GNUmakefile` and document all metrics in `src/pmdas/windows/help`.
-- [ ] **Task 4.6 (Adversarial Multi-Lens Review — Gate 4):** Execute 5-lens adversarial review of Gate 4 (`PM_SEM_COUNTER` energy wrap-around, `LoadLibraryA` search-path safety `LOAD_LIBRARY_SEARCH_SYSTEM32`, unit typing).
-- [ ] **Task 4.7 (Remediation & Sign-Off — Gate 4):** Remediate all Gate 4 review findings and record additive commit.
+- [x] **Task 4.1 (Tidy-First):** Organize `CPU_INDOM` and power/frequency structures in `src/pmdas/windows/native.c` for clean socket/core/GPU hierarchy.
+- [x] **Task 4.2 (Implementation — CPU/DRAM RAPL & Core Thermals):** Add `hardware.cpu.{tjmax_c,pkg_temp_c,pkg_energy_uj,dram_energy_uj,pkg_watts,dram_watts,throttle_flags,core_temp_c,core_freq_mhz}` backed by the Dual-Mode HAL.
+- [x] **Task 4.3 (Implementation — Runtime Dynamic GPU Loader + HAL Fallback):** Load `nvml.dll` (`nvmlInit_v2`, `nvmlDeviceGetUtilizationRates`, `nvmlDeviceGetMemoryInfo`, `nvmlDeviceGetTemperature`) via `LoadLibraryA` / `GetProcAddress` with automatic Dual-Mode HAL fallback (`hardware.gpu.{util_pct,vram_used_mb,vram_total_mb,pcie_rx_kbps,pcie_tx_kbps,clock_mhz,hotspot_c}`).
+- [x] **Task 4.4 (Implementation — Super I/O Fans & Voltages):** Add `hardware.fans.rpm[fan]` and `hardware.voltage.mv[rail]` with monotonic counter and bounds validation.
+- [x] **Task 4.5 (PMNS & Help Text):** Add `pmns.hardware` to `src/pmdas/windows/GNUmakefile` and document all metrics in `src/pmdas/windows/help`.
+- [x] **Task 4.6 (Adversarial Multi-Lens Review — Gate 4):** Execute 5-lens adversarial review of Gate 4 (`PM_SEM_COUNTER` energy wrap-around, `LoadLibraryA` search-path safety `LOAD_LIBRARY_SEARCH_SYSTEM32`, unit typing).
+- [x] **Task 4.7 (Remediation & Sign-Off — Gate 4):** Remediate all Gate 4 review findings and record additive commit.
 
 ---
 

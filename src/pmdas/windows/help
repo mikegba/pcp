@@ -131,3 +131,21 @@ The memory page size of the running kernel in bytes.
 @ disk.nvme.media_errors Cumulative NVMe unrecovered media and data integrity errors
 @ disk.nvme.data_units_read Cumulative NVMe 512-byte data units read (in thousands, per NVMe spec)
 @ disk.nvme.data_units_written Cumulative NVMe 512-byte data units written (in thousands, per NVMe spec)
+@ hardware.cpu.tjmax_c CPU package thermal junction maximum (TjMax) threshold in degrees Celsius
+@ hardware.cpu.pkg_temp_c CPU package digital thermal sensor (DTS) temperature in degrees Celsius
+@ hardware.cpu.pkg_energy_uj Cumulative CPU package RAPL energy consumed in microjoules
+@ hardware.cpu.dram_energy_uj Cumulative DRAM subsystem RAPL energy consumed in microjoules
+@ hardware.cpu.pkg_watts Instantaneous CPU package RAPL power draw in Watts
+@ hardware.cpu.dram_watts Instantaneous DRAM subsystem RAPL power draw in Watts
+@ hardware.cpu.throttle_flags CPU package thermal and power-limit throttling bitmask (0x1=Thermal, 0x2=PL1/PL2, 0x4=EDC)
+@ hardware.cpu.core_temp_c Per-core CPU digital thermal sensor (DTS) temperature in degrees Celsius
+@ hardware.cpu.core_freq_mhz Per-core effective clock frequency in MHz
+@ hardware.gpu.util_pct GPU compute engine utilization percentage (NVML / HAL)
+@ hardware.gpu.vram_used_mb GPU dedicated VRAM currently allocated in MiB
+@ hardware.gpu.vram_total_mb Total GPU dedicated physical VRAM capacity in MiB
+@ hardware.gpu.pcie_rx_kbps GPU PCIe host-to-device receive throughput in KB/sec
+@ hardware.gpu.pcie_tx_kbps GPU PCIe device-to-host transmit throughput in KB/sec
+@ hardware.gpu.clock_mhz GPU graphics/SM core clock frequency in MHz
+@ hardware.gpu.hotspot_c GPU die/hotspot temperature in degrees Celsius
+@ hardware.fans.rpm Motherboard Super I/O cooling fan speed in RPM
+@ hardware.voltage.mv Motherboard Super I/O voltage rail reading in millivolts

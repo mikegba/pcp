@@ -1,0 +1,36 @@
+hardware {
+    cpu
+    gpu
+    fans
+    voltage
+}
+
+hardware.cpu {
+    tjmax_c		WINDOWS:8:0
+    pkg_temp_c		WINDOWS:8:1
+    pkg_energy_uj	WINDOWS:8:2
+    dram_energy_uj	WINDOWS:8:3
+    pkg_watts		WINDOWS:8:4
+    dram_watts		WINDOWS:8:5
+    throttle_flags	WINDOWS:8:6
+    core_temp_c		WINDOWS:8:7
+    core_freq_mhz	WINDOWS:8:8
+}
+
+hardware.gpu {
+    util_pct		WINDOWS:8:9
+    vram_used_mb	WINDOWS:8:10
+    vram_total_mb	WINDOWS:8:11
+    pcie_rx_kbps	WINDOWS:8:12
+    pcie_tx_kbps	WINDOWS:8:13
+    clock_mhz		WINDOWS:8:14
+    hotspot_c		WINDOWS:8:15
+}
+
+hardware.fans {
+    rpm			WINDOWS:8:16
+}
+
+hardware.voltage {
+    mv			WINDOWS:8:17
+}
