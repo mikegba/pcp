@@ -38,6 +38,7 @@ setup(name = 'pcp',
     author_email = 'pcp@groups.io',
     url = 'https://pcp.io',
     packages = find_packages(),
+    py_modules = ['sitecustomize'] if sys.platform == 'win32' else [],
     ext_modules = [
         Extension('cpmapi', ['pmapi.c'], libraries = ['pcp']),
         Extension('cpmda', ['pmda.c'], libraries = ['pcp_pmda', 'pcp']),

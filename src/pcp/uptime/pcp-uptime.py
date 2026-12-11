@@ -121,12 +121,16 @@ class Uptime(object):
 
         averages = [ -1, -1, -1 ]
         if result.contents.get_numval(2) == 3:
+            insts = [result.contents.get_inst(2, j) for j in range(3)]
+            seq_ids = set(insts) == set((0, 1, 2))
             for j in range(3):
                 # instances are not necessarily sorted, so map from
                 # jth instance to averages[] index (k)
                 #
-                inst = result.contents.get_inst(2, j)
-                if inst == 1:
+                inst = insts[j]
+                if seq_ids:
+                    k = inst
+                elif inst == 1:
                     k = 0
                 elif inst == 5:
                     k = 1

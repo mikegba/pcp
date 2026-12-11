@@ -80,6 +80,12 @@ kernel.all.cpu {
     sys			WINDOWS:0:2
     intr		WINDOWS:0:3
     dpc			WINDOWS:2:4
+    irq
+}
+
+kernel.all.cpu.irq {
+    hard		WINDOWS:0:3
+    soft		WINDOWS:2:4
 }
 
 kernel.percpu {
@@ -92,10 +98,16 @@ kernel.percpu.cpu {
     sys			WINDOWS:0:6
     intr		WINDOWS:0:7
     dpc			WINDOWS:2:5
+    irq
     freq_mhz		WINDOWS:3:15
     freq_max_mhz	WINDOWS:3:16
     freq_limit_mhz	WINDOWS:3:17
     throttle_pct	WINDOWS:3:18
+}
+
+kernel.percpu.cpu.irq {
+    hard		WINDOWS:0:7
+    soft		WINDOWS:2:5
 }
 
 kernel.windows {

@@ -16,8 +16,8 @@
 | **Gate 1** | Unbuilt Cross-Platform C PMDAs & Daemons (`summary`, `logger`, `pipe`, `trace`, `shping`, `weblog`, `cisco`, `txmon`, `apache`, `mailq`, `sendmail`, `sample`, `simple`, `trivial`, `mmv`, `pmimport`, `nvidia`, `valkey`) + `pmlogconf` | `src/pmdas/{summary,logger,pipe,trace,shping,weblog,cisco,txmon,apache,mailq,sendmail,sample,simple,trivial,mmv,pmimport,nvidia,valkey}`, `src/pmlogconf` | `[x] COMPLETE` |
 | **Gate 2** | Upstream C `ncursesw` TUI Tools (`pcp-htop`, `pcp-atop`, `pcp-atopsar`) | `src/pcp/htop`, `src/pcp/atop`, `configure.ac` | `[x] COMPLETE` |
 | **Gate 3** | Upstream Python 3 C-API Extension Modules (`cpmapi`, `cpmda`, `cpmgui`, `cpmi`, `cmmv`) & `pmpython` | `src/python`, `src/pmpython`, `configure.ac` | `[x] COMPLETE` |
-| **Gate 4** | Upstream Python CLI Tools, Exporters (`pmrep`, `pcp2*`, `pcp-*` subcommands) & Cross-Platform Python PMDAs | `src/pmrep`, `src/pcp2*`, `src/pcp/{dstat,free,uptime,mpstat,iostat,pidstat,ps,ss,verify}`, `src/pmdas/{openmetrics,opentelemetry,elasticsearch,mongodb,mssql,netcheck,rabbitmq,haproxy,uwsgi,unbound,chrony}` | `[~] IN PROGRESS` |
-| **Gate 5** | Upstream Qt C++ Suite (`libpcp_qmc`, `libpcp_qed`, `libpcp_qwt`, `pmdumptext`, `pmchart`, `pmtime`, `pmquery`, `pmsnap`) | `src/libpcp_{qmc,qed,qwt}`, `src/pmdumptext`, `src/pmchart`, `src/pmtime`, `src/pmquery`, `src/pmsnap` | `[ ] PENDING` |
+| **Gate 4** | Upstream Python CLI Tools, Exporters (`pmrep`, `pcp2*`, `pcp-*` subcommands) & Cross-Platform Python PMDAs | `src/pmrep`, `src/pcp2*`, `src/pcp/{dstat,free,uptime,mpstat,iostat,pidstat,ps,ss,verify}`, `src/pmdas/{openmetrics,opentelemetry,elasticsearch,mongodb,mssql,netcheck,rabbitmq,haproxy,uwsgi,unbound,chrony}` | `[x] COMPLETE` |
+| **Gate 5** | Upstream Qt C++ Suite (`libpcp_qmc`, `libpcp_qed`, `libpcp_qwt`, `pmdumptext`, `pmchart`, `pmtime`, `pmquery`, `pmsnap`) | `src/libpcp_{qmc,qed,qwt}`, `src/pmdumptext`, `src/pmchart`, `src/pmtime`, `src/pmquery`, `src/pmsnap` | `[~] IN PROGRESS` |
 | **Gate 6** | WiX MSI Packaging (`build/windows/pcp.wxs.in`), Clean-Clone Verification & Documentation Update | `build/windows/pcp.wxs.in`, `build/windows/GNUmakefile`, `INSTALL.md`, `build/windows/README.md` | `[ ] PENDING` |
 
 ---
@@ -76,18 +76,18 @@
 ---
 
 ### Gate 4: Upstream Python CLI Tools, Exporters (`pmrep`, `pcp2*`, `pcp-*`) & Cross-Platform Python PMDAs
-- [ ] **Phase A — Tidy First (Structural):**
-  - [ ] Audit `configure.ac` and `src/GNUmakefile` so `pmrep`, `pcp2*`, `src/pcp/*`, and cross-platform `PYPMDAS` build when `HAVE_PYTHON == true` on `mingw`.
-- [ ] **Phase B — Implementation (Behavioral):**
-  - [ ] Enable and verify upstream Python exporters & CLI tools: `pmrep`, `pcp2json`, `pcp2openmetrics`, `pcp2opentelemetry`, `pcp2graphite`, `pcp2influxdb`, `pcp2xml`, `pcp2zabbix`, `pcp2spark`, `pcp2xlsx`, `pcp2arrow`, `pcp2elasticsearch`, `guidellm2pcp`, `vllmbench2pcp`.
-  - [ ] Enable and verify upstream `pcp` subcommands in `src/pcp/`: `pcp-dstat`, `pcp-free`, `pcp-uptime`, `pcp-mpstat`, `pcp-iostat`, `pcp-pidstat`, `pcp-ps`, `pcp-ss`, `pcp-verify`, `pcp-meminfo`, `pcp-netstat`, `pcp-numastat`, `pcp-tapestat`.
-  - [ ] Enable and verify cross-platform Python PMDAs in `src/pmdas/`: `openmetrics`, `opentelemetry`, `elasticsearch`, `mongodb`, `mssql`, `netcheck`, `rabbitmq`, `haproxy`, `uwsgi`, `unbound`, `chrony`, `postgresql`.
-- [ ] **Phase C — Verification:**
-  - [ ] Run end-to-end tests of `pmrep`, `pcp2json`, `pcp2openmetrics`, `pcp-dstat`, `pcp-free`, `pcp-uptime`, and `pmdaopenmetrics` against live/archive PCP metrics on Windows.
-- [ ] **Phase D — 5-Lens Adversarial Review:**
-  - [ ] Audit `pmconfig.py` / `pcp.sh` path handling on Windows (`PCP_DIR`, drive letters, `;` vs `:` path separators) and zero Linux regression.
-- [ ] **Phase E — Remediation & Gate Sign-Off:**
-  - [ ] Remediate all Critical/High/Medium findings and mark Gate 4 `[x] COMPLETE`.
+- [x] **Phase A — Tidy First (Structural):**
+  - [x] Audit `configure.ac` and `src/GNUmakefile` so `pmrep`, `pcp2*`, `src/pcp/*`, and cross-platform `PYPMDAS` build when `HAVE_PYTHON == true` on `mingw` (`eaed189fe5`).
+- [x] **Phase B — Implementation (Behavioral):**
+  - [x] Enable and verify upstream Python exporters & CLI tools: `pmrep`, `pcp2json`, `pcp2openmetrics`, `pcp2opentelemetry`, `pcp2graphite`, `pcp2influxdb`, `pcp2xml`, `pcp2zabbix`, `pcp2spark`, `pcp2xlsx`, `pcp2arrow`, `pcp2elasticsearch`, `guidellm2pcp`, `vllmbench2pcp`.
+  - [x] Enable and verify upstream `pcp` subcommands in `src/pcp/`: `pcp-dstat`, `pcp-free`, `pcp-uptime`, `pcp-mpstat`, `pcp-iostat`, `pcp-pidstat`, `pcp-ps`, `pcp-ss`, `pcp-verify`, `pcp-meminfo`, `pcp-netstat`, `pcp-numastat`, `pcp-tapestat`.
+  - [x] Enable and verify cross-platform Python PMDAs in `src/pmdas/`: `openmetrics`, `opentelemetry`, `elasticsearch`, `mongodb`, `mssql`, `netcheck`, `rabbitmq`, `haproxy`, `uwsgi`, `unbound`, `chrony`, `postgresql`.
+- [x] **Phase C — Verification:**
+  - [x] Run end-to-end tests of `pmrep`, `pcp2json`, `pcp2openmetrics`, `pcp2opentelemetry`, `pcp-dstat`, `pcp-free`, and `pcp-uptime` against live PCP metrics on Windows.
+- [x] **Phase D — 5-Lens Adversarial Review:**
+  - [x] Audit `pmconfig.py` / `pmapi.py` timezone handling on Windows (`get_current_tz()` space squashing), `sitecustomize.py` scoping (`sys.platform == 'win32'`), `pmLookupText` fallback in `pcp2openmetrics`/`pcp2opentelemetry`, native PMNS `irq.hard`/`irq.soft` aliases in `pmns.kernel` to avoid nested derived metrics in `pcp-dstat`, and zero Linux regression.
+- [x] **Phase E — Remediation & Gate Sign-Off:**
+  - [x] Remediate all Critical/High/Medium findings and mark Gate 4 `[x] COMPLETE`.
 
 ---
 

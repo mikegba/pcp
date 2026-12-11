@@ -25,7 +25,12 @@ try:
     import configparser as ConfigParser
 except ImportError:
     import ConfigParser
-import termios, struct, atexit, fcntl, sched, errno, time, re, sys, os
+import struct, atexit, sched, errno, time, re, sys, os, shutil
+try:
+    import termios, fcntl
+except ImportError:
+    termios = None
+    fcntl = None
 
 # PCP Python PMAPI
 from pcp import pmapi, pmconfig
@@ -144,7 +149,11 @@ class DstatTerminal:
                 else:
                     self.termsize = (int(os.environ['LINES']), int(os.environ['COLUMNS']))
             except:
-                self.termsize = 25, 80
+                try:
+                    ts = shutil.get_terminal_size((80, 25))
+                    self.termsize = (ts.lines, ts.columns)
+                except:
+                    self.termsize = 25, 80
         return self.termsize
 
     def get_color(self):
@@ -616,7 +625,7 @@ class DstatTool(object):
         try:
             found = config.read(paths)
         except ConfigParser.Error as cfgerr:
-            sys.stderr.write("Config parse failure: %s\n" % cfgerr.message())
+            sys.stderr.write("Config parse failure: %s\n" % str(cfgerr))
             sys.exit(1)
         except Exception:
             sys.stderr.write("Cannot parse configs in %s\n" % paths)

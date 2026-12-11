@@ -24,11 +24,11 @@ import sys
 # Our imports
 import requests
 import os
-import cpmapi
 import json
 
 # PCP Python PMAPI
 from pcp import pmapi, pmconfig
+import cpmapi
 from cpmapi import PM_CONTEXT_ARCHIVE, PM_INDOM_NULL, PM_TIME_NSEC
 
 # Default config
@@ -683,7 +683,10 @@ class PCP2OPENTELEMETRY(object):
                 metric_dict = {}
                 metric_dict["name"] = metric
                 metric_dict["unit"] = unit_function(units)
-                metric_dict["description"] = context.pmLookupText(pmid[0])
+                try:
+                    metric_dict["description"] = context.pmLookupText(pmid[0])
+                except pmapi.pmErr:
+                    metric_dict["description"] = ""
 
                 if desc.contents.sem == cpmapi.PM_SEM_COUNTER:
                     metric_dict["sum"] = sum_function(metric, results, labels, desc, pmid_str)

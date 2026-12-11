@@ -25,10 +25,10 @@ import sys
 # Our imports
 import requests
 import os
-import cpmapi
 
 # PCP Python PMAPI
 from pcp import pmapi, pmconfig
+import cpmapi
 from cpmapi import PM_CONTEXT_ARCHIVE, PM_INDOM_NULL, PM_TIME_SEC
 
 # Default config
@@ -481,7 +481,10 @@ class PCP2OPENMETRICS(object):
             pmIDStr = context.pmIDStr(pmid[0])
             pmIndomStr = context.pmInDomStr(desc)
             help_dict = {}
-            help_dict[metric] = context.pmLookupText(pmid[0])
+            try:
+                help_dict[metric] = context.pmLookupText(pmid[0])
+            except pmapi.pmErr:
+                help_dict[metric] = ""
 
             if metric not in self.headers:
                 if self.no_comment is False:
