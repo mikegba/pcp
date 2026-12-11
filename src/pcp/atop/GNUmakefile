@@ -15,9 +15,9 @@
 TOPDIR = ../../..
 include $(TOPDIR)/src/include/builddefs
 
-CMDTARGET = pcp-atop
+CMDTARGET = pcp-atop$(EXECSUFFIX)
 DISTARGET = $(PCP_BINADM_DIR)/$(CMDTARGET)
-DISTLINKS = pcp-atopsar
+DISTLINKS = pcp-atopsar$(EXECSUFFIX)
 LLDLIBS = $(PCPLIB) $(PCP_IMPORTLIB) $(LIB_FOR_NCURSESW) $(LIB_FOR_MATH)
 GENMAPS = $(shell echo *.map | sed -e 's/\.map/\.h/g')
 LDIRT = pmgenmap.sh $(DISTLINKS) $(GENMAPS) \
@@ -60,7 +60,13 @@ default:	build-me
 
 include $(BUILDRULES)
 
-ifeq "$(TARGET_OS)+$(HAVE_NCURSESW)" "linux+true"
+ifneq (, $(filter linux mingw, $(TARGET_OS)))
+ifeq "$(HAVE_NCURSESW)" "true"
+BUILD_ATOP = true
+endif
+endif
+
+ifeq "$(BUILD_ATOP)" "true"
 build-me: $(CMDTARGET) $(DISTLINKS) atop.service
 
 install: default
@@ -68,13 +74,15 @@ install: default
 	@for link in $(DISTLINKS); do \
 	    $(INSTALL) -S $(DISTARGET) $(PCP_BINADM_DIR)/$$link; \
 	done
-	$(INSTALL) -S $(PCP_BINADM_DIR)/pcp-atop $(PCP_BIN_DIR)/atop
-	$(INSTALL) -S $(PCP_BINADM_DIR)/pcp-atopsar $(PCP_BIN_DIR)/atopsar
+	$(INSTALL) -S $(PCP_BINADM_DIR)/$(CMDTARGET) $(PCP_BIN_DIR)/atop$(EXECSUFFIX)
+	$(INSTALL) -S $(PCP_BINADM_DIR)/pcp-atopsar$(EXECSUFFIX) $(PCP_BIN_DIR)/atopsar$(EXECSUFFIX)
+ifeq "$(TARGET_OS)" "linux"
 	$(INSTALL) -m 644 atop.service $(PCP_SYSTEMDUNIT_DIR)/atop.service
 	$(INSTALL) -m 644 atop-daily.service $(PCP_SYSTEMDUNIT_DIR)/atop-daily.service
 	$(INSTALL) -m 644 atop-daily.timer $(PCP_SYSTEMDUNIT_DIR)/atop-daily.timer
 	$(INSTALL) -m 755 atop-daily.sh $(PCP_BINADM_DIR)/atop-daily
 	$(INSTALL) -m 644 atop.conf $(PCP_SYSCONFIG_DIR)/atop
+endif
 	$(INSTALL) -m 755 -d $(PCP_IMPORTLOG_DIR)/atop
 	@$(INSTALL_MAN)
 else

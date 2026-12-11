@@ -17,14 +17,15 @@ include $(TOPDIR)/src/include/builddefs
 
 COPYRIGHT = "(C) 2004-2019 Hisham Muhammad. (C) 2020-2026 htop dev team."
 
-CMDTARGET = pcp-htop
+IAM = pcp-htop
+CMDTARGET = $(IAM)$(EXECSUFFIX)
 DISTARGET = $(PCP_BINADM_DIR)/$(CMDTARGET)
 LLDLIBS = $(PCPLIB) $(LIB_FOR_NCURSESW) $(LIB_FOR_MATH) $(LIB_FOR_BACKTRACE)
 NCURSES_CFLAGS = -DHAVE_LIBNCURSESW=$(HAVE_NCURSESW)
 LCFLAGS = $(NCURSES_CFLAGS) $(C99_CFLAGS) -Ipcp -I.
 LCFLAGS += -DNDEBUG -DVERSION=\"$(PCP_VERSION)\" -DHTOP_PCP=1
 LCFLAGS += -DSYSCONFDIR=\"$(PCP_SYSCONF_DIR)\" -DCONFIGDIR=\"/.pcp\"
-LCFLAGS += -DCOPYRIGHT=\"$(COPYRIGHT)\" -DPACKAGE=\"$(CMDTARGET)\"
+LCFLAGS += -DCOPYRIGHT=\"$(COPYRIGHT)\" -DPACKAGE=\"$(IAM)\"
 LCFLAGS += -D_XOPEN_SOURCE_EXTENDED -DMAJOR_IN_SYSMACROS=1
 
 TOPCFILES = \
@@ -216,18 +217,16 @@ SUBXFILES = $(SUBCFILES) $(SUBHFILES)
 CFILES = $(TOPCFILES) $(SUBCFILES)
 HFILES = $(TOPHFILES) $(SUBHFILES)
 LDIRT = $(TOPXFILES) $(SUBXFILES) $(CFGXFILES) \
-	htop.1.in $(CMDTARGET).1.in $(CMDTARGET).1 $(CMDTARGET).5
+	htop.1.in $(IAM).1.in $(IAM).1 $(IAM).5
 
-MAN_PAGES = $(CMDTARGET).1 $(CMDTARGET).5
+MAN_PAGES = $(IAM).1 $(IAM).5
 
 default:	build-me
 
 include $(BUILDRULES)
 
 ifeq "$(HAVE_NCURSESW)" "true"
-ifneq "$(TARGET_OS)" "mingw"
 BUILD_HTOP = true
-endif
 endif
 
 ifeq "$(BUILD_HTOP)" "true"
@@ -236,7 +235,7 @@ build-me: $(TOPXFILES) $(SUBXFILES) $(CFGXFILES) $(CMDTARGET) $(DISTLINKS) $(MAN
 
 install: default
 	$(INSTALL) -m 755 $(CMDTARGET) $(DISTARGET)
-	$(INSTALL) -S $(PCP_BINADM_DIR)/pcp-htop $(PCP_BIN_DIR)/pmtop
+	$(INSTALL) -S $(PCP_BINADM_DIR)/$(CMDTARGET) $(PCP_BIN_DIR)/pmtop$(EXECSUFFIX)
 	$(INSTALL_MAN)
 	$(MANPAGE_SUFFIX) \
 	$(INSTALL) -S $(PCP_MAN_DIR)/man1/pcp-htop.1$$_sfx $(PCP_MAN_DIR)/man1/pmtop.1$$_sfx
@@ -273,23 +272,31 @@ $(TOPCFILES): $(SUBHFILES) $(TOPHFILES)
 
 $(SUBXFILES):
 	mkdir -p generic linux pcp zfs
+ifeq "$(TARGET_OS)" "mingw"
+	$(LN_S) -f $(TOPDIR)/vendor/github.com/htop-dev/htop/$@ $@
+else
 	$(LN_S) -f $(TOPDIR)/../vendor/github.com/htop-dev/htop/$@ $@
+endif
 
 $(SUBCFILES): $(SUBHFILES) $(TOPHFILES)
 
 $(CFGXFILES):
 	mkdir -p pcp/columns pcp/meters pcp/screens
+ifeq "$(TARGET_OS)" "mingw"
+	$(LN_S) -f $(TOPDIR)/vendor/github.com/htop-dev/htop/$@ $@
+else
 	$(LN_S) -f $(TOPDIR)/../../vendor/github.com/htop-dev/htop/$@ $@
+endif
 
 $(DISTLINKS):	$(CMDTARGET)
 	@$(LN_S) -f $(CMDTARGET) $@
 
-$(CMDTARGET).1.in:
+$(IAM).1.in:
 	$(LN_S) -f $(TOPDIR)/vendor/github.com/htop-dev/htop/htop.1.in $@
 
-$(MAN_PAGES): $(CMDTARGET).1.in $(CMDTARGET).5.in
+$(MAN_PAGES): $(IAM).1.in $(IAM).5.in
 	for s in 1 5; do \
-	    $(SED) < $(CMDTARGET).$$s.in > $(CMDTARGET).$$s \
+	    $(SED) < $(IAM).$$s.in > $(IAM).$$s \
 		-e 's;@PACKAGE_STRING@;Performance Co-Pilot;g' \
 		-e 's;^htop, pcp-htop;\\f3pcp-htop\\f1;g' \
 		-e 's;@sysconfdir@;$(PCP_SYSCONF_DIR);g' \
