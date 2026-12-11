@@ -767,8 +767,13 @@ endif
 # Python platform-specific installation quirks
 PYTHON_PREFIX=@python_prefix@
 SETUP_PY_BUILD_OPTIONS = -DENABLE_PYTHON3
+ifeq "$(TARGET_OS)+$(CROSS_COMPILING)" "mingw+no"
+SETUP_PY_BUILD_OPTIONS += --include-dirs="$(TOPDIR)/src/include;$(TOPDIR)/src/include/pcp$(EXTRA_PY_INCLUDES)"
+SETUP_PY_BUILD_OPTIONS += --library-dirs="$(TOPDIR)/src/libpcp/src;$(TOPDIR)/src/libpcp_pmda/src;$(TOPDIR)/src/libpcp_gui/src;$(TOPDIR)/src/libpcp_archive/src;$(TOPDIR)/src/libpcp_import/src;$(TOPDIR)/src/libpcp_mmv/src"
+else
 SETUP_PY_BUILD_OPTIONS += --include-dirs=$(TOPDIR)/src/include:$(TOPDIR)/src/include/pcp$(EXTRA_PY_INCLUDES)
 SETUP_PY_BUILD_OPTIONS += --library-dirs=$(TOPDIR)/src/libpcp/src:$(TOPDIR)/src/libpcp_pmda/src:$(TOPDIR)/src/libpcp_gui/src:$(TOPDIR)/src/libpcp_archive/src:$(TOPDIR)/src/libpcp_import/src:$(TOPDIR)/src/libpcp_mmv/src
+endif
 SETUP_PY_INSTALL_OPTIONS = --skip-build
 SETUP_PY_INSTALL_OPTIONS += --root="$${DIST_ROOT:-/}"
 ifeq "$(PYTHON_PREFIX)" "/usr"
@@ -808,6 +813,7 @@ else ifeq "$(shell [ '$(PACKAGE_DISTRIBUTION)' = macos \
                 -o '$(PACKAGE_DISTRIBUTION)' = freebsd \
                 -o '$(PACKAGE_DISTRIBUTION)' = netbsd \
                 -o '$(PACKAGE_DISTRIBUTION)' = netbsdelf \
+                -o '$(PACKAGE_DISTRIBUTION)' = mingw \
 	      ] && echo 1)" "1"
 # Gather installed Python files before packaging
 # Matching build artifacts are below src/python/build

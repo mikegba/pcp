@@ -12,7 +12,7 @@
 # for more details.
 # 
 
-TOPDIR = $(shell pwd)/../..
+TOPDIR = ../..
 include $(TOPDIR)/src/include/builddefs
 
 SUBDIRS = pcp
@@ -43,6 +43,7 @@ ENV += PYTHONDONTWRITEBYTECODE=0
 endif
 
 ifeq ($(PCP_PLATFORM),mingw)
+ifeq ($(CROSS_COMPILING),yes)
 ENV += CC="$(CC)"
 ENV += LD="$(LD)"
 ENV += LDSHARED="$(CC) -shared -fstack-protector"
@@ -50,6 +51,10 @@ ENV += PYTHONCPREFIX="/usr/x86_64-w64-mingw32/sys-root/mingw/"
 # investigate pkgconfig for this (version-specific currently & missing libs?)
 # /usr/x86_64-w64-mingw32/sys-root/mingw/lib/pkgconfig/python3-embed.pc
 EXTRA_PY_INCLUDES = :/usr/x86_64-w64-mingw32/sys-root/mingw/include:/usr/x86_64-w64-mingw32/sys-root/mingw/include/python3.11
+else
+ENV += CC="$(CC)"
+ENV += LDSHARED="$(CC) -shared"
+endif
 endif
 
 ifeq "$(HAVE_PYTHON_SETUPTOOLS)" "true"
