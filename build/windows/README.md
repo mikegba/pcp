@@ -59,13 +59,13 @@ PCP supports both **Linux-hosted MinGW-w64 cross-compilation** (see [`build/ci/p
 
 ## 2. Configuring & Building PCP under MSYS2 `MINGW64`
 
-Set `MSYSTEM=MINGW64` and isolate `PATH` so `/mingw64/bin` and `/usr/bin` precede Windows system directories (preventing external toolchains such as WinLibs, Strawberry Perl, or `/ucrt64/bin` from shadowing `/mingw64/bin/gcc`):
+Set `MSYSTEM=MINGW64` (in the parent PowerShell/cmd environment before starting `bash.exe`, or by launching `mingw64.exe` / `msys2_shell.cmd -mingw64` so `msys-2.0.dll` initializes `uname -s` to `MINGW64_NT` at process startup) and isolate `PATH` so `/mingw64/bin` and `/usr/bin` precede Windows system directories (preventing external toolchains such as WinLibs, Strawberry Perl, or `/ucrt64/bin` from shadowing `/mingw64/bin/gcc`):
 
 ```bash
 export MSYSTEM=MINGW64
 export PATH="/mingw64/bin:/usr/bin:/c/Windows/System32:/c/Windows"
 
-./configure --prefix=/mingw64 --disable-ssp --without-python3
+./configure --prefix=/mingw64 --build=x86_64-w64-mingw32 --host=x86_64-w64-mingw32 --disable-ssp --without-python3
 make default_pcp
 ```
 

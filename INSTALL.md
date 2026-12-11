@@ -137,10 +137,11 @@ MSYS2 `MINGW64` setup (including two-stage `pacman -Syu`, `perl`,
 ```
 $ export MSYSTEM=MINGW64
 $ export PATH="/mingw64/bin:/usr/bin:/c/Windows/System32:/c/Windows"
-$ ./configure --prefix=/mingw64 --disable-ssp --without-python3
+$ ./configure --prefix=/mingw64 --build=x86_64-w64-mingw32 --host=x86_64-w64-mingw32 --disable-ssp --without-python3
 $ make default_pcp
 $ make -C build/windows pack_pcp
 ```
+*(Note: When invoking `bash.exe -lc` from PowerShell or `cmd.exe` rather than opening the `MSYS2 MINGW64` shortcut, set `$env:MSYSTEM = 'MINGW64'` in the parent environment before starting `bash.exe` so `msys-2.0.dll` initializes `uname -s` to `MINGW64_NT` rather than `MSYS_NT`/`cygwin`.)*
 
 ## Building from source
 
