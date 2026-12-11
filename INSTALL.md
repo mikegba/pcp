@@ -137,7 +137,7 @@ MSYS2 `MINGW64` setup (including two-stage `pacman -Syu`, `perl`,
 ```
 $ export MSYSTEM=MINGW64
 $ export PATH="/mingw64/bin:/usr/bin:/c/Windows/System32:/c/Windows"
-$ ./configure --prefix=/mingw64 --build=x86_64-w64-mingw32 --host=x86_64-w64-mingw32 --disable-ssp --without-python3
+$ ./configure --prefix=/mingw64 --build=x86_64-w64-mingw32 --host=x86_64-w64-mingw32 --disable-ssp
 $ make default_pcp
 $ make -C build/windows pack_pcp
 ```

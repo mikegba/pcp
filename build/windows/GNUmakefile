@@ -18,7 +18,7 @@ pack_pcp : pcp.wxs.in
 	DIST_DIR=$${DIST_ROOT:-$$HERE/../..}; \
 	STAGE_DIR="$$HERE/stage"; \
 	rm -rf "$$STAGE_DIR"; \
-	mkdir -p "$$STAGE_DIR/bin" "$$STAGE_DIR/lib" "$$STAGE_DIR/etc" "$$STAGE_DIR/var/pmns" "$$STAGE_DIR/var/config/derived" "$$STAGE_DIR/var/config/pmie" "$$STAGE_DIR/var/config/pmchart" "$$STAGE_DIR/pmdas/pmcd" "$$STAGE_DIR/pmdas/windows" "$$STAGE_DIR/pmdas/etw" "$$STAGE_DIR/pmdas/sockets" "$$STAGE_DIR/manifests"; \
+	mkdir -p "$$STAGE_DIR/bin" "$$STAGE_DIR/bin/platforms" "$$STAGE_DIR/lib" "$$STAGE_DIR/lib/python/pcp" "$$STAGE_DIR/etc" "$$STAGE_DIR/etc/labels" "$$STAGE_DIR/etc/dstat" "$$STAGE_DIR/var/pmns" "$$STAGE_DIR/var/config/derived" "$$STAGE_DIR/var/config/pmie" "$$STAGE_DIR/var/config/pmchart" "$$STAGE_DIR/pmdas/pmcd" "$$STAGE_DIR/pmdas/windows" "$$STAGE_DIR/pmdas/etw" "$$STAGE_DIR/pmdas/sockets" "$$STAGE_DIR/manifests"; \
 	cp "$$HERE/pcp.manifest" "$$STAGE_DIR/manifests/pcp.manifest"; \
 	cp "$$HERE/pcp.conf" "$$STAGE_DIR/etc/pcp.conf"; \
 	cp "$$HERE/pmcd.conf" "$$STAGE_DIR/etc/pmcd.conf"; \
@@ -37,6 +37,34 @@ pack_pcp : pcp.wxs.in
 	if test ! -f "$$STAGE_DIR/bin/pmdumplog.exe" && test -f "$$STAGE_DIR/bin/pmlogdump.exe"; then \
 	    cp "$$STAGE_DIR/bin/pmlogdump.exe" "$$STAGE_DIR/bin/pmdumplog.exe"; \
 	fi; \
+	for f in pcp-htop.exe pcp-atop.exe pcp-atopsar.exe pmpython.exe mmvdump.exe pmdumptext.exe pmchart.exe pmtime.exe pmquery.exe; do \
+	    src=""; \
+	    for d in "$$DIST_DIR/src/pcp/htop" "$$DIST_DIR/src/pcp/atop" "$$DIST_DIR/src/pmpython" "$$DIST_DIR/src/pmdas/mmv/src" "$$DIST_DIR/src/pmdumptext/build/release" "$$DIST_DIR/src/pmchart/build/release" "$$DIST_DIR/src/pmtime/build/release" "$$DIST_DIR/src/pmquery/build/release"; do \
+	        if test -f "$$d/$$f"; then src="$$d/$$f"; break; fi; \
+	    done; \
+	    if test -n "$$src" && test -f "$$src"; then \
+	        cp "$$src" "$$STAGE_DIR/bin/"; \
+	    fi; \
+	done; \
+	if test -f "$$DIST_DIR/src/pmlogconf/pmlogconf.sh"; then cp "$$DIST_DIR/src/pmlogconf/pmlogconf.sh" "$$STAGE_DIR/bin/pmlogconf"; fi; \
+	if test -f "$$DIST_DIR/src/pcp/pcp.sh"; then cp "$$DIST_DIR/src/pcp/pcp.sh" "$$STAGE_DIR/bin/pcp"; fi; \
+	for pyf in "$$DIST_DIR"/src/pmrep/pmrep.py "$$DIST_DIR"/src/pcp2*/pcp2*.py "$$DIST_DIR"/src/pcp/*/pcp-*.py; do \
+	    if test -f "$$pyf"; then cp "$$pyf" "$$STAGE_DIR/bin/"; fi; \
+	done; \
+	for qplat in /mingw64/share/qt5/plugins/platforms/qwindows.dll /usr/x86_64-w64-mingw32/sys-root/mingw/lib/qt5/plugins/platforms/qwindows.dll; do \
+	    if test -f "$$qplat"; then cp "$$qplat" "$$STAGE_DIR/bin/platforms/qwindows.dll"; break; fi; \
+	done; \
+	for pyd in `find "$$DIST_DIR/src/python/build" -name "*.pyd" 2>/dev/null`; do \
+	    cp "$$pyd" "$$STAGE_DIR/lib/python/"; \
+	done; \
+	if test -f "$$DIST_DIR/src/python/sitecustomize.py"; then cp "$$DIST_DIR/src/python/sitecustomize.py" "$$STAGE_DIR/lib/python/"; fi; \
+	for pym in "$$DIST_DIR"/src/python/pcp/*.py; do \
+	    if test -f "$$pym"; then cp "$$pym" "$$STAGE_DIR/lib/python/pcp/"; fi; \
+	done; \
+	for df in "$$DIST_DIR"/src/pcp/dstat/plugins/*; do \
+	    bn=`basename "$$df"`; \
+	    if test -f "$$df" && test "$$bn" != "GNUmakefile"; then cp "$$df" "$$STAGE_DIR/etc/dstat/"; fi; \
+	done; \
 	for f in libpcp.dll libpcp_pmda.dll libpcp_pmcd.dll libpcp_archive.dll libpcp_web.dll libpcp_mmv.dll libpcp_import.dll libpcp_gui.dll; do \
 	    src=""; \
 	    for d in "$$DIST_DIR/src/libpcp/src" "$$DIST_DIR/src/libpcp_pmda/src" "$$DIST_DIR/src/libpcp_pmcd/src" "$$DIST_DIR/src/libpcp_archive/src" "$$DIST_DIR/src/libpcp_web/src" "$$DIST_DIR/src/libpcp_mmv/src" "$$DIST_DIR/src/libpcp_import/src" "$$DIST_DIR/src/libpcp_gui/src" "$$DIST_DIR/smoketest/lib" "$$DIST_DIR/smoketest/bin"; do \
@@ -60,14 +88,22 @@ pack_pcp : pcp.wxs.in
 	        cp "$$src" "$$STAGE_DIR/bin/"; \
 	    fi; \
 	done; \
+	for pd in summary logger pipe trace shping weblog cisco txmon apache mailq sendmail sample simple trivial mmv pmimport nvidia valkey openmetrics opentelemetry elasticsearch mongodb mssql netcheck rabbitmq haproxy uwsgi unbound chrony postgresql; do \
+	    if test -d "$$DIST_DIR/src/pmdas/$$pd"; then \
+	        mkdir -p "$$STAGE_DIR/pmdas/$$pd"; \
+	        for pf in "$$DIST_DIR"/src/pmdas/$$pd/*.exe "$$DIST_DIR"/src/pmdas/$$pd/*.dll "$$DIST_DIR"/src/pmdas/$$pd/src/*.exe "$$DIST_DIR"/src/pmdas/$$pd/src/*.dll "$$DIST_DIR"/src/pmdas/$$pd/pmda*.python "$$DIST_DIR"/src/pmdas/$$pd/Install "$$DIST_DIR"/src/pmdas/$$pd/Remove "$$DIST_DIR"/src/pmdas/$$pd/pmns* "$$DIST_DIR"/src/pmdas/$$pd/root* "$$DIST_DIR"/src/pmdas/$$pd/domain.h* "$$DIST_DIR"/src/pmdas/$$pd/help* "$$DIST_DIR"/src/pmdas/$$pd/*.conf "$$DIST_DIR"/src/pmdas/$$pd/README; do \
+	            if test -f "$$pf"; then cp "$$pf" "$$STAGE_DIR/pmdas/$$pd/"; fi; \
+	        done; \
+	    fi; \
+	done; \
 	if command -v objdump >/dev/null 2>&1; then \
-	    for pass in 1 2; do \
-	        for dll in `objdump -p "$$STAGE_DIR"/bin/*.exe "$$STAGE_DIR"/lib/*.dll "$$STAGE_DIR"/pmdas/*/*.dll "$$STAGE_DIR"/pmdas/*/*.exe 2>/dev/null | sed -n 's/^[ 	]*DLL Name:[ 	]*//p' | sort -u`; do \
+	    for pass in 1 2 3 4; do \
+	        for dll in `objdump -p "$$STAGE_DIR"/bin/*.exe "$$STAGE_DIR"/bin/platforms/*.dll "$$STAGE_DIR"/lib/lib[A-Za-z]*.dll "$$STAGE_DIR"/lib/Qt*.dll "$$STAGE_DIR"/lib/zlib*.dll "$$STAGE_DIR"/pmdas/*/*.dll "$$STAGE_DIR"/pmdas/*/*.exe 2>/dev/null | sed -n 's/^[ 	]*DLL Name:[ 	]*//p' | sort -u`; do \
+	            case "$$dll" in libpython*.dll|python*.dll) continue ;; esac; \
 	            if test ! -f "$$STAGE_DIR/lib/$$dll"; then \
 	                for d in /mingw64/bin /usr/x86_64-w64-mingw32/sys-root/mingw/bin; do \
 	                    if test -f "$$d/$$dll"; then \
 	                        cp "$$d/$$dll" "$$STAGE_DIR/lib/"; \
-	                        cp "$$d/$$dll" "$$STAGE_DIR/bin/"; \
 	                        break; \
 	                    fi; \
 	                done; \
@@ -161,14 +197,71 @@ pack_pcp : pcp.wxs.in
 	    case "$$f" in \
 	        libpcp*.dll) ;; \
 	        *) \
-	            fid=`echo "$$f" | sed 's/[^A-Za-z0-9_.]/_/g'`; \
+	            fid=`echo "lib_$$f" | sed 's/[^A-Za-z0-9_.]/_/g'`; \
 	            rt_lines="$$rt_lines              <File Id=\"$$fid\" Source=\"\$$(var.SourceDir)/lib/$$f\" />\n" ;; \
 	    esac; \
+	done; \
+	eb_lines=""; \
+	for f in pcp-htop.exe pcp-atop.exe pcp-atopsar.exe pmpython.exe mmvdump.exe pmdumptext.exe pmchart.exe pmtime.exe pmquery.exe pmlogconf pcp `cd "$$STAGE_DIR/bin" && ls *.py 2>/dev/null | sort`; do \
+	    if test -f "$$STAGE_DIR/bin/$$f"; then \
+	        fid=`echo "bin_$$f" | sed 's/[^A-Za-z0-9_.]/_/g'`; \
+	        eb_lines="$$eb_lines              <File Id=\"$$fid\" Source=\"\$$(var.SourceDir)/bin/$$f\" />\n"; \
+	    fi; \
+	done; \
+	qp_lines=""; \
+	for f in `cd "$$STAGE_DIR/bin/platforms" && ls *.dll 2>/dev/null | sort`; do \
+	    fid=`echo "qtplat_$$f" | sed 's/[^A-Za-z0-9_.]/_/g'`; \
+	    qp_lines="$$qp_lines                <File Id=\"$$fid\" Source=\"\$$(var.SourceDir)/bin/platforms/$$f\" />\n"; \
+	done; \
+	pys_lines=""; \
+	for f in `cd "$$STAGE_DIR/lib/python" && ls *.pyd *.py 2>/dev/null | sort`; do \
+	    fid=`echo "pysite_$$f" | sed 's/[^A-Za-z0-9_.]/_/g'`; \
+	    pys_lines="$$pys_lines                <File Id=\"$$fid\" Source=\"\$$(var.SourceDir)/lib/python/$$f\" />\n"; \
+	done; \
+	pyp_lines=""; \
+	for f in `cd "$$STAGE_DIR/lib/python/pcp" && ls *.py 2>/dev/null | sort`; do \
+	    fid=`echo "pypcp_$$f" | sed 's/[^A-Za-z0-9_.]/_/g'`; \
+	    pyp_lines="$$pyp_lines                  <File Id=\"$$fid\" Source=\"\$$(var.SourceDir)/lib/python/pcp/$$f\" />\n"; \
+	done; \
+	ds_lines=""; \
+	for f in `cd "$$STAGE_DIR/etc/dstat" && ls * 2>/dev/null | sort`; do \
+	    fid=`echo "dstat_$$f" | sed 's/[^A-Za-z0-9_.]/_/g'`; \
+	    ds_lines="$$ds_lines                <File Id=\"$$fid\" Source=\"\$$(var.SourceDir)/etc/dstat/$$f\" />\n"; \
+	done; \
+	ep_dirs=""; \
+	ep_refs=""; \
+	pidx=100; \
+	for pd in summary logger pipe trace shping weblog cisco txmon apache mailq sendmail sample simple trivial mmv pmimport nvidia valkey openmetrics opentelemetry elasticsearch mongodb mssql netcheck rabbitmq haproxy uwsgi unbound chrony postgresql; do \
+	    if test -d "$$STAGE_DIR/pmdas/$$pd"; then \
+	        pfiles=`cd "$$STAGE_DIR/pmdas/$$pd" && ls * 2>/dev/null | sort`; \
+	        if test -n "$$pfiles"; then \
+	            pidx=`expr $$pidx + 1`; \
+	            did=`echo "PMDA_DIR_$$pd" | sed 's/[^A-Za-z0-9_]/_/g'`; \
+	            cid=`echo "PmdaComp_$$pd" | sed 's/[^A-Za-z0-9_]/_/g'`; \
+	            guid=`printf "7F4E2A00-9B1C-4D3E-8A5F-000000000%03d" $$pidx`; \
+	            ep_dirs="$$ep_dirs            <Directory Id=\"$$did\" Name=\"$$pd\">\n              <Component Id=\"$$cid\" Guid=\"$$guid\" Win64=\"yes\">\n                <CreateFolder />\n"; \
+	            for pf in $$pfiles; do \
+	                if test -f "$$STAGE_DIR/pmdas/$$pd/$$pf"; then \
+	                    fid=`echo "pmda_$${pd}_$$pf" | sed 's/[^A-Za-z0-9_.]/_/g'`; \
+	                    ep_dirs="$$ep_dirs                <File Id=\"$$fid\" Source=\"\$$(var.SourceDir)/pmdas/$$pd/$$pf\" />\n"; \
+	                fi; \
+	            done; \
+	            ep_dirs="$$ep_dirs              </Component>\n            </Directory>\n"; \
+	            ep_refs="$$ep_refs      <ComponentRef Id=\"$$cid\" />\n"; \
+	        fi; \
+	    fi; \
 	done; \
 	sed -e 's|@PACKAGE_NAME@|$(PACKAGE_NAME)|g' \
 	    -e 's|@PACKAGE_VERSION@|$(PACKAGE_VERSION)|g' \
 	    -e 's|@PACKAGE_BUILD@|$(PACKAGE_BUILD)|g' \
 	    -e "s|@RUNTIME_DLL_FILES@|$${rt_lines%\\n}|" \
+	    -e "s|@EXTRA_BIN_FILES@|$${eb_lines%\\n}|" \
+	    -e "s|@QT_PLATFORM_FILES@|$${qp_lines%\\n}|" \
+	    -e "s|@PYTHON_SITE_FILES@|$${pys_lines%\\n}|" \
+	    -e "s|@PYTHON_PKG_FILES@|$${pyp_lines%\\n}|" \
+	    -e "s|@DSTAT_CONFIG_FILES@|$${ds_lines%\\n}|" \
+	    -e "s|@EXTRA_PMDA_DIRS@|$${ep_dirs%\\n}|" \
+	    -e "s|@EXTRA_PMDA_REFS@|$${ep_refs%\\n}|" \
 	    pcp.wxs.in > pcp.wxs; \
 	WIXL_BIN=$${WIXL:-`command -v wixl 2>/dev/null`}; \
 	if test -z "$$WIXL_BIN"; then \
@@ -194,6 +287,13 @@ pcp.wxs : pcp.wxs.in
 	    -e 's|@PACKAGE_VERSION@|$(PACKAGE_VERSION)|g' \
 	    -e 's|@PACKAGE_BUILD@|$(PACKAGE_BUILD)|g' \
 	    -e 's|@RUNTIME_DLL_FILES@||' \
+	    -e 's|@EXTRA_BIN_FILES@||' \
+	    -e 's|@QT_PLATFORM_FILES@||' \
+	    -e 's|@PYTHON_SITE_FILES@||' \
+	    -e 's|@PYTHON_PKG_FILES@||' \
+	    -e 's|@DSTAT_CONFIG_FILES@||' \
+	    -e 's|@EXTRA_PMDA_DIRS@||' \
+	    -e 's|@EXTRA_PMDA_REFS@||' \
 	    $? > $@
 
 include $(BUILDRULES)
