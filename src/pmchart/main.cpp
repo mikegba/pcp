@@ -707,7 +707,7 @@ main(int argc, char ** argv)
     else if (liveGroup->numContexts() > 0) {
 	liveGroup->defaultTZ(tzLabel, tzString);
 	pmtimevalNow(&logStartTime);
-	logEndTime.tv_sec = PM_MAX_TIME_T;
+	logEndTime.tv_sec = (sizeof(logEndTime.tv_sec) == sizeof(int)) ? INT_MAX : PM_MAX_TIME_T;
 	logEndTime.tv_usec = 0;
 	pmtimevalTotimespec(&logStartTime, &logstart_ts);
 	pmtimevalTotimespec(&logEndTime, &logend_ts);
@@ -776,8 +776,10 @@ main(int argc, char ** argv)
     setupViewGlobals();
     pmflush();
 
-    if (Cflag)	// done with -c config, quit
+    if (Cflag) {	// done with -c config, quit
+	pmtime->quit();
 	return 0;
+    }
 
     pmchart->enableUi();
     pmchart->show();

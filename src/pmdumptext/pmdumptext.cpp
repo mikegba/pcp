@@ -72,6 +72,8 @@ static pmLongOptions longopts[] = {
     PMOPT_ARCHIVE,
     PMOPT_DEBUG,
     PMOPT_HOST,
+    PMOPT_SPECLOCAL,
+    PMOPT_LOCALPMDA,
     PMOPT_NAMESPACE,
     PMOPT_ORIGIN,
     PMOPT_START,
@@ -702,7 +704,7 @@ main(int argc, char *argv[])
     pmOptions opts;
     memset(&opts, 0, sizeof(opts));
     opts.flags = PM_OPTFLAG_MULTI;
-    opts.short_options = "A:a:D:h:n:O:S:s:T:t:VZ:z?"
+    opts.short_options = "A:a:D:h:K:Ln:O:S:s:T:t:VZ:z?"
 			 "c:Cd:f:FGHilmMNoP:rR:uU:Vw:X";
     opts.long_options = longopts;
     opts.short_usage = "[options] [metrics ...]";
@@ -924,6 +926,11 @@ main(int argc, char *argv[])
 	for (c = 0; c < opts.narchives; c++)
 	    if (group->use(PM_CONTEXT_ARCHIVE, opts.archives[c]) < 0)
 		opts.errors++;
+    }
+    // Create local context
+    else if (opts.context == PM_CONTEXT_LOCAL) {
+	if (group->use(PM_CONTEXT_LOCAL, QmcSource::localHost) < 0)
+	    opts.errors++;
     }
     // Create live context
     else if (opts.nhosts > 0) {

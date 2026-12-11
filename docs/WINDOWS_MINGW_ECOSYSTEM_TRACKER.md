@@ -17,8 +17,8 @@
 | **Gate 2** | Upstream C `ncursesw` TUI Tools (`pcp-htop`, `pcp-atop`, `pcp-atopsar`) | `src/pcp/htop`, `src/pcp/atop`, `configure.ac` | `[x] COMPLETE` |
 | **Gate 3** | Upstream Python 3 C-API Extension Modules (`cpmapi`, `cpmda`, `cpmgui`, `cpmi`, `cmmv`) & `pmpython` | `src/python`, `src/pmpython`, `configure.ac` | `[x] COMPLETE` |
 | **Gate 4** | Upstream Python CLI Tools, Exporters (`pmrep`, `pcp2*`, `pcp-*` subcommands) & Cross-Platform Python PMDAs | `src/pmrep`, `src/pcp2*`, `src/pcp/{dstat,free,uptime,mpstat,iostat,pidstat,ps,ss,verify}`, `src/pmdas/{openmetrics,opentelemetry,elasticsearch,mongodb,mssql,netcheck,rabbitmq,haproxy,uwsgi,unbound,chrony}` | `[x] COMPLETE` |
-| **Gate 5** | Upstream Qt C++ Suite (`libpcp_qmc`, `libpcp_qed`, `libpcp_qwt`, `pmdumptext`, `pmchart`, `pmtime`, `pmquery`, `pmsnap`) | `src/libpcp_{qmc,qed,qwt}`, `src/pmdumptext`, `src/pmchart`, `src/pmtime`, `src/pmquery`, `src/pmsnap` | `[~] IN PROGRESS` |
-| **Gate 6** | WiX MSI Packaging (`build/windows/pcp.wxs.in`), Clean-Clone Verification & Documentation Update | `build/windows/pcp.wxs.in`, `build/windows/GNUmakefile`, `INSTALL.md`, `build/windows/README.md` | `[ ] PENDING` |
+| **Gate 5** | Upstream Qt C++ Suite (`libpcp_qmc`, `libpcp_qed`, `libpcp_qwt`, `pmdumptext`, `pmchart`, `pmtime`, `pmquery`, `pmsnap`) | `src/libpcp_{qmc,qed,qwt}`, `src/pmdumptext`, `src/pmchart`, `src/pmtime`, `src/pmquery`, `src/pmsnap` | `[x] COMPLETE` |
+| **Gate 6** | WiX MSI Packaging (`build/windows/pcp.wxs.in`), Clean-Clone Verification & Documentation Update | `build/windows/pcp.wxs.in`, `build/windows/GNUmakefile`, `INSTALL.md`, `build/windows/README.md` | `[~] IN PROGRESS` |
 
 ---
 
@@ -92,18 +92,18 @@
 ---
 
 ### Gate 5: Upstream Qt C++ Suite (`libpcp_qmc`, `libpcp_qed`, `libpcp_qwt`, `pmdumptext`, `pmchart`, `pmtime`, `pmquery`, `pmsnap`)
-- [ ] **Phase A — Tidy First (Structural):**
-  - [ ] Update `configure.ac` and `src/include/builddefs.in` so `qmake` (`mingw-w64-x86_64-qt5-base` / `mingw-w64-x86_64-qt5-svg`) is detected automatically on `TARGET_OS == mingw` and `QT_LINKER_FIXUP` / `BINARY` targets handle `.exe` and `build/release/` paths on MinGW.
-- [ ] **Phase B — Implementation (Behavioral):**
-  - [ ] Build `src/libpcp_qwt`, `src/libpcp_qmc`, and `src/libpcp_qed` static/shared Qt support libraries under MinGW-w64.
-  - [ ] Build `src/pmdumptext` (`pmdumptext.exe`).
-  - [ ] Build `src/pmtime` (`pmtime.exe`), `src/pmquery` (`pmquery.exe`), `src/pmsnap` (`pmsnap.exe`), and `src/pmchart` (`pmchart.exe`), resolving any Win32/MinGW C++ header or Winsock linker ordering issues (`-lws2_32 -liphlpapi`).
-- [ ] **Phase C — Verification:**
-  - [ ] Verify `pmdumptext.exe`, `pmchart.exe -V` (and view loading with the 6 Windows `.pmchart` views), `pmtime.exe -V`, and `pmquery.exe`.
-- [ ] **Phase D — 5-Lens Adversarial Review:**
-  - [ ] Audit Qt event loop/socketnotifier behavior on Windows (`QSocketNotifier` / `QProcess` for `pmtime`), memory management in `libpcp_qmc`, and Linux/macOS build non-regression.
-- [ ] **Phase E — Remediation & Gate Sign-Off:**
-  - [ ] Remediate all Critical/High/Medium findings and mark Gate 5 `[x] COMPLETE`.
+- [x] **Phase A — Tidy First (Structural):**
+  - [x] Update `configure.ac` and `src/include/builddefs.in` so `qmake` (`mingw-w64-x86_64-qt5-base` / `mingw-w64-x86_64-qt5-svg`) is detected automatically on `TARGET_OS == mingw` and `BINARY` / `images` / `$(EXECSUFFIX)` targets handle MinGW (`2fd51b3013`).
+- [x] **Phase B — Implementation (Behavioral):**
+  - [x] Build `src/libpcp_qwt`, `src/libpcp_qmc`, and `src/libpcp_qed` static Qt support libraries under MinGW-w64.
+  - [x] Build `src/pmdumptext` (`pmdumptext.exe`) with `-L` (`PMOPT_LOCALPMDA`) and `-K` (`PMOPT_SPECLOCAL`) support.
+  - [x] Build `src/pmtime` (`pmtime.exe`), `src/pmquery` (`pmquery.exe`), `src/pmsnap`, and `src/pmchart` (`pmchart.exe`).
+- [x] **Phase C — Verification:**
+  - [x] Verify `pmdumptext.exe -L -s 2 -t 0.5 hinv.ncpu mem.physmem kernel.all.cpu.user`, `pmchart.exe -V`, `pmtime.exe -V`, `pmquery.exe`, and `pmchart.exe -L -C -c ...` across all 6 Windows `.pmchart` views (`WindowsSystemOverview`, `WindowsMemoryAndPools`, `WindowsStorageAndMiniFilters`, `WindowsETWLatencyAndNetwork`, `WindowsHardwareAndThermals`, `WindowsHyperVVirtualization`).
+- [x] **Phase D — 5-Lens Adversarial Review:**
+  - [x] Audit `pmtime` stdout port handshake under Qt5 (`write(fileno(stdout), name, sts)` without trailing NUL byte and `.remove(QChar('\0')).trimmed()`), `TimeControl::quit()` signal disconnection (`readyReadStandardOutput()`) and `waitForFinished(500)` / `kill()` cleanup on Windows, `timeval.tv_sec` LLP64 32-bit `long` overflow (`PM_MAX_TIME_T` vs `INT_MAX`), CRLF view parsing in `view.cpp` (`getwd`), and `QmcGroup` timezone initialization across multiple instances.
+- [x] **Phase E — Remediation & Gate Sign-Off:**
+  - [x] Remediate all Critical/High/Medium findings and mark Gate 5 `[x] COMPLETE`.
 
 ---
 

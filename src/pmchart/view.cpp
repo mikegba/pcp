@@ -132,6 +132,8 @@ eol:
     // skip to first non-white space
     p = buf;
     while ((c = fgetc(f)) != EOF) {
+	if ((char)c == '\r')
+	    continue;
 	if ((char)c == '\n')
 	    goto eol;
 	if (!isspace((char)c)) {
@@ -149,6 +151,7 @@ eol:
 
     for ( ; p < &buf[MAXWDSZ]; ) {
 	if ((c = fgetc(f)) == EOF) break;
+	if ((char)c == '\r') continue;
 	if ((char)c == '\n') {
 	    lastc = c;
 	    break;

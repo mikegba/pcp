@@ -62,6 +62,8 @@ void QedTimeControl::quit()
 {
     disconnect(this, SIGNAL(finished(int, QProcess::ExitStatus)), this,
 		    SLOT(endTimeControl()));
+    disconnect(this, SIGNAL(readyReadStandardOutput()), this,
+		    SLOT(readPortFromStdout()));
     if (my.liveSocket)
 	disconnect(my.liveSocket, SIGNAL(disconnected()), this,
 			SLOT(liveCloseConnection()));
@@ -77,6 +79,10 @@ void QedTimeControl::quit()
 	my.archiveSocket = NULL;
     }
     terminate();
+#ifdef IS_MINGW
+    if (!waitForFinished(500))
+	kill();
+#endif
 }
 
 void QedTimeControl::init(int port, bool live,
@@ -161,12 +167,16 @@ void QedTimeControl::addArchive(
 
 void QedTimeControl::liveConnect()
 {
+    if (!my.liveSocket)
+	return;
     console->post("Connecting to pmtime, live source");
     my.liveSocket->connectToHost(QHostAddress::LocalHost, my.tcpPort);
 }
 
 void QedTimeControl::archiveConnect()
 {
+    if (!my.archiveSocket)
+	return;
     console->post("Connecting to pmtime, archive source");
     my.archiveSocket->connectToHost(QHostAddress::LocalHost, my.tcpPort);
 }
@@ -332,7 +342,7 @@ void QedTimeControl::readPortFromStdout(void)
     bool ok;
     QString data = readAllStandardOutput();
 
-    my.tcpPort = data.remove("port=").toInt(&ok, 10);
+    my.tcpPort = data.remove("port=").remove(QChar('\0')).trimmed().toInt(&ok, 10);
     if (!ok) {
 	QMessageBox error(QMessageBox::Critical,
 		QApplication::tr("Fatal error"),
