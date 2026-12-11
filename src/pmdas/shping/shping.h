@@ -29,6 +29,7 @@ typedef struct {
 #define STATUS_OK	0
 #define STATUS_EXIT	1
 #define STATUS_SIG	2
+#undef STATUS_TIMEOUT
 #define STATUS_TIMEOUT	3
 #define STATUS_SYS	4
 

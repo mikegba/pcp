@@ -21,9 +21,12 @@
 #include <fcntl.h>
 #include <errno.h>
 #include <sys/types.h>
+#ifdef HAVE_SYS_WAIT_H
 #include <sys/wait.h>
+#endif
 #include <signal.h>
 #include "pmapi.h"
+#include "libpcp.h"
 #include "util.h"
 
 void
@@ -74,6 +77,29 @@ start_cmd(const char *cmd, pid_t *ppid)
 	pmNotifyErr(LOG_INFO, "%s: Trying to run command: %s", __FUNCTION__,
 		  cmd);
 
+#ifdef IS_MINGW
+    (void)child_pid;
+    (void)rc;
+    pipe_fds[0] = pipe_fds[1] = -1;
+    {
+	char *argv[4];
+	argv[0] = "cmd.exe";
+	argv[1] = "/c";
+	argv[2] = (char *)cmd;
+	argv[3] = NULL;
+	child_pid = __pmProcessCreate(argv, &pipe_fds[PARENT_END], &pipe_fds[CHILD_END]);
+	if (child_pid < (pid_t)0) {
+	    pmNotifyErr(LOG_ERR, "%s: __pmProcessCreate() returned %s", __FUNCTION__,
+			pmErrStr((int)child_pid));
+	    return (int)child_pid;
+	}
+	if (pipe_fds[CHILD_END] >= 0)
+	    close(pipe_fds[CHILD_END]);
+	if (ppid != NULL)
+	    *ppid = child_pid;
+	return pipe_fds[PARENT_END];
+    }
+#else
     /* Create the pipes. */
 #if defined(HAVE_PIPE2)
     rc = pipe2(pipe_fds, O_CLOEXEC|O_NONBLOCK);
@@ -151,16 +177,32 @@ start_cmd(const char *cmd, pid_t *ppid)
     }
     
     return pipe_fds[PARENT_END];
+#endif
 }
 
 int
 stop_cmd(pid_t pid)
 {
-    int rc;
-    pid_t wait_pid;
-    int wstatus;
+    int wstatus = 0;
 
     pmNotifyErr(LOG_INFO, "%s: killing pid %" FMT_PID, __FUNCTION__, pid);
+
+#ifdef IS_MINGW
+    if (pid > 0) {
+	HANDLE ph = OpenProcess(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE, (DWORD)pid);
+	__pmProcessTerminate(pid, 1);
+	if (ph != NULL) {
+	    DWORD code = 0;
+	    WaitForSingleObject(ph, 5000);
+	    if (GetExitCodeProcess(ph, &code))
+		wstatus = (int)code;
+	    CloseHandle(ph);
+	}
+    }
+    return wstatus;
+#else
+    int rc;
+    pid_t wait_pid;
 
     /* Send the TERM signal. */
     rc = kill(pid, SIGTERM);
@@ -175,4 +217,5 @@ stop_cmd(pid_t pid)
 
     /* Return process exit status. */
     return wstatus;
+#endif
 }

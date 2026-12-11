@@ -240,6 +240,7 @@ cisco_init(pmdaInterface *dp)
 void
 cisco_done(void)
 {
+#ifndef IS_MINGW
     int		i;
 
     if (sproc_pid > 0) {
@@ -251,5 +252,6 @@ cisco_done(void)
 	while (wait(&i) >= 0)
 	    ;
     }
+#endif
 }
 

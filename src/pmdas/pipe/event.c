@@ -20,6 +20,10 @@
 #include <ctype.h>
 #include <assert.h>
 
+#ifdef IS_MINGW
+static inline int getpagesize(void) { return 4096; }
+#endif
+
 /* table of attached PMAPI client programs */
 static struct pipe_client *ctxtab;
 static int ctxtab_size;

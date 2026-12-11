@@ -21,7 +21,7 @@ CMDTARGET = pmdalogger$(EXECSUFFIX)
 DFILES 	= README
 CFILES	= event.c util.c logger.c
 HFILES	= event.h util.h
-LLDLIBS = $(PCP_PMDALIB)
+LLDLIBS = $(PCP_PMDALIB) $(LIB_FOR_REGEX)
 LSRCFILES = Install Remove pmns help $(DFILES) root
 
 IAM	= logger

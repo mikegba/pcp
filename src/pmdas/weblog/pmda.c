@@ -382,6 +382,7 @@ receivePDUs(pmdaInterface *dispatch)
  * Catch an SPROC dying, report what we know, and exit
  * -- when main exits, other sprocs will get SIGHUP and exit quietly
  */
+#ifdef SIGCHLD
 static void
 onchld(int dummy)
 {
@@ -441,6 +442,7 @@ onchld(int dummy)
     logmessage(LOG_INFO, "Main process exiting\n");
     exit(0);
 }
+#endif
 
 /*
  * Parse command line args and the configuration file. Also sets up and fires 
@@ -1060,7 +1062,9 @@ main(int argc, char **argv)
 
     /* catch any sprocs dying */
 
+#ifdef SIGCHLD
     signal(SIGCHLD, onchld);
+#endif
 
     /* fire off all the sprocs that we need */
 

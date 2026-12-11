@@ -118,6 +118,7 @@ main(int argc, char **argv)
     /*
      * open a pipe to the command
      */
+#ifndef IS_MINGW
     if (pipe1(clientPipe) < 0) {
 	perror("pipe");
 	exit(oserror());
@@ -144,6 +145,17 @@ main(int argc, char **argv)
 
     close(clientPipe[1]);
     cmdpipe = clientPipe[0]; /* parent/agent reads from here */
+#else
+    clientPipe[0] = clientPipe[1] = -1;
+    if ((clientPID = __pmProcessCreate(commandArgv, &clientPipe[0], &clientPipe[1])) < (pid_t)0) {
+	fprintf(stderr, "__pmProcessCreate failed: %s\n", pmErrStr((int)clientPID));
+	exit(1);
+    }
+    fprintf(stderr, "clientPID = %" FMT_PID "\n", clientPID);
+    if (clientPipe[1] >= 0)
+	close(clientPipe[1]);
+    cmdpipe = clientPipe[0];
+#endif
     __pmSetVersionIPC(cmdpipe, PDU_VERSION2);
 
     summaryMainLoop(pmGetProgname(), cmdpipe, &dispatch);

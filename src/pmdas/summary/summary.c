@@ -296,6 +296,18 @@ summary_done(void)
     int st;
 
     fprintf(stderr, "summary agent pid=%" FMT_PID " done\n", (pid_t)getpid());
+#ifndef IS_MINGW
     kill(clientPID, SIGINT);
     waitpid(clientPID, &st, 0);
+#else
+    (void)st;
+    if (clientPID > 0) {
+	HANDLE ph = OpenProcess(SYNCHRONIZE, FALSE, (DWORD)clientPID);
+	__pmProcessTerminate(clientPID, 1);
+	if (ph != NULL) {
+	    WaitForSingleObject(ph, 5000);
+	    CloseHandle(ph);
+	}
+    }
+#endif
 }

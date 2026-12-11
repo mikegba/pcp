@@ -51,3 +51,57 @@ typedef struct {
 
 /* arbitrary shm key */
 #define KEY (key_t)0xdeadbeef
+
+#ifdef IS_MINGW
+typedef int key_t;
+#define IPC_CREAT 01000
+#define IPC_RMID  0
+
+static HANDLE _txmon_shm_handle = NULL;
+
+static inline int
+shmget(key_t key, size_t size, int shmflg)
+{
+    char name[64];
+    DWORD sz = (DWORD)(size > 0 ? size : 65536);
+
+    pmsprintf(name, sizeof(name), "Local\\PCP_TXMON_%08x", (unsigned int)key);
+    if (shmflg & IPC_CREAT) {
+	_txmon_shm_handle = CreateFileMappingA(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE, 0, sz, name);
+    } else {
+	_txmon_shm_handle = OpenFileMappingA(FILE_MAP_ALL_ACCESS, FALSE, name);
+    }
+    return (_txmon_shm_handle != NULL) ? 1 : -1;
+}
+
+static inline void *
+shmat(int shmid, const void *shmaddr, int shmflg)
+{
+    void *ptr;
+    (void)shmid;
+    (void)shmaddr;
+    (void)shmflg;
+    if (_txmon_shm_handle == NULL)
+	return (void *)-1;
+    ptr = MapViewOfFile(_txmon_shm_handle, FILE_MAP_ALL_ACCESS, 0, 0, 0);
+    return (ptr != NULL) ? ptr : (void *)-1;
+}
+
+static inline int
+shmctl(int shmid, int cmd, void *buf)
+{
+    (void)shmid;
+    (void)buf;
+    if (cmd == IPC_RMID) {
+	if (control != NULL && control != (control_t *)-1) {
+	    UnmapViewOfFile(control);
+	    control = NULL;
+	}
+	if (_txmon_shm_handle != NULL) {
+	    CloseHandle(_txmon_shm_handle);
+	    _txmon_shm_handle = NULL;
+	}
+    }
+    return 0;
+}
+#endif

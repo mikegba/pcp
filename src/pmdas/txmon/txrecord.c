@@ -13,8 +13,10 @@
  */
 
 #include <pcp/pmapi.h>
+#ifndef IS_MINGW
 #include <sys/ipc.h>
 #include <sys/shm.h>
+#endif
 #include "txmon.h"
 
 /*

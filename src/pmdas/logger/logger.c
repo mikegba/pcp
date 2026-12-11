@@ -26,6 +26,10 @@
 #include "util.h"
 #include "pmda.h"
 
+#ifdef IS_MINGW
+static inline int getpagesize(void) { return 4096; }
+#endif
+
 /*
  * Logger PMDA
  *

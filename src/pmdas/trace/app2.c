@@ -36,7 +36,13 @@
 #include <unistd.h>
 #include <time.h>
 #include <string.h>
+#include <pcp/pmapi.h>
 #include <pcp/trace.h>
+
+#ifdef IS_MINGW
+#define srand48(s) srand((unsigned int)(s))
+#define lrand48() ((long)rand())
+#endif
 
 
 #define IO_UPPER_LIMIT		1000	/* I/O ops */

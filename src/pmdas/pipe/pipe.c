@@ -19,6 +19,10 @@
 #include "util.h"
 #include "pmda.h"
 
+#ifdef IS_MINGW
+static inline int getpagesize(void) { return 4096; }
+#endif
+
 #define DEFAULT_MAXMEM	(2 * 1024 * 1024)	/* 2 megabytes */
 size_t maxmem;
 
@@ -348,7 +352,11 @@ pipeMain(pmdaInterface *dispatch)
     FD_ZERO(&fds);
     FD_SET(pmcdfd, &fds);
 
+#ifdef SIGCHLD
     signal(SIGCHLD, &pipe_sigchld);
+#else
+    (void)pipe_sigchld;
+#endif
 
     for (;;) {
 	memcpy(&readyfds, &fds, sizeof(readyfds));
@@ -371,6 +379,10 @@ pipeMain(pmdaInterface *dispatch)
 	    }
 	    event_capture(&readyfds);
 	}
+
+#ifdef IS_MINGW
+	child_exited = 1;
+#endif
 
 	/*
 	 * Ordering is important here, exited must be cleared

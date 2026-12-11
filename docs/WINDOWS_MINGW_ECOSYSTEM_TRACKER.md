@@ -13,8 +13,8 @@
 
 | Gate | Title | Primary Upstream Directories | Status |
 | :--- | :--- | :--- | :--- |
-| **Gate 1** | Unbuilt Cross-Platform C PMDAs & Daemons (`summary`, `logger`, `pipe`, `trace`, `shping`, `weblog`, `cisco`, `txmon`, `apache`, `mailq`, `sendmail`, `sample`, `simple`, `trivial`, `mmv`, `pmimport`) + `pmlogconf` | `src/pmdas/{summary,logger,pipe,trace,shping,weblog,cisco,txmon,apache,mailq,sendmail,sample,simple,trivial,mmv,pmimport}`, `src/pmlogconf` | `[ ] PENDING` |
-| **Gate 2** | Upstream C `ncursesw` TUI Tools (`pcp-htop`, `pcp-atop`, `pcp-atopsar`) | `src/pcp/htop`, `src/pcp/atop`, `configure.ac` | `[ ] PENDING` |
+| **Gate 1** | Unbuilt Cross-Platform C PMDAs & Daemons (`summary`, `logger`, `pipe`, `trace`, `shping`, `weblog`, `cisco`, `txmon`, `apache`, `mailq`, `sendmail`, `sample`, `simple`, `trivial`, `mmv`, `pmimport`, `nvidia`, `valkey`) + `pmlogconf` | `src/pmdas/{summary,logger,pipe,trace,shping,weblog,cisco,txmon,apache,mailq,sendmail,sample,simple,trivial,mmv,pmimport,nvidia,valkey}`, `src/pmlogconf` | `[x] COMPLETE` |
+| **Gate 2** | Upstream C `ncursesw` TUI Tools (`pcp-htop`, `pcp-atop`, `pcp-atopsar`) | `src/pcp/htop`, `src/pcp/atop`, `configure.ac` | `[~] IN PROGRESS` |
 | **Gate 3** | Upstream Python 3 C-API Extension Modules (`cpmapi`, `cpmda`, `cpmgui`, `cpmi`, `cmmv`) & `pmpython` | `src/python`, `src/pmpython`, `configure.ac` | `[ ] PENDING` |
 | **Gate 4** | Upstream Python CLI Tools, Exporters (`pmrep`, `pcp2*`, `pcp-*` subcommands) & Cross-Platform Python PMDAs | `src/pmrep`, `src/pcp2*`, `src/pcp/{dstat,free,uptime,mpstat,iostat,pidstat,ps,ss,verify}`, `src/pmdas/{openmetrics,opentelemetry,elasticsearch,mongodb,mssql,netcheck,rabbitmq,haproxy,uwsgi,unbound,chrony}` | `[ ] PENDING` |
 | **Gate 5** | Upstream Qt C++ Suite (`libpcp_qmc`, `libpcp_qed`, `libpcp_qwt`, `pmdumptext`, `pmchart`, `pmtime`, `pmquery`, `pmsnap`) | `src/libpcp_{qmc,qed,qwt}`, `src/pmdumptext`, `src/pmchart`, `src/pmtime`, `src/pmquery`, `src/pmsnap` | `[ ] PENDING` |
@@ -25,22 +25,22 @@
 ## Detailed Gate Checklists
 
 ### Gate 1: Unbuilt Cross-Platform C PMDAs, Daemons & `pmlogconf`
-- [ ] **Phase A — Tidy First (Structural):**
-  - [ ] Normalize `$(EXECSUFFIX)` and `$(DSOSUFFIX)` in `src/pmdas/{apache,mailq,sendmail,sample,simple,trivial,mmv,pmimport}/GNUmakefile` and verify missing POSIX-to-MinGW header macros in `src/include/pcp/platform_defs.h`.
-  - [ ] Commit structural cleanup separately before behavioral changes.
-- [ ] **Phase B — Implementation (Behavioral):**
-  - [ ] Enable `src/pmdas/summary` (`summary.exe`) on `TARGET_OS == mingw`.
-  - [ ] Enable `src/pmdas/logger` (`pmdalogger.exe`) and `src/pmdas/pipe` (`pmdapipe.exe`) on `TARGET_OS == mingw` using portable file/pipe polling.
-  - [ ] Enable `src/pmdas/trace` (`pmdatrace.exe` and demo clients `app1.exe`, `app2.exe`, `app3.exe`) on `TARGET_OS == mingw`.
-  - [ ] Enable `src/pmdas/shping` (`shping.exe`), `src/pmdas/weblog` (`weblog.exe`, `check_match.exe`), `src/pmdas/cisco` (`cisco.exe`, `probe.exe`), and `src/pmdas/txmon` (`txmon.exe`, `txrecord.exe`) on `TARGET_OS == mingw`.
-  - [ ] Enable `src/pmlogconf` template groups installation on `TARGET_OS == mingw`.
-- [ ] **Phase C — Verification:**
-  - [ ] Build all enabled C PMDAs and `pmlogconf` groups under MinGW-w64 with zero compiler errors.
-  - [ ] Smoke-test each newly built C PMDA binary (`--help` / `dbpmda` / `pminfo` metric tree verification).
-- [ ] **Phase D — 5-Lens Adversarial Review:**
-  - [ ] Audit process creation (`__pmProcessCreate`/`__pmProcessPipe`), socket/file descriptor cleanup, and Linux/macOS non-regression.
-- [ ] **Phase E — Remediation & Gate Sign-Off:**
-  - [ ] Remediate all Critical/High/Medium findings and mark Gate 1 `[x] COMPLETE`.
+- [x] **Phase A — Tidy First (Structural):**
+  - [x] Normalize `$(EXECSUFFIX)` and `$(DSOSUFFIX)` in `src/pmdas/{apache,mailq,sendmail,sample,simple,trivial,mmv,pmimport}/GNUmakefile` and verify missing POSIX-to-MinGW header macros in `src/include/pcp/platform_defs.h`.
+  - [x] Commit structural cleanup separately before behavioral changes (`16dbd94cd9`).
+- [x] **Phase B — Implementation (Behavioral):**
+  - [x] Enable `src/pmdas/summary` (`summary.exe`) on `TARGET_OS == mingw`.
+  - [x] Enable `src/pmdas/logger` (`pmdalogger.exe`) and `src/pmdas/pipe` (`pmdapipe.exe`) on `TARGET_OS == mingw` using portable file/pipe polling.
+  - [x] Enable `src/pmdas/trace` (`pmdatrace.exe` and demo clients `app1.exe`, `app2.exe`, `app3.exe`) on `TARGET_OS == mingw`.
+  - [x] Enable `src/pmdas/shping` (`shping.exe`), `src/pmdas/weblog` (`weblog.exe`, `check_match.exe`), `src/pmdas/cisco` (`cisco.exe`, `probe.exe`), and `src/pmdas/txmon` (`txmon.exe`, `txrecord.exe`) on `TARGET_OS == mingw`.
+  - [x] Enable `src/pmlogconf` template groups installation on `TARGET_OS == mingw`.
+- [x] **Phase C — Verification:**
+  - [x] Build all enabled C PMDAs and `pmlogconf` groups under MinGW-w64 with zero compiler errors.
+  - [x] Smoke-test each newly built C PMDA binary (`--help` / `dbpmda` / `pminfo` metric tree verification).
+- [x] **Phase D — 5-Lens Adversarial Review:**
+  - [x] Audit process creation (`__pmProcessCreate`/`__pmProcessPipe`), socket/file descriptor cleanup, and Linux/macOS non-regression.
+- [x] **Phase E — Remediation & Gate Sign-Off:**
+  - [x] Remediate all Critical/High/Medium findings (`__pmProcessTerminate` PID vs HANDLE fix, `cmd.exe /c` shell invocation in `logger`/`pipe` for standalone Windows without MSYS2 on `PATH`, `UnmapViewOfFile` in `txmon.h` `shmctl(IPC_RMID)`, and `comms.c` `sfd -> fd` typo fix) and mark Gate 1 `[x] COMPLETE`.
 
 ---
 
