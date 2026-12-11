@@ -36,7 +36,6 @@ default:	build-me
 
 include $(BUILDRULES)
 
-ifneq "$(TARGET_OS)" "mingw"
 build-me:	$(CMDTARGET)
 
 install:	build-me
@@ -44,10 +43,6 @@ install:	build-me
 	$(INSTALL) -m 755 -d $(PMDATMPDIR)
 	$(INSTALL) -m 755 -t $(PMDATMPDIR)/$(CMDTARGET) $(CMDTARGET) $(PMDAADMDIR)/$(CMDTARGET)
 	$(INSTALL) -m 644 -t $(PMDATMPDIR)/domain.h domain.h $(PMDAADMDIR)/domain.h
-else
-build-me:
-install:
-endif
 
 $(IAM)$(EXECSUFFIX):	$(OBJECTS)
 

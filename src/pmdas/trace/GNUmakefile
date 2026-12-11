@@ -44,7 +44,6 @@ default:	$(SUBDIRS) Makefile.demos Makefile.stub build-me
 
 include $(BUILDRULES)
 
-ifneq "$(TARGET_OS)" "mingw"
 build-me:	demos
 
 install:	$(SUBDIRS) Makefile.demos Makefile.stub
@@ -58,11 +57,6 @@ install:	$(SUBDIRS) Makefile.demos Makefile.stub
 	$(INSTALL) -m 644 Makefile.stub $(DEMODIR)/Makefile.stub
 	$(INSTALL) -m 644 README.demos $(DEMODIR)/README
 	$(INSTALL) -m 644 stub.c pmtrace.c $(DEMOS) $(DEMODIR)
-
-else
-build-me:
-install:	$(SUBDIRS)
-endif
 
 demos:	$(APPS) pmtrace.c
 

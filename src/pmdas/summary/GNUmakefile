@@ -36,21 +36,16 @@ default:	build-me
 
 include $(TOPDIR)/src/include/buildrules
 
-ifneq "$(TARGET_OS)" "mingw"
 build-me:	$(TARGETS) 
 
 install:	build-me
 	$(INSTALL) -m 755 -d $(PMDAADMDIR)
 	$(INSTALL) -m 755 -d $(PMDATMPDIR)
 	$(INSTALL) -m 755 -d $(PMDACONFIG)
-	$(INSTALL) -m 755 -t $(PMDATMPDIR)/pmda$(IAM) $(IAM) $(PMDAADMDIR)/pmda$(IAM)
+	$(INSTALL) -m 755 -t $(PMDATMPDIR)/pmda$(IAM)$(EXECSUFFIX) $(TARGETS) $(PMDAADMDIR)/pmda$(IAM)$(EXECSUFFIX)
 	$(INSTALL) -m 755 -t $(PMDATMPDIR) Install Remove $(PMDAADMDIR)
 	$(INSTALL) -m 644 -t $(PMDATMPDIR) root README help pmns domain.h $(PMDAADMDIR)
 	$(INSTALL) -m 644 -t $(PMDATMPDIR)/expr.pmie summary.pmie $(PMDACONFIG)/expr.pmie
-else
-build-me:
-install:
-endif
 
 $(IAM)$(EXECSUFFIX):	$(OBJECTS)
 

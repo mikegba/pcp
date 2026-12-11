@@ -39,7 +39,6 @@ default:	build-me
 
 include $(BUILDRULES)
 
-ifneq "$(TARGET_OS)" "mingw"
 build-me:	$(TARGETS)
 
 install:	build-me
@@ -49,10 +48,6 @@ install:	build-me
 	$(INSTALL) -m 644 -t $(PMDATMPDIR) $(DFILES) root $(HFILES) $(PMDAADMDIR)
 	$(INSTALL) -m 644 -t $(PMDATMPDIR) help pmns domain.h $(CFILES) $(PMDAADMDIR)
 	$(INSTALL) -m 644 -t $(PMDATMPDIR)/Makefile GNUmakefile.install $(PMDAADMDIR)/Makefile
-else
-build-me:
-install:
-endif
 
 domain.h:	../../pmns/stdpmid
 	$(DOMAIN_MAKERULE)

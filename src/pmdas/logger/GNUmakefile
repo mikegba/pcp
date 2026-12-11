@@ -36,7 +36,6 @@ default: build-me
 
 include $(BUILDRULES)
 
-ifneq "$(TARGET_OS)" "mingw"
 build-me: $(CMDTARGET)
 
 install:	build-me
@@ -45,10 +44,6 @@ install:	build-me
 	$(INSTALL) -m 755 -t $(PMDATMPDIR) Install Remove $(PMDAADMDIR)
 	$(INSTALL) -m 644 -t $(PMDATMPDIR) $(DFILES) root help pmns domain.h $(PMDAADMDIR)
 	$(INSTALL) -m 755 -t $(PMDATMPDIR)/$(CMDTARGET) $(CMDTARGET) $(PMDAADMDIR)/$(CMDTARGET)
-else
-build-me:
-install:
-endif
 
 event.o logger.o: event.h
 util.o event.o logger.o: util.h

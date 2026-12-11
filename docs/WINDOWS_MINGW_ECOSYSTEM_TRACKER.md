@@ -1,0 +1,120 @@
+# PCP Windows (MinGW-w64) Full Upstream Ecosystem Uplift — Gated Execution Tracker
+
+- **Plan Specification:** `windows_mingw_ecosystem_uplift_plan.md`
+- **Target Repository:** `c:\Users\adm1xrw\Projects\External\pcp`
+- **Core Architectural Constraint:**
+  - **Zero Translations & Zero Parallel Windows-Only Tools:** Every tool, library, C extension, exporter, and PMDA is built directly from its canonical upstream source directory (`src/*` and `src/pmdas/*`) using existing `libpcp` Win32/MinGW capabilities or minimal `#ifdef IS_MINGW` extensions.
+  - **MSI Packaging Policy:** Bundle all native C/C++/ncurses/Qt binaries and their required MinGW64 runtime DLLs in `build/windows/pcp.wxs.in`, and ship compiled Python `.pyd` C-extensions, `pcp` Python modules, `pcp2*`/`pmrep` CLI scripts, and Python PMDAs in the MSI without embedding a 250 MB Python interpreter distribution.
+- **Methodology:** Kent Beck *Tidy First* (structural preparation committed separately from behavioral implementation) + **5-Lens Adversarial Review & Remediation** at every gate.
+
+---
+
+## Gate Summary Matrix
+
+| Gate | Title | Primary Upstream Directories | Status |
+| :--- | :--- | :--- | :--- |
+| **Gate 1** | Unbuilt Cross-Platform C PMDAs & Daemons (`summary`, `logger`, `pipe`, `trace`, `shping`, `weblog`, `cisco`, `txmon`, `apache`, `mailq`, `sendmail`, `sample`, `simple`, `trivial`, `mmv`, `pmimport`) + `pmlogconf` | `src/pmdas/{summary,logger,pipe,trace,shping,weblog,cisco,txmon,apache,mailq,sendmail,sample,simple,trivial,mmv,pmimport}`, `src/pmlogconf` | `[ ] PENDING` |
+| **Gate 2** | Upstream C `ncursesw` TUI Tools (`pcp-htop`, `pcp-atop`, `pcp-atopsar`) | `src/pcp/htop`, `src/pcp/atop`, `configure.ac` | `[ ] PENDING` |
+| **Gate 3** | Upstream Python 3 C-API Extension Modules (`cpmapi`, `cpmda`, `cpmgui`, `cpmi`, `cmmv`) & `pmpython` | `src/python`, `src/pmpython`, `configure.ac` | `[ ] PENDING` |
+| **Gate 4** | Upstream Python CLI Tools, Exporters (`pmrep`, `pcp2*`, `pcp-*` subcommands) & Cross-Platform Python PMDAs | `src/pmrep`, `src/pcp2*`, `src/pcp/{dstat,free,uptime,mpstat,iostat,pidstat,ps,ss,verify}`, `src/pmdas/{openmetrics,opentelemetry,elasticsearch,mongodb,mssql,netcheck,rabbitmq,haproxy,uwsgi,unbound,chrony}` | `[ ] PENDING` |
+| **Gate 5** | Upstream Qt C++ Suite (`libpcp_qmc`, `libpcp_qed`, `libpcp_qwt`, `pmdumptext`, `pmchart`, `pmtime`, `pmquery`, `pmsnap`) | `src/libpcp_{qmc,qed,qwt}`, `src/pmdumptext`, `src/pmchart`, `src/pmtime`, `src/pmquery`, `src/pmsnap` | `[ ] PENDING` |
+| **Gate 6** | WiX MSI Packaging (`build/windows/pcp.wxs.in`), Clean-Clone Verification & Documentation Update | `build/windows/pcp.wxs.in`, `build/windows/GNUmakefile`, `INSTALL.md`, `build/windows/README.md` | `[ ] PENDING` |
+
+---
+
+## Detailed Gate Checklists
+
+### Gate 1: Unbuilt Cross-Platform C PMDAs, Daemons & `pmlogconf`
+- [ ] **Phase A — Tidy First (Structural):**
+  - [ ] Normalize `$(EXECSUFFIX)` and `$(DSOSUFFIX)` in `src/pmdas/{apache,mailq,sendmail,sample,simple,trivial,mmv,pmimport}/GNUmakefile` and verify missing POSIX-to-MinGW header macros in `src/include/pcp/platform_defs.h`.
+  - [ ] Commit structural cleanup separately before behavioral changes.
+- [ ] **Phase B — Implementation (Behavioral):**
+  - [ ] Enable `src/pmdas/summary` (`summary.exe`) on `TARGET_OS == mingw`.
+  - [ ] Enable `src/pmdas/logger` (`pmdalogger.exe`) and `src/pmdas/pipe` (`pmdapipe.exe`) on `TARGET_OS == mingw` using portable file/pipe polling.
+  - [ ] Enable `src/pmdas/trace` (`pmdatrace.exe` and demo clients `app1.exe`, `app2.exe`, `app3.exe`) on `TARGET_OS == mingw`.
+  - [ ] Enable `src/pmdas/shping` (`shping.exe`), `src/pmdas/weblog` (`weblog.exe`, `check_match.exe`), `src/pmdas/cisco` (`cisco.exe`, `probe.exe`), and `src/pmdas/txmon` (`txmon.exe`, `txrecord.exe`) on `TARGET_OS == mingw`.
+  - [ ] Enable `src/pmlogconf` template groups installation on `TARGET_OS == mingw`.
+- [ ] **Phase C — Verification:**
+  - [ ] Build all enabled C PMDAs and `pmlogconf` groups under MinGW-w64 with zero compiler errors.
+  - [ ] Smoke-test each newly built C PMDA binary (`--help` / `dbpmda` / `pminfo` metric tree verification).
+- [ ] **Phase D — 5-Lens Adversarial Review:**
+  - [ ] Audit process creation (`__pmProcessCreate`/`__pmProcessPipe`), socket/file descriptor cleanup, and Linux/macOS non-regression.
+- [ ] **Phase E — Remediation & Gate Sign-Off:**
+  - [ ] Remediate all Critical/High/Medium findings and mark Gate 1 `[x] COMPLETE`.
+
+---
+
+### Gate 2: Upstream C `ncursesw` TUI Tools (`pcp-htop`, `pcp-atop`, `pcp-atopsar`)
+- [ ] **Phase A — Tidy First (Structural):**
+  - [ ] Ensure `configure.ac` / `src/include/builddefs.in` populates `LIB_FOR_NCURSESW` (`-lncursesw`) and ncursesw header discovery (`-I/mingw64/include/ncursesw`) cleanly on `TARGET_OS == mingw`.
+- [ ] **Phase B — Implementation (Behavioral):**
+  - [ ] Remove `ifneq "$(TARGET_OS)" "mingw"` in `src/pcp/htop/GNUmakefile` and provide minimal `#ifdef IS_MINGW` shims in `src/pcp/htop/pcp/` for POSIX-only headers (`<termios.h>`, `<sys/utsname.h>`, `<pwd.h>`, `<sys/ioctl.h>`) while preserving 100% of upstream `pcp-htop` PMAPI metric sampling and ncurses UI.
+  - [ ] Update `src/pcp/atop/GNUmakefile` (`ifneq (, $(filter linux mingw, $(TARGET_OS)))` when `HAVE_NCURSESW == true`) and provide minimal `#ifdef IS_MINGW` shims in `src/pcp/atop/` for POSIX-only process/signal/utsname calls while preserving 100% of upstream `pcp-atop` and `pcp-atopsar` PMAPI `.map` metrics and ncurses rendering.
+- [ ] **Phase C — Verification:**
+  - [ ] Build `src/pcp/htop/pcp-htop.exe` and `src/pcp/atop/pcp-atop.exe` (`pcp-atopsar.exe`) and verify `--version` and batch/archive/live sample output.
+- [ ] **Phase D — 5-Lens Adversarial Review:**
+  - [ ] Audit terminal state restoration, ncurses wide-character handling, and zero impact on Linux builds.
+- [ ] **Phase E — Remediation & Gate Sign-Off:**
+  - [ ] Remediate all Critical/High/Medium findings and mark Gate 2 `[x] COMPLETE`.
+
+---
+
+### Gate 3: Upstream Python 3 C-API Extension Modules (`src/python`) & `pmpython`
+- [ ] **Phase A — Tidy First (Structural):**
+  - [ ] Replace hardcoded Fedora sysroot Python 3.11 paths in `src/python/GNUmakefile` and `configure.ac` with dynamic `python3-config` / `sysconfig` discovery so both native MSYS2 `MINGW64` Python (`mingw-w64-x86_64-python`, `mingw-w64-x86_64-python-setuptools`) and cross-builds work automatically.
+- [ ] **Phase B — Implementation (Behavioral):**
+  - [ ] Build `src/pmpython/pmpython.exe` on `TARGET_OS == mingw`.
+  - [ ] Build all 5 upstream Python C-API extension modules in `src/python` (`cpmapi`, `cpmda`, `cpmgui`, `cpmi`, `cmmv`) and install/stage the `pcp` Python package (`pmapi.py`, `pmda.py`, `pmgui.py`, `pmi.py`, `mmv.py`, `pmconfig.py`).
+  - [ ] Fix any MinGW-w64 LLP64 (`long` vs `int64_t` / `time_t` / `pid_t`) or Windows DLL linkage issues (`-lpcp`, `-lpcp_pmda`, `-lpcp_gui`, `-lpcp_import`, `-lpcp_mmv`, `-lpython3.x`).
+- [ ] **Phase C — Verification:**
+  - [ ] Verify `pmpython.exe` and `python3 -c "from pcp import pmapi, pmda, pmgui, pmi, mmv"` and run upstream Python unit tests in `src/python/test/`.
+- [ ] **Phase D — 5-Lens Adversarial Review:**
+  - [ ] Audit reference counting, GIL handling, ctypes/C-API struct layouts under 64-bit Windows LLP64, and `PCP_DIR` path resolution.
+- [ ] **Phase E — Remediation & Gate Sign-Off:**
+  - [ ] Remediate all Critical/High/Medium findings and mark Gate 3 `[x] COMPLETE`.
+
+---
+
+### Gate 4: Upstream Python CLI Tools, Exporters (`pmrep`, `pcp2*`, `pcp-*`) & Cross-Platform Python PMDAs
+- [ ] **Phase A — Tidy First (Structural):**
+  - [ ] Audit `configure.ac` and `src/GNUmakefile` so `pmrep`, `pcp2*`, `src/pcp/*`, and cross-platform `PYPMDAS` build when `HAVE_PYTHON == true` on `mingw`.
+- [ ] **Phase B — Implementation (Behavioral):**
+  - [ ] Enable and verify upstream Python exporters & CLI tools: `pmrep`, `pcp2json`, `pcp2openmetrics`, `pcp2opentelemetry`, `pcp2graphite`, `pcp2influxdb`, `pcp2xml`, `pcp2zabbix`, `pcp2spark`, `pcp2xlsx`, `pcp2arrow`, `pcp2elasticsearch`, `guidellm2pcp`, `vllmbench2pcp`.
+  - [ ] Enable and verify upstream `pcp` subcommands in `src/pcp/`: `pcp-dstat`, `pcp-free`, `pcp-uptime`, `pcp-mpstat`, `pcp-iostat`, `pcp-pidstat`, `pcp-ps`, `pcp-ss`, `pcp-verify`, `pcp-meminfo`, `pcp-netstat`, `pcp-numastat`, `pcp-tapestat`.
+  - [ ] Enable and verify cross-platform Python PMDAs in `src/pmdas/`: `openmetrics`, `opentelemetry`, `elasticsearch`, `mongodb`, `mssql`, `netcheck`, `rabbitmq`, `haproxy`, `uwsgi`, `unbound`, `chrony`, `postgresql`.
+- [ ] **Phase C — Verification:**
+  - [ ] Run end-to-end tests of `pmrep`, `pcp2json`, `pcp2openmetrics`, `pcp-dstat`, `pcp-free`, `pcp-uptime`, and `pmdaopenmetrics` against live/archive PCP metrics on Windows.
+- [ ] **Phase D — 5-Lens Adversarial Review:**
+  - [ ] Audit `pmconfig.py` / `pcp.sh` path handling on Windows (`PCP_DIR`, drive letters, `;` vs `:` path separators) and zero Linux regression.
+- [ ] **Phase E — Remediation & Gate Sign-Off:**
+  - [ ] Remediate all Critical/High/Medium findings and mark Gate 4 `[x] COMPLETE`.
+
+---
+
+### Gate 5: Upstream Qt C++ Suite (`libpcp_qmc`, `libpcp_qed`, `libpcp_qwt`, `pmdumptext`, `pmchart`, `pmtime`, `pmquery`, `pmsnap`)
+- [ ] **Phase A — Tidy First (Structural):**
+  - [ ] Update `configure.ac` and `src/include/builddefs.in` so `qmake` (`mingw-w64-x86_64-qt5-base` / `mingw-w64-x86_64-qt5-svg`) is detected automatically on `TARGET_OS == mingw` and `QT_LINKER_FIXUP` / `BINARY` targets handle `.exe` and `build/release/` paths on MinGW.
+- [ ] **Phase B — Implementation (Behavioral):**
+  - [ ] Build `src/libpcp_qwt`, `src/libpcp_qmc`, and `src/libpcp_qed` static/shared Qt support libraries under MinGW-w64.
+  - [ ] Build `src/pmdumptext` (`pmdumptext.exe`).
+  - [ ] Build `src/pmtime` (`pmtime.exe`), `src/pmquery` (`pmquery.exe`), `src/pmsnap` (`pmsnap.exe`), and `src/pmchart` (`pmchart.exe`), resolving any Win32/MinGW C++ header or Winsock linker ordering issues (`-lws2_32 -liphlpapi`).
+- [ ] **Phase C — Verification:**
+  - [ ] Verify `pmdumptext.exe`, `pmchart.exe -V` (and view loading with the 6 Windows `.pmchart` views), `pmtime.exe -V`, and `pmquery.exe`.
+- [ ] **Phase D — 5-Lens Adversarial Review:**
+  - [ ] Audit Qt event loop/socketnotifier behavior on Windows (`QSocketNotifier` / `QProcess` for `pmtime`), memory management in `libpcp_qmc`, and Linux/macOS build non-regression.
+- [ ] **Phase E — Remediation & Gate Sign-Off:**
+  - [ ] Remediate all Critical/High/Medium findings and mark Gate 5 `[x] COMPLETE`.
+
+---
+
+### Gate 6: WiX MSI Packaging (`build/windows/pcp.wxs.in`), Clean-Clone Verification & Documentation Update
+- [ ] **Phase A — Tidy First (Structural):**
+  - [ ] Structure `build/windows/pcp.wxs.in` and `build/windows/GNUmakefile` staging rules into clean component groups for the new C PMDAs, ncurses TUI tools, Qt C++ applications + Qt5 runtime DLLs, and Python C-API `.pyd` modules / exporters / PMDAs.
+- [ ] **Phase B — Implementation (Behavioral):**
+  - [ ] Add all newly built native binaries (`pcp-htop.exe`, `pcp-atop.exe`, `pmdumptext.exe`, `pmchart.exe`, `pmtime.exe`, `pmquery.exe`, `pmsnap.exe`, `pmpython.exe`, C PMDA binaries/DLLs) and their required MinGW64 DLLs (`libncursesw6.dll`, `Qt5Core.dll`, `Qt5Gui.dll`, `Qt5Widgets.dll`, `Qt5Network.dll`, `Qt5PrintSupport.dll`, `Qt5Svg.dll`, `plugins/platforms/qwindows.dll`, etc.) to `build/windows/pcp.wxs.in`.
+  - [ ] Package the compiled Python C-extension `.pyd` modules, `pcp` Python library, `pcp2*`/`pmrep`/`pcp-*` scripts, and Python PMDAs in the MSI without bundling a 250 MB Python interpreter distribution.
+  - [ ] Update `INSTALL.md` and `build/windows/README.md` in place (`AGENTS.md` Rule 2 & Rule 3) with the additional MSYS2 packages (`mingw-w64-x86_64-ncurses`, `mingw-w64-x86_64-python`, `mingw-w64-x86_64-python-setuptools`, `mingw-w64-x86_64-qt5-base`, `mingw-w64-x86_64-qt5-svg`) and updated `./configure` flags.
+- [ ] **Phase C — Clean-Clone Verification (`AGENTS.md` Rule 2):**
+  - [ ] Clone the pushed repository into a clean directory with `git clone -c core.autocrlf=false`, run `./configure`, `make default_pcp`, and `make -C build/windows pack_pcp`, extract the resulting MSI into a space-containing path (`...\Performance Co-Pilot`), and verify C PMDAs, `pcp-htop`, `pcp-atop`, `pmdumptext`, `pmchart`, and Python bindings/exporters.
+- [ ] **Phase D — 5-Lens Adversarial Review & Final Remediation:**
+  - [ ] Perform final 5-lens audit across the entire 6-gate series, remediate any findings, push additive commits to `origin`, and mark Gate 6 `[x] COMPLETE`.

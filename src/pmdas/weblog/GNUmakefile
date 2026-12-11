@@ -39,15 +39,13 @@ default:	build-me
 
 include $(BUILDRULES)
 
-ifneq "$(TARGET_OS)" "mingw"
 build-me:	$(TARGETS)
 
 install:	build-me
 	$(INSTALL) -m 755 -d $(PMDAADMDIR)
 	$(INSTALL) -m 755 -d $(PMDAVARDIR)
-	$(INSTALL) -m 755 -t $(PMDAVARDIR)/pmda$(IAM) $(IAM) $(PMDAADMDIR)/pmda$(IAM)
-	$(INSTALL) -m 755 -t $(PMDAVARDIR) check_match $(SCRIPTS) $(PMDAADMDIR)
-	$(INSTALL) -m 755 -t $(IAM) $(PMDAADMDIR)/pmda$(IAM)
+	$(INSTALL) -m 755 -t $(PMDAVARDIR)/pmda$(IAM)$(EXECSUFFIX) $(IAM)$(EXECSUFFIX) $(PMDAADMDIR)/pmda$(IAM)$(EXECSUFFIX)
+	$(INSTALL) -m 755 -t $(PMDAVARDIR) check_match$(EXECSUFFIX) $(SCRIPTS) $(PMDAADMDIR)
 	$(INSTALL) -m 644 -t $(PMDAVARDIR) $(DFILES) root help pmns domain.h $(PMDAADMDIR)
 ifeq "$(ENABLE_QT)" "true"
 	$(INSTALL) -m 644 -t $(PMCHARTVARDIR)/Web.Alarms Web.Alarms.pmchart $(PMCHARTDIR)/Web.Alarms
@@ -56,10 +54,6 @@ ifeq "$(ENABLE_QT)" "true"
 	$(INSTALL) -m 755 -t $(PMCHARTVARDIR)/Web.Allservers Web.Allservers.pmchart $(PMCHARTDIR)/Web.Allservers
 	$(INSTALL) -m 755 -t $(PMCHARTVARDIR)/Web.Perserver.Bytes Web.Perserver.Bytes.pmchart $(PMCHARTDIR)/Web.Perserver.Bytes
 	$(INSTALL) -m 755 -t $(PMCHARTVARDIR)/Web.Perserver.Requests Web.Perserver.Requests.pmchart $(PMCHARTDIR)/Web.Perserver.Requests
-endif
-else
-build-me:
-install:
 endif
 
 weblog$(EXECSUFFIX):	$(OBJECTS)
