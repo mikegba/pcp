@@ -36,7 +36,11 @@ static void setupEnvironment(void)
     QString confirm = pmGetConfig("PCP_BIN_DIR");
     confirm.prepend("PCP_XCONFIRM_PROG=");
     confirm.append(QChar(pmPathSeparator()));
+#ifdef IS_MINGW
+    confirm.append("pmquery.exe");
+#else
     confirm.append("pmquery");
+#endif
     if ((value = strdup((const char *)confirm.toLatin1())) != NULL)
 	putenv(value);
     if (getenv("PCP_STDERR") == NULL &&	// do not overwrite, for QA
