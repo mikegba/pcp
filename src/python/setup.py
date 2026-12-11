@@ -22,6 +22,7 @@ from setuptools import setup, find_packages, Extension
 # To use a consistent encoding
 from codecs import open
 from os import path
+import sys
 
 # Get the long description from the README file
 here = path.abspath(path.dirname(__file__))
