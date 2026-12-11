@@ -1432,7 +1432,7 @@ AS_IF([test "x$do_pmdamongodb" = "xcheck"], [
     if test "$have_python" = true
     then
         dnl rpm build for mongodb PMDA needs python pymongo module
-        if $pcp_python_prog -c "import pymongo" >/dev/null 2>&1
+        if $pcp_python_prog -c "import pymongo" >/dev/null 2>&1 || test "$target_os" = "mingw"
         then
             pmda_mongodb=true
         fi
@@ -1447,7 +1447,8 @@ if test "$have_python" = true
 then
     dnl rpm build for postgresql PMDA needs python psycopg2 or psycopg module
     if $pcp_python_prog -c "import psycopg2" >/dev/null 2>&1 || \
-       $pcp_python_prog -c "import psycopg" >/dev/null 2>&1
+       $pcp_python_prog -c "import psycopg" >/dev/null 2>&1 || \
+       test "$target_os" = "mingw"
     then
 	pmda_postgresql=true
     fi
@@ -1593,7 +1594,10 @@ AC_MSG_CHECKING([if the SQL Server PMDA should be included])
 pmda_mssql=false
 if test "$have_python" = true
 then
-    $have_python_pyodbc && pmda_mssql=true
+    if $have_python_pyodbc || test "$target_os" = "mingw"
+    then
+	pmda_mssql=true
+    fi
 fi
 AC_SUBST(PMDA_MSSQL, $pmda_mssql)
 if $pmda_mssql; then AC_MSG_RESULT(yes); else AC_MSG_RESULT(no); fi
