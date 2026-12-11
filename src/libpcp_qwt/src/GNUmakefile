@@ -220,4 +220,8 @@ default_pcp:	default
 install_pcp:	install
 
 $(QWTCPPFILES) $(QWTHFILES):
+ifeq "$(TARGET_OS)" "mingw"
+	cp -f $(TOPDIR)/vendor/git.code.sf.net/p/qwt/src/$@ $@
+else
 	$(LN_S) -f $(TOPDIR)/vendor/git.code.sf.net/p/qwt/src/$@ $@
+endif

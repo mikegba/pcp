@@ -1657,10 +1657,10 @@ AS_IF([test "x$do_qt" != "xno"], [
 	if test -n "$QTDIR"
 	then
 	    AC_PATH_PROGS(QMAKE, [qmake qmake-qt6.sh qmake6 qmake-qt5.sh qmake-qt5],,
-			  [$QTDIR/bin:/usr/bin:$QTPATHS:/usr/local/bin])
+			  [$QTDIR/bin:$PATH:/usr/bin:$QTPATHS:/usr/local/bin])
 	else
 	    AC_PATH_PROGS(QMAKE, [qmake qmake-qt6.sh qmake6 qmake-qt5.sh qmake-qt5],,
-			  [/usr/bin:$QTPATHS:/usr/local/bin])
+			  [$PATH:/usr/bin:$QTPATHS:/usr/local/bin])
 	fi
 	test "x$cc_is_gcc" = xyes -a $target_os = solaris -a -n "$QMAKE" && QMAKE="$QMAKE -spec solaris-g++"
     fi
