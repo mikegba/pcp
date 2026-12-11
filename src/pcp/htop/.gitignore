@@ -1,10 +1,14 @@
 htop.1
 htop.1.in
 pcp-htop
+pcp-htop.exe
 pcp-htop.1
 pcp-htop.1.*
 pcp-htop.5
 pcp-htop.5.*
+generic
+linux
+zfs
 pcp
 pcp/columns
 pcp/meters

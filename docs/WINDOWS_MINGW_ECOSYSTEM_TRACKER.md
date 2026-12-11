@@ -14,8 +14,8 @@
 | Gate | Title | Primary Upstream Directories | Status |
 | :--- | :--- | :--- | :--- |
 | **Gate 1** | Unbuilt Cross-Platform C PMDAs & Daemons (`summary`, `logger`, `pipe`, `trace`, `shping`, `weblog`, `cisco`, `txmon`, `apache`, `mailq`, `sendmail`, `sample`, `simple`, `trivial`, `mmv`, `pmimport`, `nvidia`, `valkey`) + `pmlogconf` | `src/pmdas/{summary,logger,pipe,trace,shping,weblog,cisco,txmon,apache,mailq,sendmail,sample,simple,trivial,mmv,pmimport,nvidia,valkey}`, `src/pmlogconf` | `[x] COMPLETE` |
-| **Gate 2** | Upstream C `ncursesw` TUI Tools (`pcp-htop`, `pcp-atop`, `pcp-atopsar`) | `src/pcp/htop`, `src/pcp/atop`, `configure.ac` | `[~] IN PROGRESS` |
-| **Gate 3** | Upstream Python 3 C-API Extension Modules (`cpmapi`, `cpmda`, `cpmgui`, `cpmi`, `cmmv`) & `pmpython` | `src/python`, `src/pmpython`, `configure.ac` | `[ ] PENDING` |
+| **Gate 2** | Upstream C `ncursesw` TUI Tools (`pcp-htop`, `pcp-atop`, `pcp-atopsar`) | `src/pcp/htop`, `src/pcp/atop`, `configure.ac` | `[x] COMPLETE` |
+| **Gate 3** | Upstream Python 3 C-API Extension Modules (`cpmapi`, `cpmda`, `cpmgui`, `cpmi`, `cmmv`) & `pmpython` | `src/python`, `src/pmpython`, `configure.ac` | `[~] IN PROGRESS` |
 | **Gate 4** | Upstream Python CLI Tools, Exporters (`pmrep`, `pcp2*`, `pcp-*` subcommands) & Cross-Platform Python PMDAs | `src/pmrep`, `src/pcp2*`, `src/pcp/{dstat,free,uptime,mpstat,iostat,pidstat,ps,ss,verify}`, `src/pmdas/{openmetrics,opentelemetry,elasticsearch,mongodb,mssql,netcheck,rabbitmq,haproxy,uwsgi,unbound,chrony}` | `[ ] PENDING` |
 | **Gate 5** | Upstream Qt C++ Suite (`libpcp_qmc`, `libpcp_qed`, `libpcp_qwt`, `pmdumptext`, `pmchart`, `pmtime`, `pmquery`, `pmsnap`) | `src/libpcp_{qmc,qed,qwt}`, `src/pmdumptext`, `src/pmchart`, `src/pmtime`, `src/pmquery`, `src/pmsnap` | `[ ] PENDING` |
 | **Gate 6** | WiX MSI Packaging (`build/windows/pcp.wxs.in`), Clean-Clone Verification & Documentation Update | `build/windows/pcp.wxs.in`, `build/windows/GNUmakefile`, `INSTALL.md`, `build/windows/README.md` | `[ ] PENDING` |
@@ -45,17 +45,17 @@
 ---
 
 ### Gate 2: Upstream C `ncursesw` TUI Tools (`pcp-htop`, `pcp-atop`, `pcp-atopsar`)
-- [ ] **Phase A — Tidy First (Structural):**
-  - [ ] Ensure `configure.ac` / `src/include/builddefs.in` populates `LIB_FOR_NCURSESW` (`-lncursesw`) and ncursesw header discovery (`-I/mingw64/include/ncursesw`) cleanly on `TARGET_OS == mingw`.
-- [ ] **Phase B — Implementation (Behavioral):**
-  - [ ] Remove `ifneq "$(TARGET_OS)" "mingw"` in `src/pcp/htop/GNUmakefile` and provide minimal `#ifdef IS_MINGW` shims in `src/pcp/htop/pcp/` for POSIX-only headers (`<termios.h>`, `<sys/utsname.h>`, `<pwd.h>`, `<sys/ioctl.h>`) while preserving 100% of upstream `pcp-htop` PMAPI metric sampling and ncurses UI.
-  - [ ] Update `src/pcp/atop/GNUmakefile` (`ifneq (, $(filter linux mingw, $(TARGET_OS)))` when `HAVE_NCURSESW == true`) and provide minimal `#ifdef IS_MINGW` shims in `src/pcp/atop/` for POSIX-only process/signal/utsname calls while preserving 100% of upstream `pcp-atop` and `pcp-atopsar` PMAPI `.map` metrics and ncurses rendering.
-- [ ] **Phase C — Verification:**
-  - [ ] Build `src/pcp/htop/pcp-htop.exe` and `src/pcp/atop/pcp-atop.exe` (`pcp-atopsar.exe`) and verify `--version` and batch/archive/live sample output.
-- [ ] **Phase D — 5-Lens Adversarial Review:**
-  - [ ] Audit terminal state restoration, ncurses wide-character handling, and zero impact on Linux builds.
-- [ ] **Phase E — Remediation & Gate Sign-Off:**
-  - [ ] Remediate all Critical/High/Medium findings and mark Gate 2 `[x] COMPLETE`.
+- [x] **Phase A — Tidy First (Structural):**
+  - [x] Ensure `configure.ac` / `src/include/builddefs.in` populates `LIB_FOR_NCURSESW` (`-lncursesw`) and normalize `$(EXECSUFFIX)` and `$(LN_S)` paths in `src/pcp/htop/GNUmakefile` and `src/pcp/atop/GNUmakefile` (`de828e71ef`).
+- [x] **Phase B — Implementation (Behavioral):**
+  - [x] Remove `ifneq "$(TARGET_OS)" "mingw"` in `src/pcp/htop/GNUmakefile` and provide isolated MinGW POSIX shims in `src/include/pcp/mingw/` (`pwd.h`, `grp.h`, `langinfo.h`, `sys/ioctl.h`, `sys/mman.h`, `sys/resource.h`, `sys/select.h`, `sys/wait.h`, `htop_mingw.h`) with zero modifications to `vendor/github.com/htop-dev/htop/`.
+  - [x] Update `src/pcp/atop/GNUmakefile` (`ifneq (, $(filter linux mingw, $(TARGET_OS)))` when `HAVE_NCURSESW == true`) and wire `SIGALRM`/`setitimer` into `pause()` in `src/include/pcp/mingw/htop_mingw.h`.
+- [x] **Phase C — Verification:**
+  - [x] Build `src/pcp/htop/pcp-htop.exe` and `src/pcp/atop/pcp-atop.exe` (`pcp-atopsar.exe`) and verify `--version` and live multi-sample CPU telemetry (`pcp-atopsar.exe -c 1 2` and `pcp-atop.exe -P CPU 1 2`).
+- [x] **Phase D — 5-Lens Adversarial Review:**
+  - [x] Audit terminal state restoration, ncurses wide-character handling, `local.root` fallback existence check, and zero impact on Linux builds.
+- [x] **Phase E — Remediation & Gate Sign-Off:**
+  - [x] Remediate all Critical/High/Medium findings (`access(path, R_OK) == 0` guard in `various.c` before `setenv("PMNS_DEFAULT", ...)`, `__declspec(selectany)` timer state across translation units, `#undef MAXBYTE`, `.gitignore` updates) and mark Gate 2 `[x] COMPLETE`.
 
 ---
 

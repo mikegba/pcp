@@ -18,7 +18,10 @@ include $(TOPDIR)/src/include/builddefs
 CMDTARGET = pcp-atop$(EXECSUFFIX)
 DISTARGET = $(PCP_BINADM_DIR)/$(CMDTARGET)
 DISTLINKS = pcp-atopsar$(EXECSUFFIX)
-LLDLIBS = $(PCPLIB) $(PCP_IMPORTLIB) $(LIB_FOR_NCURSESW) $(LIB_FOR_MATH)
+LLDLIBS = $(PCPLIB) $(PCP_IMPORTLIB) $(LIB_FOR_NCURSESW) $(LIB_FOR_MATH) $(LIB_FOR_REGEX)
+ifeq "$(TARGET_OS)" "mingw"
+LCFLAGS = -I$(TOPDIR)/src/include/pcp/mingw -include htop_mingw.h
+endif
 GENMAPS = $(shell echo *.map | sed -e 's/\.map/\.h/g')
 LDIRT = pmgenmap.sh $(DISTLINKS) $(GENMAPS) \
 	atop.service
