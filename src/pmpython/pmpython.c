@@ -21,6 +21,7 @@
 #include <unistd.h>
 #include <errno.h>
 #include "pmapi.h"
+#include "libpcp.h"
 
 int
 main(int argc, char **argv)
@@ -30,6 +31,9 @@ main(int argc, char **argv)
 
     python = pmGetConfig("PCP_PYTHON_PROG");
     if (python[0] == '\0') {
+#ifdef IS_MINGW
+	python = "python3";
+#else
 	char *altconf = getenv("PCP_CONF");
 	char *altdir = getenv("PCP_DIR");
 	if (altconf) {
@@ -45,8 +49,38 @@ main(int argc, char **argv)
 		fprintf(stderr, "%s: PCP_PYTHON_PROG not set in /etc/pcp.conf\n", argv[0]);
 	}
 	return 1;
+#endif
     }
     myname = argv[0];
+#ifdef IS_MINGW
+    {
+	__pmExecCtl_t *argp = NULL;
+	const char *prog = python;
+	int i, sts;
+
+	if (prog[0] == '/' && access(prog, X_OK) != 0) {
+	    const char *base = strrchr(prog, '/');
+	    if (base && base[1] != '\0')
+		prog = base + 1;
+	}
+	__pmProcessAddArg(&argp, prog);
+	for (i = 1; i < argc; i++)
+	    __pmProcessAddArg(&argp, argv[i]);
+	sts = __pmProcessExec(&argp, PM_EXEC_TOSS_NONE, PM_EXEC_WAIT);
+	if (sts < 0 && strcmp(prog, "python") != 0) {
+	    argp = NULL;
+	    __pmProcessAddArg(&argp, "python");
+	    for (i = 1; i < argc; i++)
+		__pmProcessAddArg(&argp, argv[i]);
+	    sts = __pmProcessExec(&argp, PM_EXEC_TOSS_NONE, PM_EXEC_WAIT);
+	}
+	if (sts < 0) {
+	    fprintf(stderr, "%s: failed to execute %s: %s\n", myname, prog, pmErrStr(sts));
+	    return 1;
+	}
+	return sts;
+    }
+#else
     argv[0] = python;
     execvp(argv[0], argv);
 
@@ -54,4 +88,5 @@ main(int argc, char **argv)
     fprintf(stderr, "%s: execvp(%s, ...) failed: %s\n", myname, python, strerror(errno));
 
     return 1;
+#endif
 }

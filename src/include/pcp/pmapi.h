@@ -1218,6 +1218,7 @@ PCP_CALL extern int pmExtendFetchGroup_event(pmFG, const char *, const char *,
 PCP_CALL extern int pmExtendFetchGroup_timeval(pmFG, struct timeval *);
 PCP_CALL extern int pmExtendFetchGroup_timespec(pmFG, struct timespec *);
 PCP_CALL extern int pmFetchGroup(pmFG);
+PCP_CALL extern int pmClearFetchGroup(pmFG);
 PCP_CALL extern int pmDestroyFetchGroup(pmFG);
 
 /* libpcp debug/tracing */

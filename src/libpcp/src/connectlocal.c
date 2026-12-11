@@ -104,12 +104,15 @@ build_dsotab(void)
 	fclose(configFile);
 	return -oserror();
     }
-    if (fread(config, 1, sbuf.st_size, configFile) != sbuf.st_size) {
-	fclose(configFile);
-	free(config);
-	return -oserror();
+    {
+	size_t nread = fread(config, 1, sbuf.st_size, configFile);
+	if ((nread == 0 && sbuf.st_size > 0) || ferror(configFile)) {
+	    fclose(configFile);
+	    free(config);
+	    return -oserror();
+	}
+	config[nread] = '\0';
     }
-    config[sbuf.st_size] = '\0';
 
     p = config;
     while (*p != '\0') {

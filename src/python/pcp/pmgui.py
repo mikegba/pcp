@@ -24,12 +24,13 @@
 #
 
 # constants adapted from C header file <pcp/pmapi.h>
+import sys
 from pcp.pmapi import pmErr
 from cpmapi import PM_ERR_IPC
 
 # for interfacing with libpcp - the client-side C API
 from ctypes import CDLL, Structure, POINTER, cast, byref
-from ctypes import c_void_p, c_char_p, c_int, c_long
+from ctypes import c_void_p, c_char_p, c_int
 from ctypes.util import find_library
 
 
@@ -39,7 +40,8 @@ from ctypes.util import find_library
 #
 
 LIBPCP_GUI = CDLL(find_library("pcp_gui"))
-LIBC = CDLL(find_library("c"))
+libc_name = "c" if sys.platform != "win32" else "msvcrt"
+LIBC = CDLL(find_library(libc_name))
 
 
 ##############################################################################
@@ -64,7 +66,7 @@ class pmRecordHost(Structure):
 ##
 # PMAPI Record-Mode Services
 
-LIBPCP_GUI.pmRecordSetup.restype = c_long
+LIBPCP_GUI.pmRecordSetup.restype = c_void_p
 LIBPCP_GUI.pmRecordSetup.argtypes = [c_char_p, c_char_p, c_int]
 
 LIBPCP_GUI.pmRecordAddHost.restype = c_int

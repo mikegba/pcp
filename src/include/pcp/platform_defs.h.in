@@ -151,7 +151,9 @@ bozo! unclear how to represent users and groups for this platform
 
 /* socklen_t is not always defined, so use __pmSockLen abstraction */
 #ifdef HAVE_SOCKLEN_T
+#ifdef HAVE_SYS_SOCKET_H
 #include <sys/socket.h>
+#endif
 typedef socklen_t __pmSockLen;
 #else
 typedef int __pmSockLen;

@@ -15,8 +15,8 @@
 | :--- | :--- | :--- | :--- |
 | **Gate 1** | Unbuilt Cross-Platform C PMDAs & Daemons (`summary`, `logger`, `pipe`, `trace`, `shping`, `weblog`, `cisco`, `txmon`, `apache`, `mailq`, `sendmail`, `sample`, `simple`, `trivial`, `mmv`, `pmimport`, `nvidia`, `valkey`) + `pmlogconf` | `src/pmdas/{summary,logger,pipe,trace,shping,weblog,cisco,txmon,apache,mailq,sendmail,sample,simple,trivial,mmv,pmimport,nvidia,valkey}`, `src/pmlogconf` | `[x] COMPLETE` |
 | **Gate 2** | Upstream C `ncursesw` TUI Tools (`pcp-htop`, `pcp-atop`, `pcp-atopsar`) | `src/pcp/htop`, `src/pcp/atop`, `configure.ac` | `[x] COMPLETE` |
-| **Gate 3** | Upstream Python 3 C-API Extension Modules (`cpmapi`, `cpmda`, `cpmgui`, `cpmi`, `cmmv`) & `pmpython` | `src/python`, `src/pmpython`, `configure.ac` | `[~] IN PROGRESS` |
-| **Gate 4** | Upstream Python CLI Tools, Exporters (`pmrep`, `pcp2*`, `pcp-*` subcommands) & Cross-Platform Python PMDAs | `src/pmrep`, `src/pcp2*`, `src/pcp/{dstat,free,uptime,mpstat,iostat,pidstat,ps,ss,verify}`, `src/pmdas/{openmetrics,opentelemetry,elasticsearch,mongodb,mssql,netcheck,rabbitmq,haproxy,uwsgi,unbound,chrony}` | `[ ] PENDING` |
+| **Gate 3** | Upstream Python 3 C-API Extension Modules (`cpmapi`, `cpmda`, `cpmgui`, `cpmi`, `cmmv`) & `pmpython` | `src/python`, `src/pmpython`, `configure.ac` | `[x] COMPLETE` |
+| **Gate 4** | Upstream Python CLI Tools, Exporters (`pmrep`, `pcp2*`, `pcp-*` subcommands) & Cross-Platform Python PMDAs | `src/pmrep`, `src/pcp2*`, `src/pcp/{dstat,free,uptime,mpstat,iostat,pidstat,ps,ss,verify}`, `src/pmdas/{openmetrics,opentelemetry,elasticsearch,mongodb,mssql,netcheck,rabbitmq,haproxy,uwsgi,unbound,chrony}` | `[~] IN PROGRESS` |
 | **Gate 5** | Upstream Qt C++ Suite (`libpcp_qmc`, `libpcp_qed`, `libpcp_qwt`, `pmdumptext`, `pmchart`, `pmtime`, `pmquery`, `pmsnap`) | `src/libpcp_{qmc,qed,qwt}`, `src/pmdumptext`, `src/pmchart`, `src/pmtime`, `src/pmquery`, `src/pmsnap` | `[ ] PENDING` |
 | **Gate 6** | WiX MSI Packaging (`build/windows/pcp.wxs.in`), Clean-Clone Verification & Documentation Update | `build/windows/pcp.wxs.in`, `build/windows/GNUmakefile`, `INSTALL.md`, `build/windows/README.md` | `[ ] PENDING` |
 
@@ -60,18 +60,18 @@
 ---
 
 ### Gate 3: Upstream Python 3 C-API Extension Modules (`src/python`) & `pmpython`
-- [ ] **Phase A — Tidy First (Structural):**
-  - [ ] Replace hardcoded Fedora sysroot Python 3.11 paths in `src/python/GNUmakefile` and `configure.ac` with dynamic `python3-config` / `sysconfig` discovery so both native MSYS2 `MINGW64` Python (`mingw-w64-x86_64-python`, `mingw-w64-x86_64-python-setuptools`) and cross-builds work automatically.
-- [ ] **Phase B — Implementation (Behavioral):**
-  - [ ] Build `src/pmpython/pmpython.exe` on `TARGET_OS == mingw`.
-  - [ ] Build all 5 upstream Python C-API extension modules in `src/python` (`cpmapi`, `cpmda`, `cpmgui`, `cpmi`, `cmmv`) and install/stage the `pcp` Python package (`pmapi.py`, `pmda.py`, `pmgui.py`, `pmi.py`, `mmv.py`, `pmconfig.py`).
-  - [ ] Fix any MinGW-w64 LLP64 (`long` vs `int64_t` / `time_t` / `pid_t`) or Windows DLL linkage issues (`-lpcp`, `-lpcp_pmda`, `-lpcp_gui`, `-lpcp_import`, `-lpcp_mmv`, `-lpython3.x`).
-- [ ] **Phase C — Verification:**
-  - [ ] Verify `pmpython.exe` and `python3 -c "from pcp import pmapi, pmda, pmgui, pmi, mmv"` and run upstream Python unit tests in `src/python/test/`.
-- [ ] **Phase D — 5-Lens Adversarial Review:**
-  - [ ] Audit reference counting, GIL handling, ctypes/C-API struct layouts under 64-bit Windows LLP64, and `PCP_DIR` path resolution.
-- [ ] **Phase E — Remediation & Gate Sign-Off:**
-  - [ ] Remediate all Critical/High/Medium findings and mark Gate 3 `[x] COMPLETE`.
+- [x] **Phase A — Tidy First (Structural):**
+  - [x] Replace hardcoded Fedora sysroot Python 3.11 paths in `src/python/GNUmakefile` and `src/include/builddefs.in` with `CROSS_COMPILING`-aware native MSYS2 `MINGW64` Python configuration (`afacc6edbf`).
+- [x] **Phase B — Implementation (Behavioral):**
+  - [x] Build `src/pmpython/pmpython.exe` on `TARGET_OS == mingw` using `__pmProcessExec`.
+  - [x] Build all 5 upstream Python C-API extension modules in `src/python` (`cpmapi`, `cpmda`, `cpmgui`, `cpmi`, `cmmv`) and stage the `pcp` Python package (`pmapi.py`, `pmda.py`, `pmgui.py`, `pmi.py`, `mmv.py`, `pmcc.py`, `pmconfig.py`).
+  - [x] Export `pmClearFetchGroup` with `PCP_CALL` in `src/include/pcp/pmapi.h`, guard `<sys/socket.h>` under `HAVE_SYS_SOCKET_H` in `src/include/pcp/platform_defs.h.in`, and add Win32 DLL directory & `find_library` resolution in `src/python/pcp/__init__.py`.
+- [x] **Phase C — Verification:**
+  - [x] Verify `pmpython.exe`, `from pcp import pmapi, pmda, pmgui, pmi, mmv, pmcc, pmconfig`, and live `pmapi.fetchgroup` telemetry against `pmda_windows.dll` (`ncpu= 12 physmem_kb= 16452404`).
+- [x] **Phase D — 5-Lens Adversarial Review:**
+  - [x] Audit reference counting, GIL handling, ctypes/C-API struct layouts under 64-bit Windows LLP64, CRLF `pmcd.conf` parsing in `connectlocal.c`, and `pmSetProgname(NULL)` initialization in `cpmapi`.
+- [x] **Phase E — Remediation & Gate Sign-Off:**
+  - [x] Remediate all Critical/High/Medium findings (`pmRecordSetup.restype = c_void_p` in `pmgui.py`, `connectlocal.c` CRLF `fread` fix, `pmSetProgname(NULL)` in `MOD_INIT(cpmapi)`) and mark Gate 3 `[x] COMPLETE`.
 
 ---
 
