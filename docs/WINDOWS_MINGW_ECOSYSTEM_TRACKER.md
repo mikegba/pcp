@@ -18,7 +18,7 @@
 | **Gate 3** | Upstream Python 3 C-API Extension Modules (`cpmapi`, `cpmda`, `cpmgui`, `cpmi`, `cmmv`) & `pmpython` | `src/python`, `src/pmpython`, `configure.ac` | `[x] COMPLETE` |
 | **Gate 4** | Upstream Python CLI Tools, Exporters (`pmrep`, `pcp2*`, `pcp-*` subcommands) & Cross-Platform Python PMDAs | `src/pmrep`, `src/pcp2*`, `src/pcp/{dstat,free,uptime,mpstat,iostat,pidstat,ps,ss,verify}`, `src/pmdas/{openmetrics,opentelemetry,elasticsearch,mongodb,mssql,netcheck,rabbitmq,haproxy,uwsgi,unbound,chrony}` | `[x] COMPLETE` |
 | **Gate 5** | Upstream Qt C++ Suite (`libpcp_qmc`, `libpcp_qed`, `libpcp_qwt`, `pmdumptext`, `pmchart`, `pmtime`, `pmquery`, `pmsnap`) | `src/libpcp_{qmc,qed,qwt}`, `src/pmdumptext`, `src/pmchart`, `src/pmtime`, `src/pmquery`, `src/pmsnap` | `[x] COMPLETE` |
-| **Gate 6** | WiX MSI Packaging (`build/windows/pcp.wxs.in`), Clean-Clone Verification & Documentation Update | `build/windows/pcp.wxs.in`, `build/windows/GNUmakefile`, `INSTALL.md`, `build/windows/README.md` | `[~] IN PROGRESS` |
+| **Gate 6** | WiX MSI Packaging (`build/windows/pcp.wxs.in`), Clean-Clone Verification & Documentation Update | `build/windows/pcp.wxs.in`, `build/windows/GNUmakefile`, `INSTALL.md`, `build/windows/README.md` | `[x] COMPLETE` |
 
 ---
 
@@ -108,13 +108,13 @@
 ---
 
 ### Gate 6: WiX MSI Packaging (`build/windows/pcp.wxs.in`), Clean-Clone Verification & Documentation Update
-- [ ] **Phase A — Tidy First (Structural):**
-  - [ ] Structure `build/windows/pcp.wxs.in` and `build/windows/GNUmakefile` staging rules into clean component groups for the new C PMDAs, ncurses TUI tools, Qt C++ applications + Qt5 runtime DLLs, and Python C-API `.pyd` modules / exporters / PMDAs.
-- [ ] **Phase B — Implementation (Behavioral):**
-  - [ ] Add all newly built native binaries (`pcp-htop.exe`, `pcp-atop.exe`, `pmdumptext.exe`, `pmchart.exe`, `pmtime.exe`, `pmquery.exe`, `pmsnap.exe`, `pmpython.exe`, C PMDA binaries/DLLs) and their required MinGW64 DLLs (`libncursesw6.dll`, `Qt5Core.dll`, `Qt5Gui.dll`, `Qt5Widgets.dll`, `Qt5Network.dll`, `Qt5PrintSupport.dll`, `Qt5Svg.dll`, `plugins/platforms/qwindows.dll`, etc.) to `build/windows/pcp.wxs.in`.
-  - [ ] Package the compiled Python C-extension `.pyd` modules, `pcp` Python library, `pcp2*`/`pmrep`/`pcp-*` scripts, and Python PMDAs in the MSI without bundling a 250 MB Python interpreter distribution.
-  - [ ] Update `INSTALL.md` and `build/windows/README.md` in place (`AGENTS.md` Rule 2 & Rule 3) with the additional MSYS2 packages (`mingw-w64-x86_64-ncurses`, `mingw-w64-x86_64-python`, `mingw-w64-x86_64-python-setuptools`, `mingw-w64-x86_64-qt5-base`, `mingw-w64-x86_64-qt5-svg`) and updated `./configure` flags.
-- [ ] **Phase C — Clean-Clone Verification (`AGENTS.md` Rule 2):**
-  - [ ] Clone the pushed repository into a clean directory with `git clone -c core.autocrlf=false`, run `./configure`, `make default_pcp`, and `make -C build/windows pack_pcp`, extract the resulting MSI into a space-containing path (`...\Performance Co-Pilot`), and verify C PMDAs, `pcp-htop`, `pcp-atop`, `pmdumptext`, `pmchart`, and Python bindings/exporters.
-- [ ] **Phase D — 5-Lens Adversarial Review & Final Remediation:**
-  - [ ] Perform final 5-lens audit across the entire 6-gate series, remediate any findings, push additive commits to `origin`, and mark Gate 6 `[x] COMPLETE`.
+- [x] **Phase A — Tidy First (Structural):**
+  - [x] Structure `build/windows/pcp.wxs.in` and `build/windows/GNUmakefile` staging rules into clean component groups for the new C PMDAs, ncurses TUI tools, Qt C++ applications + Qt5 runtime DLLs, and Python C-API `.pyd` modules / exporters / PMDAs (`59916d4b19`).
+- [x] **Phase B — Implementation (Behavioral):**
+  - [x] Add all newly built native binaries (`pcp-htop.exe`, `pcp-atop.exe`, `pcp-atopsar.exe`, `pmdumptext.exe`, `pmchart.exe`, `pmtime.exe`, `pmquery.exe`, `pmsnap`, `pmpython.exe`, C PMDA binaries/DLLs) and their required MinGW64 DLLs (`libncursesw6.dll`, `Qt5Core.dll`, `Qt5Gui.dll`, `Qt5Widgets.dll`, `Qt5Network.dll`, `Qt5PrintSupport.dll`, `Qt5Svg.dll`, `bin/platforms/qwindows.dll`, etc.) to `build/windows/pcp.wxs.in` (`5901d20359`).
+  - [x] Package the compiled Python C-extension `.pyd` modules, `pcp` Python library, `sitecustomize.py`, `pcp2*`/`pmrep`/`pcp-*` scripts, and Python PMDAs in the MSI without bundling a 250 MB Python interpreter distribution.
+  - [x] Update `INSTALL.md` and `build/windows/README.md` in place (`AGENTS.md` Rule 2 & Rule 3) with the additional MSYS2 packages (`mingw-w64-x86_64-ncurses`, `mingw-w64-x86_64-python`, `mingw-w64-x86_64-python-setuptools`, `mingw-w64-x86_64-qt5-base`, `mingw-w64-x86_64-qt5-svg`) and updated `./configure` flags (`5901d20359`).
+- [x] **Phase C — Clean-Clone Verification (`AGENTS.md` Rule 2):**
+  - [x] Clone the pushed repository into a clean directory with `git clone -c core.autocrlf=false`, run `./configure`, `make default_pcp`, and `make -C build/windows pack_pcp`, extract the resulting MSI (`pcp-7.2.4-1.msi`, 46 MB) into a space-containing path (`...\Performance Co-Pilot`), and verify `pminfo.exe`, `pcp-htop.exe`, `pcp-atopsar.exe`, `pmdumptext.exe`, `pmchart.exe`, and `pmrep.py` without MSYS2 on `PATH`.
+- [x] **Phase D — 5-Lens Adversarial Review & Final Remediation:**
+  - [x] Perform final 5-lens audit across the entire 6-gate series, remediate findings (`import sys` in `src/python/setup.py` @ `517690380a`, `pmquery.exe` lookup in `src/pmchart/main.cpp` and `src/pmtime/main.cpp` @ `2c93e5e58c`, `.dll` extension priority in `src/python/pcp/__init__.py` to avoid matching `bin/pcp` wrapper script in MSI layout, `unsetenv("PCP_STDERR")` for `pmchart -C` CLI check mode in `src/pmchart/main.cpp`, and Windows drive-letter `C:/` path detection in `src/pmchart/view.cpp`), push additive commits to `origin`, and mark Gate 6 `[x] COMPLETE`.

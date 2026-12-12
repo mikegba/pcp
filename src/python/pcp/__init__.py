@@ -38,13 +38,6 @@ if sys.platform == "win32":
     def _pcp_win32_find_library(name):
         if name == "c":
             return _orig_find_library("msvcrt") or "msvcrt.dll"
-        res = _orig_find_library(name)
-        if res:
-            return res
-        if not name.startswith("lib"):
-            res = _orig_find_library("lib" + name)
-            if res:
-                return res
         candidates = [f"{name}.dll", f"lib{name}.dll"] if not name.startswith("lib") else [f"{name}.dll"]
         for d in _search_dirs:
             if not d:
@@ -53,6 +46,13 @@ if sys.platform == "win32":
                 full = os.path.join(d, cand)
                 if os.path.isfile(full):
                     return full
+        res = _orig_find_library(name)
+        if res and res.lower().endswith(".dll"):
+            return res
+        if not name.startswith("lib"):
+            res = _orig_find_library("lib" + name)
+            if res and res.lower().endswith(".dll"):
+                return res
         return None
 
     ctypes.util.find_library = _pcp_win32_find_library

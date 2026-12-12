@@ -275,7 +275,11 @@ bool OpenViewDialog::openView(const char *path)
 	f = stdin;
 	strcpy(_fname, "stdin");
     }
-    else if (path[0] == '/') {
+    else if (path[0] == '/'
+#ifdef IS_MINGW
+	     || path[0] == '\\' || (isalpha((unsigned char)path[0]) && path[1] == ':')
+#endif
+	    ) {
 	strcpy(_fname, path);
 	if ((f = fopen(_fname, "r")) == NULL)
 	    goto noview;

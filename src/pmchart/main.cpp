@@ -524,6 +524,7 @@ main(int argc, char ** argv)
 
 	case 'C':
 	    Cflag++;
+	    unsetenv("PCP_STDERR");
 	    break;
 
 	case 'c':
