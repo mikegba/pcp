@@ -22,6 +22,10 @@ install:	default
 	$(INSTALL) -m 755 -d $(CONFIGVAR)
 	$(INSTALL) -m 644 -t $(CONFIGVAR) $(VIEWS) $(CONFIGETC)
 	$(INSTALL) -m 755 -t $(CONFIGVAR)/$(EXEC_VIEWS) $(EXEC_VIEWS) $(CONFIGETC)/$(EXEC_VIEWS)
+ifeq "$(TARGET_OS)" "mingw"
+	$(INSTALL) -m 644 $(VIEWS) $(CONFIGVAR)
+	$(INSTALL) -m 755 $(EXEC_VIEWS) $(CONFIGVAR)/$(EXEC_VIEWS)
+endif
 
 default_pcp:	default
 
