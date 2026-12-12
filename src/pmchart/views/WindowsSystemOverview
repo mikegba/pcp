@@ -13,9 +13,10 @@ chart title "Physical Memory Allocation (Used, Cached, Free)" style stacking
     plot legend "Cached" color #f39c12 metric mem.util.cached
     plot legend "Free" color #2ecc71 metric mem.util.free
 
-chart title "Kernel Scheduler Context Switches / sec" style plot
+chart title "Kernel Scheduler Context Switches & System Calls / sec" style plot
     plot legend "Context Switches" color #3498db metric kernel.all.pswitch
+    plot legend "System Calls" color #9b59b6 metric kernel.all.syscalls
 
-chart title "System Calls & Dispatcher Runnable Threads" style plot
-    plot legend "System Calls" color #9b59b6 metric kernel.all.syscall
+chart title "Dispatcher Runnable Threads & Active Processes" style plot
     plot legend "Runnable Threads" color #e74c3c metric kernel.all.runnable
+    plot legend "Active Processes" color #2ecc71 metric kernel.num_processes

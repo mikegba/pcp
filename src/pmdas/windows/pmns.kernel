@@ -16,6 +16,7 @@ kernel.all {
     load		WINDOWS:2:0
     runnable		WINDOWS:2:1
     intr		WINDOWS:2:2
+    syscall		WINDOWS:2:3
     syscalls		WINDOWS:2:3
 }
 
