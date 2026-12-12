@@ -19,12 +19,24 @@
 #include <string.h>
 #include <ctype.h>
 #include <sys/time.h>
+#ifdef HAVE_SYS_RESOURCE_H
 #include <sys/resource.h>
+#endif
+#ifdef HAVE_SYS_SOCKET_H
 #include <sys/socket.h>
+#endif
+#ifdef HAVE_SYS_WAIT_H
 #include <sys/wait.h>
+#endif
+#ifdef HAVE_NETINET_IN_H
 #include <netinet/in.h>
+#endif
+#ifdef HAVE_NETINET_TCP_H
 #include <netinet/tcp.h>
+#endif
+#ifdef HAVE_SYSLOG_H
 #include <syslog.h>
+#endif
 #include "./cisco.h"
 
 extern int	port;
@@ -331,6 +343,10 @@ cp->host, PWPROMPT);
 
 static int	timeout;
 
+#ifdef IS_MINGW
+#define alarm(sec)	((void)0)
+#endif
+
 void
 onalarm(int dummy)
 {
@@ -504,7 +520,9 @@ grab_cisco(intf_t *ip)
     }
 
     timeout = 0;
+#ifdef SIGALRM
     signal(SIGALRM, onalarm);
+#endif
     /*
      * Choice of timeout here is somewhat arbitrary ... for a long
      * time this was 5 (seconds), but then testing with an entry

@@ -23,6 +23,13 @@
 #include <regex.h>
 #endif
 
+#ifndef O_NONBLOCK
+#define O_NONBLOCK 0
+#endif
+#ifdef IS_MINGW
+static inline int getpagesize(void) { return 4096; }
+#endif
+
 static int numlogfiles;
 static event_logfile_t *logfiles;
 

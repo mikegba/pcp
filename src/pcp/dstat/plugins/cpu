@@ -10,7 +10,7 @@ printtype = p
 colorstep = 34
 grouptype = 2
 filtertype = cpu
-usr = 100 * rate(kernel.percpu.cpu.user + kernel.percpu.cpu.nice + (defined(kernel.percpu.cpu.irq.soft) ? kernel.percpu.cpu.irq.soft : mkconst(0, meta=kernel.percpu.cpu.user)) + (defined(kernel.percpu.cpu.irq.hard) ? kernel.percpu.cpu.irq.hard : mkconst(0, meta=kernel.percpu.cpu.user)))
+usr = 100 * rate(kernel.percpu.cpu.user + (defined(kernel.percpu.cpu.nice) ? kernel.percpu.cpu.nice : mkconst(0, meta=kernel.percpu.cpu.user)) + (defined(kernel.percpu.cpu.irq.soft) ? kernel.percpu.cpu.irq.soft : mkconst(0, meta=kernel.percpu.cpu.user)) + (defined(kernel.percpu.cpu.irq.hard) ? kernel.percpu.cpu.irq.hard : mkconst(0, meta=kernel.percpu.cpu.user)))
 sys = 100 * rate(kernel.percpu.cpu.sys)
 idl = 100 * rate(kernel.percpu.cpu.idle)
 wai = 100 * rate(defined(kernel.percpu.cpu.wait.total) ? kernel.percpu.cpu.wait.total : mkconst(0, meta=kernel.percpu.cpu.user))
@@ -22,7 +22,7 @@ label = total cpu usage
 precision = 0
 printtype = p
 colorstep = 34
-usr = 100 * (rate(kernel.all.cpu.user) + rate(kernel.all.cpu.nice)) / hinv.ncpu
+usr = 100 * (rate(kernel.all.cpu.user) + rate(defined(kernel.all.cpu.nice) ? kernel.all.cpu.nice : mkconst(0, meta=kernel.all.cpu.user))) / hinv.ncpu
 sys = 100 * rate(kernel.all.cpu.sys) / hinv.ncpu
 idl = 100 * rate(kernel.all.cpu.idle) / hinv.ncpu
 wai = 100 * rate(defined(kernel.all.cpu.wait.total) ? kernel.all.cpu.wait.total : mkconst(0, meta=kernel.all.cpu.user)) / hinv.ncpu

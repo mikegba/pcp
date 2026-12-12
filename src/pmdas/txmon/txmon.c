@@ -17,8 +17,10 @@
 
 #include <pcp/pmapi.h>
 #include <pcp/pmda.h>
+#ifndef IS_MINGW
 #include <sys/ipc.h>
 #include <sys/shm.h>
+#endif
 #include "domain.h"
 
 #define CACHELINE	32

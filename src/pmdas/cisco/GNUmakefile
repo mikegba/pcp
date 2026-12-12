@@ -38,15 +38,14 @@ default:	build-me
 
 include $(BUILDRULES)
 
-ifneq "$(TARGET_OS)" "mingw"
 build-me:	$(TARGETS)
 
 install:	build-me
 	$(INSTALL) -m 755 -d $(PMDAADMDIR)
 	$(INSTALL) -m 755 -d $(PMDATMPDIR)
-	$(INSTALL) -m 755 -t $(PMDATMPDIR)/pmda$(IAM) $(IAM) $(PMDAADMDIR)/pmda$(IAM) 
+	$(INSTALL) -m 755 -t $(PMDATMPDIR)/pmda$(IAM)$(EXECSUFFIX) $(IAM)$(EXECSUFFIX) $(PMDAADMDIR)/pmda$(IAM)$(EXECSUFFIX)
 	$(INSTALL) -m 755 -t $(PMDATMPDIR)/parse parse.sh $(PMDAADMDIR)/parse
-	$(INSTALL) -m 755 -t $(PMDATMPDIR) probe Install Remove $(PMDAADMDIR)
+	$(INSTALL) -m 755 -t $(PMDATMPDIR) probe$(EXECSUFFIX) Install Remove $(PMDAADMDIR)
 	$(INSTALL) -m 644 -t $(PMDATMPDIR) $(DFILES) root help pmns domain.h $(PMDAADMDIR)
 ifeq "$(ENABLE_QT)" "true"
 	$(INSTALL) -m 644 -t $(PMCHARTVARDIR)/Cisco Cisco.pmchart $(PMCHARTDIR)/Cisco
@@ -55,10 +54,6 @@ endif
 	$(INSTALL) -m 755 -d $(PMIEVARDIR)
 	$(INSTALL) -m 644 -t $(PMIEVARDIR)/in_util cisco.in_util.pmie $(PMIEDIR)/in_util
 	$(INSTALL) -m 644 -t $(PMIEVARDIR)/out_util cisco.out_util.pmie $(PMIEDIR)/out_util
-else
-build-me:
-install:
-endif
 
 $(IAM)$(EXECSUFFIX):	$(OBJECTS)
 

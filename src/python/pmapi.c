@@ -1495,6 +1495,8 @@ MOD_INIT(cpmapi)
 {
     PyObject *module, *dict, *edict;
 
+    pmSetProgname(NULL);
+
     MOD_DEF(module, "cpmapi", NULL, methods);
     if (module == NULL)
 	return MOD_ERROR_VAL;

@@ -21,14 +21,19 @@ Performance Metrics Domain Agent exporting chronyd metrics.
 from ctypes import c_int
 import os
 
-import cpmapi as c_api
 from pcp.pmapi import pmUnits
 from pcp.pmda import PMDA, pmdaIndom, pmdaMetric
+import cpmapi as c_api
 import subprocess
 
-import pwd
+try:
+    import pwd
+except ImportError:
+    pwd = None
 
 def user_exists(username):
+    if pwd is None:
+        return False
     try:
         pwd.getpwnam(username)
         return True

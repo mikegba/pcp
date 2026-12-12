@@ -233,7 +233,7 @@ getcport(void)
     }
 #else
     /* see MSDN tech note: "Using SO_REUSEADDR and SO_EXCLUSIVEADDRUSE" */
-    if (setsockopt(sfd, SOL_SOCKET, SO_EXCLUSIVEADDRUSE, (char *) &one,
+    if (setsockopt(fd, SOL_SOCKET, SO_EXCLUSIVEADDRUSE, (char *) &one,
 				    (__pmSockLen)sizeof(one)) < 0) {
 	pmNotifyErr(LOG_ERR, "getcport: setsockopt(excladdruse): %s",
 		netstrerror());

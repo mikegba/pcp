@@ -69,4 +69,6 @@ Brewfile.lock.json
 # Windows build & smoketest artifacts
 build/windows/pcp.wxs
 smoketest/
+__pycache__/
+
 

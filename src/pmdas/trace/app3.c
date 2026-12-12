@@ -36,10 +36,18 @@
 #include <unistd.h>
 #include <string.h>
 #include <time.h>
+#include <pcp/pmapi.h>
+#ifdef HAVE_SYS_WAIT_H
 #include <sys/wait.h>
+#endif
 #include <sys/types.h>
 #include <pthread.h>
 #include <pcp/trace.h>
+
+#ifdef IS_MINGW
+#define srand48(s) srand((unsigned int)(s))
+#define lrand48() ((long)rand())
+#endif
 
 
 #define IO_UPPER_LIMIT		1000	/* I/O ops */
@@ -74,7 +82,11 @@ main(int argc, char **argv)
     }
 
     for (i=0; i < 3; i++) {
+#ifdef IS_MINGW
+	pthread_join(p[i], NULL);
+#else
 	wait(NULL);
+#endif
 	fprintf(stderr, "%s: reaped sproc #%d\n", prog, i);
     }
 

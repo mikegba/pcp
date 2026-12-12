@@ -129,7 +129,11 @@ void setupEnvironment(void)
     QString confirm = pmGetConfig("PCP_BIN_DIR");
     confirm.prepend("PCP_XCONFIRM_PROG=");
     confirm.append(QChar(pmPathSeparator()));
+#ifdef IS_MINGW
+    confirm.append("pmquery.exe");
+#else
     confirm.append("pmquery");
+#endif
     if ((value = strdup((const char *)confirm.toLatin1())) != NULL)
 	putenv(value);
     if (getenv("PCP_STDERR") == NULL &&	// do not overwrite, for QA
@@ -520,6 +524,7 @@ main(int argc, char ** argv)
 
 	case 'C':
 	    Cflag++;
+	    unsetenv("PCP_STDERR");
 	    break;
 
 	case 'c':
@@ -707,7 +712,7 @@ main(int argc, char ** argv)
     else if (liveGroup->numContexts() > 0) {
 	liveGroup->defaultTZ(tzLabel, tzString);
 	pmtimevalNow(&logStartTime);
-	logEndTime.tv_sec = PM_MAX_TIME_T;
+	logEndTime.tv_sec = (sizeof(logEndTime.tv_sec) == sizeof(int)) ? INT_MAX : PM_MAX_TIME_T;
 	logEndTime.tv_usec = 0;
 	pmtimevalTotimespec(&logStartTime, &logstart_ts);
 	pmtimevalTotimespec(&logEndTime, &logend_ts);
@@ -776,8 +781,10 @@ main(int argc, char ** argv)
     setupViewGlobals();
     pmflush();
 
-    if (Cflag)	// done with -c config, quit
+    if (Cflag) {	// done with -c config, quit
+	pmtime->quit();
 	return 0;
+    }
 
     pmchart->enableUi();
     pmchart->show();

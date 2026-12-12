@@ -52,7 +52,7 @@ $(XMLFILE): $(XMLFILE).in
 install: default $(SUBDIRS)
 	$(SUBDIRS_MAKERULE)
 ifeq ($(WINDOW),win)
-	$(INSTALL) -m 755 $(BINARY) $(PCP_BIN_DIR)/$(COMMAND)
+	$(INSTALL) -m 755 $(BINARY) $(PCP_BIN_DIR)/$(COMMAND)$(EXECSUFFIX)
 endif
 ifeq ($(WINDOW),x11)
 	$(INSTALL) -m 755 $(BINARY) $(PCP_BIN_DIR)/$(COMMAND)
@@ -82,7 +82,15 @@ default_pcp:	default
 install_pcp:	install
 
 images:	$(ICNFILE)
+ifeq "$(TARGET_OS)" "mingw"
+	rm -rf images && cp -rf $(TOPDIR)/images images
+else
 	$(LN_S) $(TOPDIR)/images images
+endif
 
 $(ICNFILE):
+ifeq "$(TARGET_OS)" "mingw"
+	cp -f $(TOPDIR)/images/$(ICNFILE) $(ICNFILE)
+else
 	$(LN_S) $(TOPDIR)/images/$(ICNFILE) $(ICNFILE)
+endif

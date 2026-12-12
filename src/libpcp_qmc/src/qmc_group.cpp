@@ -54,13 +54,14 @@ QmcGroup::QmcGroup(bool restrictArchives)
 	    if (tzLocal < 0)
 		pmprintf("%s: Warning: Timezone for localhost: %s\n",
 			 pmGetProgname(), pmErrStr(tzLocal));
-	    else {
+	    else
 		tzLocalString = tz;
-		my.tzDefault = tzLocal;
-		my.tzFlag = localTZ;
-	    }
 	}
 	tzLocalInit = true;
+    }
+    if (tzLocal >= 0) {
+	my.tzDefault = tzLocal;
+	my.tzFlag = localTZ;
     }
 }
 

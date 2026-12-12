@@ -31,7 +31,6 @@ default: build-me
 
 include $(BUILDRULES)
 
-ifneq "$(TARGET_OS)" "mingw"
 build-me: $(CMDTARGET)
 
 install:	build-me
@@ -43,10 +42,6 @@ install:	build-me
 	$(INSTALL) -m 755 -d $(PMDACONFIG)
 	$(INSTALL) -m 755 -d $(PMDACONFIG).conf.d
 	$(INSTALL) -m 644 -t $(PMDATMPDIR)/sample.conf pipe.conf $(PMDACONFIG)/sample.conf
-else
-build-me:
-install:
-endif
 
 event.o pipe.o: event.h
 util.o event.o pipe.o: util.h

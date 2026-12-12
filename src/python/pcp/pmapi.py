@@ -2720,6 +2720,9 @@ class pmContext(object):
             dst = time.localtime().tm_isdst
         offset = time.altzone if dst else time.timezone
         timezone = time.tzname[dst]
+        if " " in timezone:
+            squashed = "".join(c for c in timezone if c.isupper())
+            timezone = squashed if squashed else "GMT"
         if offset:
             offset_hr = int(offset / 3600.0)
             offset_min = int(offset % 3600 / 60)

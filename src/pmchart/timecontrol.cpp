@@ -57,6 +57,8 @@ void TimeControl::quit()
 {
     disconnect(this, SIGNAL(finished(int, QProcess::ExitStatus)), this,
 		    SLOT(endTimeControl()));
+    disconnect(this, SIGNAL(readyReadStandardOutput()), this,
+		    SLOT(readPortFromStdout()));
     if (my.liveSocket)
 	disconnect(my.liveSocket, SIGNAL(disconnected()), this,
 			SLOT(liveCloseConnection()));
@@ -72,6 +74,10 @@ void TimeControl::quit()
 	my.archiveSocket = NULL;
     }
     terminate();
+#ifdef IS_MINGW
+    if (!waitForFinished(500))
+	kill();
+#endif
 }
 
 void TimeControl::init(int port, bool live,
@@ -152,12 +158,16 @@ void TimeControl::addArchive(
 
 void TimeControl::liveConnect()
 {
+    if (!my.liveSocket)
+	return;
     console->post("Connecting to pmtime, live source");
     my.liveSocket->connectToHost(QHostAddress::LocalHost, my.tcpPort);
 }
 
 void TimeControl::archiveConnect()
 {
+    if (!my.archiveSocket)
+	return;
     console->post("Connecting to pmtime, archive source");
     my.archiveSocket->connectToHost(QHostAddress::LocalHost, my.tcpPort);
 }
@@ -299,7 +309,7 @@ void TimeControl::readPortFromStdout(void)
     bool ok;
     QString data = readAllStandardOutput();
 
-    my.tcpPort = data.remove("port=").toInt(&ok, 10);
+    my.tcpPort = data.remove("port=").remove(QChar('\0')).trimmed().toInt(&ok, 10);
     if (!ok) {
 	QMessageBox::critical(0,
 		QApplication::tr("Fatal error"),

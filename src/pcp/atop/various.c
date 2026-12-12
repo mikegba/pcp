@@ -567,6 +567,7 @@ val2Hzstr(count_t value, char *strvalue, size_t buflen)
 #define	ONEPBYTE	1125899906842624LL
 #define	ONEEBYTE	1152921504606846976LL
 
+#undef	MAXBYTE
 #define	MAXBYTE		999
 #define	MAXKBYTE	(ONEKBYTE*999L)
 #define	MAXKBYTE9	(ONEKBYTE*9L)
@@ -1008,11 +1009,13 @@ setup_context(pmOptions *opts)
 
 			pmsprintf(path, sizeof(path), "%s/local.conf",
 				pmGetConfig("PCP_SYSCONF_DIR"));
-			setenv("PCP_PMCDCONF_FILE", path, 0);
+			if (access(path, R_OK) == 0)
+				setenv("PCP_PMCDCONF_FILE", path, 0);
 
 			pmsprintf(path, sizeof(path), "%s/pmns/local.root",
 				pmGetConfig("PCP_VAR_DIR"));
-			setenv("PMNS_DEFAULT", path, 0);
+			if (access(path, R_OK) == 0)
+				setenv("PMNS_DEFAULT", path, 0);
 
 			opts->context = PM_CONTEXT_LOCAL;
 			source = NULL;

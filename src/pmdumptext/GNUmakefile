@@ -24,7 +24,7 @@ ifeq ($(WINDOW),mac)
 	$(INSTALL) -m 755 $(BINARY) $(PCP_BIN_DIR)/$(COMMAND)
 	rm $(BINARY)
 else
-	$(INSTALL) -m 755 $(BINARY) $(PCP_BIN_DIR)/$(COMMAND)
+	$(INSTALL) -m 755 $(BINARY) $(PCP_BIN_DIR)/$(COMMAND)$(EXECSUFFIX)
 endif
 	$(INSTALL) -S $(BASHDIR)/pcp $(BASHDIR)/$(COMMAND)
 else

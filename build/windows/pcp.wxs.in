@@ -57,10 +57,18 @@
               <File Id="xz.exe" Source="$(var.SourceDir)/bin/xz.exe" />
               <File Id="pcp_eventlog.exe" Source="$(var.SourceDir)/bin/pcp-eventlog.exe" />
               <File Id="pcp_setevent.exe" Source="$(var.SourceDir)/bin/pcp-setevent.exe" />
+@EXTRA_BIN_FILES@
               <Environment Id="PCP_PATH_ENV" Action="set" Name="PATH" Part="last" System="yes" Value="[BIN_DIR]" />
               <Environment Id="PCP_PATH_LIB_ENV" Action="set" Name="PATH" Part="last" System="yes" Value="[LIB_DIR]" />
+              <Environment Id="PCP_PYTHONPATH_ENV" Action="set" Name="PYTHONPATH" Part="last" System="yes" Value="[PYTHON_LIB_DIR]" />
               <Environment Id="PCP_DIR_ENV" Action="set" Name="PCP_DIR" Part="all" System="yes" Value="[PCP_INSTALL_DIR]" />
             </Component>
+            <Directory Id="QT_PLATFORMS_DIR" Name="platforms">
+              <Component Id="PcpQtPlatformComponent" Guid="C814E920-6B3A-4D71-9E52-4F8C3A107D62" Win64="yes">
+                <CreateFolder />
+@QT_PLATFORM_FILES@
+              </Component>
+            </Directory>
             <Component Id="PcpServiceComponent" Guid="E3D7B001-A482-4CB8-812C-58E62886E181" Win64="yes">
               <Condition>Privileged</Condition>
               <File Id="pcp_services.exe" Source="$(var.SourceDir)/bin/pcp-services.exe" KeyPath="yes" />
@@ -94,6 +102,18 @@
               <File Id="libpcp_gui.dll" Source="$(var.SourceDir)/lib/libpcp_gui.dll" />
 @RUNTIME_DLL_FILES@
             </Component>
+            <Directory Id="PYTHON_LIB_DIR" Name="python">
+              <Component Id="PcpPythonSiteComponent" Guid="B421D839-5A7C-4E18-8F34-2D9E6C105B41" Win64="yes">
+                <CreateFolder />
+@PYTHON_SITE_FILES@
+              </Component>
+              <Directory Id="PYTHON_PCP_PKG_DIR" Name="pcp">
+                <Component Id="PcpPythonPkgComponent" Guid="E732F940-8C1D-4B29-9A63-1F4D8E206C52" Win64="yes">
+                  <CreateFolder />
+@PYTHON_PKG_FILES@
+                </Component>
+              </Directory>
+            </Directory>
           </Directory>
           <Directory Id="ETC_DIR" Name="etc">
             <Component Id="PcpConfigComponent" Guid="D2C97E75-812B-4A73-A33E-6017E5E6E77A" Win64="yes">
@@ -101,6 +121,17 @@
               <File Id="pmcd.conf" Source="$(var.SourceDir)/etc/pmcd.conf" />
               <Environment Id="PCP_CONF_ENV" Action="set" Name="PCP_CONF" Part="all" System="yes" Value="[ETC_DIR]pcp.conf" />
             </Component>
+            <Directory Id="ETC_LABELS_DIR" Name="labels">
+              <Component Id="PcpLabelsDirComponent" Guid="91A4C823-7B2E-4D19-8C53-3E7F9A204D81" Win64="yes">
+                <CreateFolder />
+              </Component>
+            </Directory>
+            <Directory Id="ETC_DSTAT_DIR" Name="dstat">
+              <Component Id="PcpDstatConfigComponent" Guid="82B5D934-6C3F-4E20-9D64-4F8A1B305E92" Win64="yes">
+                <CreateFolder />
+@DSTAT_CONFIG_FILES@
+              </Component>
+            </Directory>
           </Directory>
           <Directory Id="VAR_DIR" Name="var">
             <Directory Id="PMNS_DIR" Name="pmns">
@@ -178,6 +209,7 @@
                 <File Id="sockets_derived.conf" Source="$(var.SourceDir)/pmdas/sockets/sockets-derived.conf" />
               </Component>
             </Directory>
+@EXTRA_PMDA_DIRS@
           </Directory>
           <Directory Id="MANIFEST_DIR" Name="manifests">
             <Component Id="PcpManifestComponent" Guid="A3E54C21-817B-4E38-A932-5F2D9B387C11" Win64="yes">
@@ -190,9 +222,14 @@
 
     <Feature Id="Complete" Title="Performance Co-Pilot Core" Level="1">
       <ComponentRef Id="PcpCoreBinaries" />
+      <ComponentRef Id="PcpQtPlatformComponent" />
       <ComponentRef Id="PcpServiceComponent" />
       <ComponentRef Id="PcpLibraries" />
+      <ComponentRef Id="PcpPythonSiteComponent" />
+      <ComponentRef Id="PcpPythonPkgComponent" />
       <ComponentRef Id="PcpConfigComponent" />
+      <ComponentRef Id="PcpLabelsDirComponent" />
+      <ComponentRef Id="PcpDstatConfigComponent" />
       <ComponentRef Id="PcpPmnsComponent" />
       <ComponentRef Id="PcpDerivedComponent" />
       <ComponentRef Id="PcpPmieConfigComponent" />
@@ -201,6 +238,7 @@
       <ComponentRef Id="WindowsPmdaComponent" />
       <ComponentRef Id="EtwPmdaComponent" />
       <ComponentRef Id="SocketsPmdaComponent" />
+@EXTRA_PMDA_REFS@
       <ComponentRef Id="PcpManifestComponent" />
     </Feature>
   </Product>

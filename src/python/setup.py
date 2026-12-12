@@ -22,6 +22,7 @@ from setuptools import setup, find_packages, Extension
 # To use a consistent encoding
 from codecs import open
 from os import path
+import sys
 
 # Get the long description from the README file
 here = path.abspath(path.dirname(__file__))
@@ -38,6 +39,7 @@ setup(name = 'pcp',
     author_email = 'pcp@groups.io',
     url = 'https://pcp.io',
     packages = find_packages(),
+    py_modules = ['sitecustomize'] if sys.platform == 'win32' else [],
     ext_modules = [
         Extension('cpmapi', ['pmapi.c'], libraries = ['pcp']),
         Extension('cpmda', ['pmda.c'], libraries = ['pcp_pmda', 'pcp']),

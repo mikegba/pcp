@@ -37,6 +37,9 @@
 #include <pthread.h>
 #endif
 
+#ifndef LOG_PRIMASK
+#define LOG_PRIMASK     0x07
+#endif
 #define LOG_PRI(p)      ((p) & LOG_PRIMASK)
 
 static int	cycles;		/* completed cycles */
@@ -171,6 +174,7 @@ logmessage(int priority, const char *format, ...)
 }
 
 
+#ifndef IS_MINGW
 static void
 onhup(int dummy)
 {
@@ -190,6 +194,7 @@ onalarm(int dummy)
     if (pmDebugOptions.appl1)
 	fprintf(stderr, "Timeout!\n");
 }
+#endif
 
 /*
  * the sproc starts here to refresh the metric values periodically
@@ -203,6 +208,7 @@ refresh(void *dummy)
     struct timeval	startcycle;
     struct timeval	now;
     struct timeval	then;
+#ifndef IS_MINGW
     struct rusage	cpu_now;
     struct rusage	cpu_then;
     char		*argv[4];
@@ -230,15 +236,75 @@ refresh(void *dummy)
     argv[1] = "-c";
     argv[2] = "";
     argv[3] = NULL;
+#else
+    (void)timedout;
+    (void)shpid;
+    (void)sts;
+#endif
 
     for ( ; ; ) {
 	cycles++;
 	pmtimevalNow(&startcycle);
-	if (pmDebugOptions.appl1)
-	    fprintf(stderr, "\nStart cycle @ %s", ctime(&startcycle.tv_sec));
+	if (pmDebugOptions.appl1) {
+	    time_t start_sec = (time_t)startcycle.tv_sec;
+	    fprintf(stderr, "\nStart cycle @ %s", ctime(&start_sec));
+	}
 	for (i = 0; i < numcmd; i++) {
 	    if (pmDebugOptions.appl1)
 		fprintf(stderr, "[%s] %s ->\n", cmdlist[i].tag, cmdlist[i].cmd);
+#ifdef IS_MINGW
+	    pmtimevalNow(&then);
+	    fflush(stderr);
+	    fflush(stdout);
+	    {
+		STARTUPINFOA si;
+		PROCESS_INFORMATION pi;
+		char cmdline[2048];
+		DWORD wait_rc, exit_code = 0;
+		FILETIME ft_create, ft_exit, ft_kern, ft_user;
+
+		ZeroMemory(&si, sizeof(si));
+		si.cb = sizeof(si);
+		ZeroMemory(&pi, sizeof(pi));
+		pmsprintf(cmdline, sizeof(cmdline), "cmd.exe /c %s", cmdlist[i].cmd);
+		if (!CreateProcessA(NULL, cmdline, NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, NULL, &si, &pi)) {
+		    logmessage(LOG_CRIT, "refresh: CreateProcessA() failed: %s", osstrerror());
+		    cmdlist[i].status = STATUS_SYS;
+		    cmdlist[i].error = oserror();
+		    cmdlist[i].real = cmdlist[i].usr = cmdlist[i].sys = -1;
+		    continue;
+		}
+		wait_rc = WaitForSingleObject(pi.hProcess, timeout ? (DWORD)(timeout * 1000) : INFINITE);
+		pmtimevalNow(&now);
+		if (wait_rc == WAIT_TIMEOUT) {
+		    TerminateProcess(pi.hProcess, 1);
+		    WaitForSingleObject(pi.hProcess, 1000);
+		    cmdlist[i].error = PM_ERR_TIMEOUT;
+		    cmdlist[i].status = STATUS_TIMEOUT;
+		    cmdlist[i].real = cmdlist[i].usr = cmdlist[i].sys = -1;
+		} else {
+		    GetExitCodeProcess(pi.hProcess, &exit_code);
+		    cmdlist[i].error = (int)exit_code;
+		    cmdlist[i].status = (exit_code == 0) ? STATUS_OK : STATUS_EXIT;
+		    cmdlist[i].real = 1000.0f * (float)(now.tv_sec - then.tv_sec) +
+				      (float)(now.tv_usec - then.tv_usec) / 1000.0f;
+		    if (GetProcessTimes(pi.hProcess, &ft_create, &ft_exit, &ft_kern, &ft_user)) {
+			ULARGE_INTEGER uk, uu;
+			uk.LowPart = ft_kern.dwLowDateTime;
+			uk.HighPart = ft_kern.dwHighDateTime;
+			uu.LowPart = ft_user.dwLowDateTime;
+			uu.HighPart = ft_user.dwHighDateTime;
+			cmdlist[i].usr = (float)((double)uu.QuadPart / 10000.0);
+			cmdlist[i].sys = (float)((double)uk.QuadPart / 10000.0);
+		    } else {
+			cmdlist[i].usr = 0.0f;
+			cmdlist[i].sys = 0.0f;
+		    }
+		}
+		CloseHandle(pi.hThread);
+		CloseHandle(pi.hProcess);
+	    }
+#else
 	    getrusage(RUSAGE_CHILDREN, &cpu_then);
 	    pmtimevalNow(&then);
 	    fflush(stderr);
@@ -332,6 +398,7 @@ refresh(void *dummy)
 		cmdlist[i].sys = 1000 * (float)(cpu_now.ru_stime.tv_sec - cpu_then.ru_stime.tv_sec) +
 			    (float)(cpu_now.ru_stime.tv_usec - cpu_then.ru_stime.tv_usec) / 1000;
 	    }
+#endif
 
 	    if (pmDebugOptions.appl1)
 		fprintf(stderr, "status: %d error: %d real: %.3f usr: %.3f sys: %.3f\n\n",
@@ -339,6 +406,7 @@ refresh(void *dummy)
 		    cmdlist[i].real, cmdlist[i].usr, cmdlist[i].sys);
 	}
 
+#ifndef IS_MINGW
 	/*
 	 * harvest delinquent children ... includes those who were fork()'d
 	 * above, and timed out.
@@ -348,6 +416,7 @@ refresh(void *dummy)
 	    if (sts <= 0)
 		break;
 	 }
+#endif
 
 	pmtimevalNow(&now);
 	if (cycletime) {

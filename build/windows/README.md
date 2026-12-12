@@ -37,6 +37,12 @@ PCP supports both **Linux-hosted MinGW-w64 cross-compilation** (see [`build/ci/p
      mingw-w64-x86_64-libuv \
      mingw-w64-x86_64-openssl \
      mingw-w64-x86_64-sqlite3 \
+     mingw-w64-x86_64-ncurses \
+     mingw-w64-x86_64-python \
+     mingw-w64-x86_64-python-setuptools \
+     mingw-w64-x86_64-python-requests \
+     mingw-w64-x86_64-qt5-base \
+     mingw-w64-x86_64-qt5-svg \
      mingw-w64-ucrt-x86_64-msitools
    ```
    - **Why `perl` is explicit:** Starting with MSYS2 `20260927`, `perl` is no longer pre-installed in the base image and is required by PCP build scripts and man/help generation.
@@ -65,7 +71,7 @@ Set `MSYSTEM=MINGW64` (in the parent PowerShell/cmd environment before starting 
 export MSYSTEM=MINGW64
 export PATH="/mingw64/bin:/usr/bin:/c/Windows/System32:/c/Windows"
 
-./configure --prefix=/mingw64 --build=x86_64-w64-mingw32 --host=x86_64-w64-mingw32 --disable-ssp --without-python3
+./configure --prefix=/mingw64 --build=x86_64-w64-mingw32 --host=x86_64-w64-mingw32 --disable-ssp
 make default_pcp
 ```
 

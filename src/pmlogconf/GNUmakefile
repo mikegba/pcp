@@ -21,7 +21,7 @@ DISTARGET = $(PCP_BIN_DIR)/$(CMDTARGET)
 CFILES = util.c pmlogconf.c pmrepconf.c
 NFILES = util.h pmlogconf.h
 LLDLIBS = $(PCPLIB) $(LIB_FOR_REGEX)
-LDIRT = pmrepconf
+LDIRT = pmrepconf$(EXECSUFFIX)
 
 SUBDIRS = \
 	cpu \
@@ -44,21 +44,21 @@ SUBDIRS = \
 # Otherwise zeroconf will be installed for all platforms as
 # the default, which is not what we want (it's opt-in).
 #
-ifneq (, $(filter linux darwin, $(TARGET_OS)))
+ifneq (, $(filter linux darwin mingw, $(TARGET_OS)))
 SUBDIRS += zeroconf
 PMCHECK=zeroconf.pmcheck
 else
 PMCHECK=no.zeroconf.pmcheck
 endif
 
-default: $(CMDTARGET) pmrepconf makefiles $(PMCHECK)
+default: $(CMDTARGET) pmrepconf$(EXECSUFFIX) makefiles $(PMCHECK)
 
 include $(BUILDRULES)
 
 install: default $(SUBDIRS)
 	$(SUBDIRS_MAKERULE)
 	$(INSTALL) -m 755 $(CMDTARGET) $(DISTARGET)
-	$(INSTALL) -S $(DISTARGET) $(PCP_BIN_DIR)/pmrepconf
+	$(INSTALL) -S $(DISTARGET) $(PCP_BIN_DIR)/pmrepconf$(EXECSUFFIX)
 	$(INSTALL) -S $(DISTARGET) $(PCP_BINADM_DIR)/$(CMDTARGET)
 	$(INSTALL) -m 755 $(PMCHECK) $(PCP_SHARE_DIR)/lib/pmcheck/zeroconf
 
@@ -66,7 +66,7 @@ default_pcp : default
 
 install_pcp : install
 
-pmrepconf:	$(CMDTARGET)
+pmrepconf$(EXECSUFFIX):	$(CMDTARGET)
 	@$(LN_S) -f $^ $@
 
 # for src-link-pcp target from buildrules

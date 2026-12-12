@@ -132,6 +132,8 @@ eol:
     // skip to first non-white space
     p = buf;
     while ((c = fgetc(f)) != EOF) {
+	if ((char)c == '\r')
+	    continue;
 	if ((char)c == '\n')
 	    goto eol;
 	if (!isspace((char)c)) {
@@ -149,6 +151,7 @@ eol:
 
     for ( ; p < &buf[MAXWDSZ]; ) {
 	if ((c = fgetc(f)) == EOF) break;
+	if ((char)c == '\r') continue;
 	if ((char)c == '\n') {
 	    lastc = c;
 	    break;
@@ -272,7 +275,11 @@ bool OpenViewDialog::openView(const char *path)
 	f = stdin;
 	strcpy(_fname, "stdin");
     }
-    else if (path[0] == '/') {
+    else if (path[0] == '/'
+#ifdef IS_MINGW
+	     || path[0] == '\\' || (isalpha((unsigned char)path[0]) && path[1] == ':')
+#endif
+	    ) {
 	strcpy(_fname, path);
 	if ((f = fopen(_fname, "r")) == NULL)
 	    goto noview;

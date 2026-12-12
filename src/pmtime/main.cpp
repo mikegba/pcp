@@ -36,7 +36,11 @@ static void setupEnvironment(void)
     QString confirm = pmGetConfig("PCP_BIN_DIR");
     confirm.prepend("PCP_XCONFIRM_PROG=");
     confirm.append(QChar(pmPathSeparator()));
+#ifdef IS_MINGW
+    confirm.append("pmquery.exe");
+#else
     confirm.append("pmquery");
+#endif
     if ((value = strdup((const char *)confirm.toLatin1())) != NULL)
 	putenv(value);
     if (getenv("PCP_STDERR") == NULL &&	// do not overwrite, for QA
@@ -117,7 +121,7 @@ int main(int argc, char **argv)
 	char	name[32];
 
 	sts = pmsprintf(name, sizeof(name), "port=%u\n", opts.guiport);
-	if (write(fileno(stdout), name, sts + 1) < 0) {
+	if (write(fileno(stdout), name, sts) < 0) {
 	    if (errno != EPIPE) {
 		pmprintf("%s: cannot write port for client: %s\n",
 		    pmGetProgname(), strerror(errno));

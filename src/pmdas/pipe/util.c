@@ -38,6 +38,30 @@ start_cmd(const char *cmd, const char *usr, pid_t *ppid)
 	pmNotifyErr(LOG_INFO, "%s: Trying to run command: %s", __FUNCTION__,
 		  cmd);
 
+#ifdef IS_MINGW
+    (void)i;
+    (void)sts;
+    (void)usr;
+    pipe_fds[0] = pipe_fds[1] = -1;
+    {
+	char *argv[4];
+	argv[0] = "cmd.exe";
+	argv[1] = "/c";
+	argv[2] = (char *)cmd;
+	argv[3] = NULL;
+	child_pid = __pmProcessCreate(argv, &pipe_fds[PARENT_END], &pipe_fds[CHILD_END]);
+	if (child_pid < (pid_t)0) {
+	    pmNotifyErr(LOG_ERR, "%s: __pmProcessCreate() returned %s", __FUNCTION__,
+			pmErrStr((int)child_pid));
+	    return -1;
+	}
+	if (pipe_fds[CHILD_END] >= 0)
+	    close(pipe_fds[CHILD_END]);
+	if (ppid != NULL)
+	    *ppid = child_pid;
+	return pipe_fds[PARENT_END];
+    }
+#else
     /* Create the pipes. */
 #if defined(HAVE_PIPE2)
     if ((pipe2(pipe_fds, O_CLOEXEC|O_NONBLOCK)) < 0) {
@@ -119,16 +143,33 @@ start_cmd(const char *cmd, const char *usr, pid_t *ppid)
     }
 
     return pipe_fds[PARENT_END];
+#endif
 }
 
 int
 stop_cmd(pid_t pid)
 {
-    pid_t	wait_pid;
-    int		sts, wstatus = 0;
+    int		wstatus = 0;
 
     if (pmDebugOptions.appl0)
 	pmNotifyErr(LOG_INFO, "stop_cmd: killing pid %" FMT_PID, pid);
+
+#ifdef IS_MINGW
+    if (pid > 0) {
+	HANDLE ph = OpenProcess(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE, (DWORD)pid);
+	__pmProcessTerminate(pid, 1);
+	if (ph != NULL) {
+	    DWORD code = 0;
+	    WaitForSingleObject(ph, 5000);
+	    if (GetExitCodeProcess(ph, &code))
+		wstatus = (int)code;
+	    CloseHandle(ph);
+	}
+    }
+    return wstatus;
+#else
+    pid_t	wait_pid;
+    int		sts;
 
     /* Send the TERM signal. */
     sts = kill(pid, SIGTERM);
@@ -147,16 +188,30 @@ stop_cmd(pid_t pid)
 
     /* Return process exit status. */
     return wstatus;
+#endif
 }
 
 int
 wait_cmd(pid_t pid)
 {
-    pid_t	wait_pid;
     int		wstatus = 0;
 
     if (pmDebugOptions.appl0)
 	pmNotifyErr(LOG_INFO, "wait_cmd: checking pid %" FMT_PID, pid);
+
+#ifdef IS_MINGW
+    if (pid <= 0)
+	return -1;
+    {
+	DWORD code = 0;
+	if (!GetExitCodeProcess((HANDLE)(intptr_t)pid, &code) || code == STILL_ACTIVE)
+	    return -1;
+	CloseHandle((HANDLE)(intptr_t)pid);
+	wstatus = (int)code;
+	return wstatus;
+    }
+#else
+    pid_t	wait_pid;
 
     /* Check whether the process has gone away. */
     wait_pid = waitpid(pid, &wstatus, WNOHANG);
@@ -168,4 +223,5 @@ wait_cmd(pid_t pid)
 
     /* Return process status. */
     return wait_pid == pid ? wstatus : -1;
+#endif
 }
