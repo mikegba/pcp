@@ -1,0 +1,118 @@
+name: Windows MSI Build & Smoke Test
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'build/windows/**'
+      - 'src/pmdas/windows/**'
+      - 'src/pmdas/etw/**'
+      - 'src/pmdas/windows_sockets/**'
+      - 'src/include/pcp/mingw/**'
+      - 'src/pmchart/**'
+      - 'src/pmtime/**'
+      - 'src/pmquery/**'
+      - 'src/pmdumptext/**'
+      - 'src/python/**'
+      - '.github/workflows/windows-msi.yml'
+  pull_request:
+    paths:
+      - 'build/windows/**'
+      - 'src/pmdas/windows/**'
+      - 'src/pmdas/etw/**'
+      - 'src/pmdas/windows_sockets/**'
+      - 'src/include/pcp/mingw/**'
+      - 'src/pmchart/**'
+      - 'src/pmtime/**'
+      - 'src/pmquery/**'
+      - 'src/pmdumptext/**'
+      - 'src/python/**'
+      - '.github/workflows/windows-msi.yml'
+
+jobs:
+  windows-mingw64-msi:
+    name: MSYS2 MINGW64 Build, MSI Package & Smoke Test
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: Configure Git LF line endings
+        shell: pwsh
+        run: git config --global core.autocrlf false
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up MSYS2 MINGW64 toolchain & dependencies
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            git make autoconf automake libtool bison flex perl
+            diffutils patch tar gzip xz sed gawk grep which pkgconf
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-binutils
+            mingw-w64-x86_64-headers
+            mingw-w64-x86_64-crt
+            mingw-w64-x86_64-winpthreads
+            mingw-w64-x86_64-pkgconf
+            mingw-w64-x86_64-zlib
+            mingw-w64-x86_64-xz
+            mingw-w64-x86_64-libsystre
+            mingw-w64-x86_64-libuv
+            mingw-w64-x86_64-openssl
+            mingw-w64-x86_64-sqlite3
+            mingw-w64-x86_64-ncurses
+            mingw-w64-x86_64-python
+            mingw-w64-x86_64-python-setuptools
+            mingw-w64-x86_64-python-requests
+            mingw-w64-x86_64-qt5-base
+            mingw-w64-x86_64-qt5-svg
+            mingw-w64-ucrt-x86_64-msitools
+
+      - name: Configure and build PCP (default_pcp)
+        run: |
+          export MSYSTEM=MINGW64
+          export PATH="/mingw64/bin:/usr/bin:/c/Windows/System32:/c/Windows"
+          ./configure --prefix=/mingw64 --build=x86_64-w64-mingw32 --host=x86_64-w64-mingw32 --disable-ssp
+          make -j$(nproc) default_pcp
+
+      - name: Package Windows MSI installer (pack_pcp)
+        run: |
+          export MSYSTEM=MINGW64
+          export PATH="/mingw64/bin:/usr/bin:/c/Windows/System32:/c/Windows"
+          make -C build/windows pack_pcp
+          ls -lh build/windows/*.msi
+
+      - name: Extract and smoke-test standalone MSI package
+        run: |
+          export MSYS2_ARG_CONV_EXCL="*"
+          MSI_FILE=$(ls $(pwd)/build/windows/pcp-*-1.msi | head -n 1)
+          MSI_WIN=$(cygpath -w "$MSI_FILE")
+          EXTRACT_DIR="/c/pcp-msi-smoke"
+          EXTRACT_WIN=$(cygpath -w "$EXTRACT_DIR")
+          rm -rf "$EXTRACT_DIR" && mkdir -p "$EXTRACT_DIR"
+          /c/Windows/System32/msiexec.exe /a "$MSI_WIN" /qn TARGETDIR="$EXTRACT_WIN"
+          export PCP_DIR="C:/pcp-msi-smoke/Performance Co-Pilot"
+          export PCP_CONF="$PCP_DIR/etc/pcp.conf"
+          export PCP_DERIVED_CONFIG="$PCP_DIR/var/config/derived"
+          export PATH="/c/pcp-msi-smoke/Performance Co-Pilot/bin:/c/pcp-msi-smoke/Performance Co-Pilot/lib:/c/Windows/System32:/c/Windows"
+          pminfo.exe -L -f hinv.ncpu mem.physmem
+          pcp-htop.exe --version
+          pcp-atopsar.exe -c 1 1
+          pmdumptext.exe -L -s 2 -t 0.2 hinv.ncpu mem.physmem
+          export QT_QPA_PLATFORM=offscreen
+          pmchart.exe -L -C -C -c WindowsSystemOverview
+          export PYTHONPATH="$PCP_DIR/lib/python"
+          /mingw64/bin/python3.exe "$PCP_DIR/bin/pmrep.py" -L -s 1 hinv.ncpu mem.physmem
+
+      - name: Upload Windows MSI installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pcp-windows-x64-msi
+          path: build/windows/pcp-*-1.msi
+          if-no-files-found: error
