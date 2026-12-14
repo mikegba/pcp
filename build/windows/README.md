@@ -101,3 +101,13 @@ make -C build/windows pack_pcp
   msiexec /i build\windows\pcp-7.2.4-1.msi MSIINSTALLPERUSER=1
   ```
   Installs to `%LOCALAPPDATA%\Programs\Performance Co-Pilot` without requiring Administrator privileges.
+
+---
+
+## 4. Automated GitHub Actions CI/CD Workflow
+
+The repository includes [`.github/workflows/windows-msi.yml`](../../.github/workflows/windows-msi.yml), which automates the native MSYS2 `MINGW64` clean-clone build on `windows-latest`:
+1. Installs the required `MINGW64` toolchain, `ncurses`, `python`, `qt5-base`/`qt5-svg`, and `msitools` (`wixl`) packages via `msys2/setup-msys2@v2`.
+2. Runs `./configure --prefix=/mingw64 --build=x86_64-w64-mingw32 --host=x86_64-w64-mingw32 --disable-ssp`, `make default_pcp`, and `make -C build/windows pack_pcp`.
+3. Extracts the resulting `.msi` into a space-containing directory (`C:\pcp-msi-smoke\Performance Co-Pilot`) and runs standalone smoke tests across `pminfo.exe`, `pcp-htop.exe`, `pcp-atopsar.exe`, `pmdumptext.exe`, `pmchart.exe -L -C -C -c WindowsSystemOverview`, and `pmrep.py`.
+4. Publishes `build/windows/pcp-*-1.msi` as the `pcp-windows-x64-msi` workflow artifact.
