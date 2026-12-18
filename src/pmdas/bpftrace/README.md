@@ -71,3 +71,26 @@ This setting controls how many data lines should be retained. The table header (
 
 ## Thanks
 Thanks to Alastair Robertson and all contributors of [bpftrace](https://github.com/iovisor/bpftrace/graphs/contributors).
+
+<!-- EGM_BLUEPRINT_START -->
+## Overview
+
+Performance Metrics Domain Agent (PMDA) for `bpftrace`, collecting and exporting `bpftrace` subsystem metrics to `pmcd` (`__init__.py`).
+
+## Interface
+
+- `[__init__.py:__init__]` — module script / definition
+- `bpftrace`: [`./bpftrace/README.md`](./bpftrace/README.md) - Submodule `bpftrace` for the `bpftrace` PMDA (`__init__.py, cluster.py, models.py, parser.py`).
+
+## Invariants
+
+- None
+
+## Side Effects
+
+- None
+
+## Verification
+
+- Run: `cd qa && ./check`
+<!-- EGM_BLUEPRINT_END -->

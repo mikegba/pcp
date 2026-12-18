@@ -29,3 +29,62 @@ This generates a complete vmlinux.h, which is 2-3MB in size.
 
 The only use of bpftool in the PCP build is for src/pmdas/bpf/modules
 skeleton code generation.
+
+<!-- EGM_BLUEPRINT_START -->
+## Overview
+
+Submodule `modules` for the `bpf` PMDA (`common.h, module.h, netatop.h, bashreadline.c`).
+
+## Interface
+
+- `[common.h:__KERNEL__]` — macro / constant definition
+- `[common.h:KERNEL_VERSION]` — macro / constant definition
+- `[common.h:BPF_ANY]` — macro / constant definition
+- `[common.h:add_or_create_entry]` — public declaration
+- `[module.h:module]` — typedef structure/enum
+- `[module.h:int]` — public declaration
+- `[module.h:void]` — public declaration
+- `[module.h:fill_instids_log2]` — public declaration
+- `[module.h:fill_instids]` — public declaration
+- `[module.h:this]` — `pmdaIndom` descriptor table
+- `[module.h:slots]` — `pmdaMetric` descriptor table
+- `[module.h:and]` — `pmdaMetric` descriptor table
+- `[module.h:records]` — `pmdaIndom` descriptor table
+- `[netatop.h:taskcount]` — data structure / class definition
+- `[netatop.h:__NETATOP__]` — macro / constant definition
+- `[netatop.h:bpf_attach]` — public declaration
+- `[netatop.h:bpf_destroy]` — public declaration
+- `[netatop.h:cleanup]` — public declaration
+- `[bashreadline.c:tailq_entry]` — data structure / class definition
+- `[biolatency.bpf.c:trace_rq_start]` — public function
+
+## Invariants
+
+- `[bashreadline.c:PM_ERR_INST]` — PCP error boundary check
+- `[biolatency.c:PM_ERR_INST]` — PCP error boundary check
+- `[biosnoop.c:PM_ERR_INST]` — PCP error boundary check
+- `[execsnoop.c:PM_ERR_INST]` — PCP error boundary check
+- `[exitsnoop.c:PM_ERR_INST]` — PCP error boundary check
+- `[fsslower.c:PM_ERR_INST]` — PCP error boundary check
+- `[mountsnoop.c:PM_ERR_INST]` — PCP error boundary check
+- `[oomkill.c:PM_ERR_INST]` — PCP error boundary check
+- `[opensnoop.c:assert]` — runtime assertion invariant
+- `[opensnoop.c:PM_ERR_INST]` — PCP error boundary check
+
+## Side Effects
+
+- `[module.h:execsnoop]` — spawns external child processes
+- `[bashreadline.c:open]` — performs local filesystem or procfs/sysfs I/O
+- `[bashreadline.c:popen]` — spawns external child processes
+- `[biolatency.c:open]` — performs local filesystem or procfs/sysfs I/O
+- `[biosnoop.c:open]` — performs local filesystem or procfs/sysfs I/O
+- `[execsnoop.c:open]` — performs local filesystem or procfs/sysfs I/O
+- `[execsnoop.c:execsnoop]` — spawns external child processes
+- `[exitsnoop.c:open]` — performs local filesystem or procfs/sysfs I/O
+- `[exitsnoop.c:signal]` — installs process signal handlers
+- `[fsslower.c:open]` — performs local filesystem or procfs/sysfs I/O
+
+## Verification
+
+- Run: `cd qa && ./check`
+<!-- EGM_BLUEPRINT_END -->

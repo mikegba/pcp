@@ -362,3 +362,33 @@ Agent also exports metrics about itself:
 </details>
 
 These names are blocklisted for user usage. No messages with these names will processed. While not yet reserved, whole <strong>statsd.pmda.*</strong> namespace is not recommended to use for user metrics.
+
+<!-- EGM_BLUEPRINT_START -->
+## Overview
+
+Intermediate blueprint grouping `src/pmdas/statsd` subdirectories (src) within Performance Co-Pilot.
+
+## Subdirectories & Boundaries
+
+- `src`: [`./src/README.md`](./src/README.md) - Submodule `src` for the `statsd` PMDA (`aggregator-metric-counter.h, aggregator-metric-duration-exact.h, aggregator-metric-duration-hdr.h, aggregator-metric-duration.h`).
+
+## Interface
+
+- From `./src/`: `[aggregator-metric-counter.h:AGGREGATOR_COUNTER_]` — macro / constant definition
+- From `./src/`: `[aggregator-metric-counter.h:create_counter_value]` — public declaration
+- From `./src/`: `[aggregator-metric-counter.h:update_counter_value]` — public declaration
+
+## Invariants
+
+- From `./src/`: `[config-reader.h:pmdaInterface]` — PMDA domain and interface version negotiation invariant
+- From `./src/`: `[aggregator-metric-labels.c:pthread_mutex_lock]` — thread-safety synchronization invariant
+
+## Side Effects
+
+- From `./src/`: `[aggregator-stats.h:write]` — performs local filesystem or procfs/sysfs I/O
+- From `./src/`: `[config-reader.h:write]` — performs local filesystem or procfs/sysfs I/O
+
+## Verification
+
+- Run: `cd qa && ./check`
+<!-- EGM_BLUEPRINT_END -->

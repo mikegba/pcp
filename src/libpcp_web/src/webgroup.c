@@ -1907,11 +1907,8 @@ webmetric_lookup(const char *name, void *arg)
 
     pmwebapi_add_domain_labels(cp, mp->cluster->domain);
     pmwebapi_add_cluster_labels(cp, mp->cluster);
-    if ((ip = mp->indom) != NULL) {
-	if (pmwebapi_add_indom_instances(cp, ip) > 0)
-	    pmwebapi_add_instances_labels(cp, ip);
+    if ((ip = mp->indom) != NULL)
 	pmwebapi_add_indom_labels(ip);
-    }
     pmwebapi_add_item_labels(cp, mp);
     pmwebapi_metric_hash(mp);
     pmwebapi_metric_help(cp, mp);

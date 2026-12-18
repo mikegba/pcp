@@ -59,3 +59,57 @@ Simply use:
 ## Troubleshooting
 
 After installing or restarting the agent, the PMCD log file ($PCP_LOG_DIR/pmcd/pmcd.log) and the PMDA log file ($PCP_LOG_DIR/PMCD/hacluster.log) should be checked for any warnings or errors.
+
+<!-- EGM_BLUEPRINT_START -->
+## Overview
+
+Performance Metrics Domain Agent (PMDA) for `hacluster`, collecting and exporting `hacluster` subsystem metrics to `pmcd` (`corosync.h, drbd.h, pacemaker.h, pmdahacluster.h`).
+
+## Interface
+
+- `[corosync.h:corosync_node]` — data structure / class definition
+- `[corosync.h:corosync_global]` — data structure / class definition
+- `[corosync.h:corosync_ring]` — data structure / class definition
+- `[corosync.h:hacluster_corosync_node_fetch]` — public declaration
+- `[corosync.h:hacluster_refresh_corosync_node]` — public declaration
+- `[corosync.h:hacluster_corosync_node_instance_refresh]` — public declaration
+- `[corosync.h:hacluster_corosync_global_fetch]` — public declaration
+- `[corosync.h:hacluster_refresh_corosync_global]` — public declaration
+- `[corosync.h:hacluster_corosync_ring_fetch]` — public declaration
+- `[corosync.h:hacluster_corosync_ring_all_fetch]` — public declaration
+- `[corosync.h:hacluster_refresh_corosync_ring]` — public declaration
+- `[corosync.h:hacluster_corosync_ring_instance_refresh]` — public declaration
+- `[corosync.h:corosync_stats_setup]` — public declaration
+- `[drbd.h:drbd_resource]` — data structure / class definition
+- `[drbd.h:drbd_peer_device]` — data structure / class definition
+- `[drbd.h:hacluster_drbd_resource_fetch]` — public declaration
+- `[drbd.h:hacluster_drbd_resource_all_fetch]` — public declaration
+- `[drbd.h:hacluster_refresh_drbd_resource]` — public declaration
+- `[drbd.h:hacluster_drbd_peer_device_fetch]` — public declaration
+- `[drbd.h:hacluster_drbd_peer_device_all_fetch]` — public declaration
+
+## Invariants
+
+- `[corosync.c:PM_ERR_PMID]` — PCP error boundary check
+- `[drbd.c:PM_ERR_PMID]` — PCP error boundary check
+- `[pacemaker.c:PM_ERR_PMID]` — PCP error boundary check
+- `[pmda.c:PM_ERR_INST]` — PCP error boundary check
+- `[pmda.c:pmdaInterface]` — PMDA domain and interface version negotiation invariant
+- `[sbd.c:PM_ERR_PMID]` — PCP error boundary check
+
+## Side Effects
+
+- `[drbd.h:write]` — performs local filesystem or procfs/sysfs I/O
+- `[corosync.c:popen]` — spawns external child processes
+- `[drbd.c:write]` — performs local filesystem or procfs/sysfs I/O
+- `[drbd.c:popen]` — spawns external child processes
+- `[pacemaker.c:popen]` — spawns external child processes
+- `[pmda.c:pmdaDSO]` — registers PMDA with PMCD and processes metric fetch/instance PDUs
+- `[pmda.c:fopen]` — performs local filesystem or procfs/sysfs I/O
+- `[pmda.c:popen]` — spawns external child processes
+- `[sbd.c:popen]` — spawns external child processes
+
+## Verification
+
+- Run: `cd qa && ./check`
+<!-- EGM_BLUEPRINT_END -->

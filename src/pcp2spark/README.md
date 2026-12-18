@@ -124,3 +124,40 @@ Time: 2018-09-20 18:21:37
 
 ...
 ```
+
+<!-- EGM_BLUEPRINT_START -->
+## Overview
+
+Metric export utility (`pcp2spark`) streaming live or archived PCP performance metrics to `spark` (`pcp2spark.py, PCP2SparkStreamCollector.py`).
+
+## Interface
+
+- `[pcp2spark.py:PCP2Spark]` — Python class
+- `[pcp2spark.py:__init__]` — function/method
+- `[pcp2spark.py:options]` — function/method
+- `[pcp2spark.py:option_override]` — function/method
+- `[pcp2spark.py:option]` — function/method
+- `[pcp2spark.py:connect]` — function/method
+- `[pcp2spark.py:validate_config]` — function/method
+- `[pcp2spark.py:execute]` — function/method
+- `[pcp2spark.py:report]` — function/method
+- `[pcp2spark.py:write_header]` — function/method
+- `[pcp2spark.py:write_spark]` — function/method
+- `[pcp2spark.py:finalize]` — function/method
+
+## Invariants
+
+- `[pcp2spark.py:pmOptions]` — validates CLI options and metric arguments
+- `[pcp2spark.py:PMDA]` — enforces PMDA domain and metric descriptor schema
+- `[pcp2spark.py:pmErr]` — validates metric/configuration bounds and raises error on invalid state
+
+## Side Effects
+
+- `[pcp2spark.py:pmfg]` — opens PMAPI context to fetch live or archive metrics
+- `[pcp2spark.py:socket]` — performs network / HTTP I/O
+- `[PCP2SparkStreamCollector.py:socket]` — performs network / HTTP I/O
+
+## Verification
+
+- Run: `cd qa && ./check`
+<!-- EGM_BLUEPRINT_END -->

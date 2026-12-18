@@ -511,8 +511,15 @@ void
 pmwebapi_add_indom_labels(indom_t *indom)
 {
     char		buf[PM_MAXLABELJSONLEN];
-    int			len;
+    int			len, sts;
 
+    if (indom->labelset == NULL) {
+	sts = pmGetInDomLabels(indom->indom, &indom->labelset);
+	if (sts == PM_ERR_IPC && indom->domain && indom->domain->context)
+	    indom->domain->context->setup = 0;
+	if (sts < 0)
+	    indom->labelset = NULL;
+    }
     if (indom->labels == NULL) {
 	len = instance_labelsets(indom, NULL, buf, sizeof(buf), NULL, NULL);
 	if (len <= 0)
