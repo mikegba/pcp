@@ -132,6 +132,16 @@ launchctl bootstrap system /Library/LaunchDaemons/io.pcp.pmproxy.plist
 # ...and then started by launchctl
 launchctl kickstart -p -k system/io.pcp.pmproxy
 
+# Ensure pmlogger and pmie primary daemons are loaded and started (upgrade-idempotent)...
+for daemon_plist in io.pcp.pmlogger io.pcp.pmie; do
+    if [ -f "/Library/LaunchDaemons/${daemon_plist}.plist" ]; then
+        echo "$prog: Starting ${daemon_plist} service" | tee -a /var/log/pcp_inst.log
+        launchctl bootout "system/${daemon_plist}" >> /var/log/pcp_inst.log 2>&1 || true
+        launchctl bootstrap system "/Library/LaunchDaemons/${daemon_plist}.plist" >> /var/log/pcp_inst.log 2>&1
+        launchctl kickstart -p -k "system/${daemon_plist}" >> /var/log/pcp_inst.log 2>&1
+    fi
+done
+
 # Load periodic maintenance tasks (launchd scheduled jobs)
 # These are the macOS equivalent of systemd timers / cron on Linux.
 # They handle health checks and log rotation for pmlogger and pmie.

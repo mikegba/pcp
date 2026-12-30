@@ -90,7 +90,7 @@ fetch_filesys(unsigned int item, unsigned int inst, pmAtomValue *atom)
 	case 38: /* filesys.full */
 		used = (__uint64_t)(mach_fs[inst].f_blocks - mach_fs[inst].f_bfree);
 		ull = used + (__uint64_t)mach_fs[inst].f_bavail;
-		atom->d = (100.0 * (double)used) / (double)ull;
+		atom->d = (ull > 0) ? ((100.0 * (double)used) / (double)ull) : 0.0;
 		return 1;
 	case 39: /* filesys.blocksize */
 		atom->ul = mach_fs[inst].f_bsize;

@@ -66,14 +66,14 @@ darwin_ticks_to_nsecs(uint64_t mach_ticks)
 
     if (first) {
 	mach_timebase_info_data_t info = { 0 };
-	if (mach_timebase_info(&info) == KERN_SUCCESS) {
+	if (mach_timebase_info(&info) == KERN_SUCCESS && info.denom > 0) {
 	    darwin_nsec_per_mach_tick_numer = info.numer;
 	    darwin_nsec_per_mach_tick_denom = info.denom;
 	}
 	first = 0;
     }
  
-    uint64_t ticks_quot = mach_ticks / darwin_nsec_per_mach_tick_numer;
+    uint64_t ticks_quot = mach_ticks / darwin_nsec_per_mach_tick_denom;
     uint64_t part1 = ticks_quot * darwin_nsec_per_mach_tick_numer;
 
     uint64_t ticks_rem  = mach_ticks % darwin_nsec_per_mach_tick_denom;
@@ -344,12 +344,15 @@ darwin_process_threads(darwin_procs_t *processes, darwin_runq_t *runq,
 	    runq->unknown++;
 	}
 
-	if ((p = extended_info.pth_name) != NULL) {
+	free(thread->instname);
+	thread->instname = NULL;
+	if (extended_info.pth_name[0] != '\0') {
+	    p = extended_info.pth_name;
 	    bytes = pmsprintf(pid, sizeof(pid), "%06d ", proc->id);
 	    bytes += strlen(p) + 1;
 	    if ((thread->instname = (char *)malloc(bytes)) != NULL)
 		pmsprintf(thread->instname, bytes, "%s%s", pid, p);
-	} else {
+	} else if (proc->instname != NULL) {
 	    thread->instname = strdup(proc->instname);
 	}
     }
@@ -501,7 +504,7 @@ darwin_process_set_command_info(darwin_proc_t *proc)
  */
 static int
 darwin_process_set_taskinfo(darwin_proc_t *proc, struct extern_proc *xproc,
-		darwin_runq_t *runq)
+		darwin_runq_t *runq, int want_fds)
 {
 	struct proc_taskinfo pti;
 
@@ -532,13 +535,13 @@ darwin_process_set_taskinfo(darwin_proc_t *proc, struct extern_proc *xproc,
 			proc->write_bytes = rusage.ri_diskio_byteswritten;
 			proc->logical_writes = rusage.ri_logical_writes;
 			proc->phys_footprint = rusage.ri_phys_footprint;
-			proc->qos_default = rusage.ri_cpu_time_qos_default;
-			proc->qos_maintenance = rusage.ri_cpu_time_qos_maintenance;
-			proc->qos_background = rusage.ri_cpu_time_qos_background;
-			proc->qos_utility = rusage.ri_cpu_time_qos_utility;
-			proc->qos_legacy = rusage.ri_cpu_time_qos_legacy;
-			proc->qos_user_initiated = rusage.ri_cpu_time_qos_user_initiated;
-			proc->qos_user_interactive = rusage.ri_cpu_time_qos_user_interactive;
+			proc->qos_default = darwin_ticks_to_nsecs(rusage.ri_cpu_time_qos_default);
+			proc->qos_maintenance = darwin_ticks_to_nsecs(rusage.ri_cpu_time_qos_maintenance);
+			proc->qos_background = darwin_ticks_to_nsecs(rusage.ri_cpu_time_qos_background);
+			proc->qos_utility = darwin_ticks_to_nsecs(rusage.ri_cpu_time_qos_utility);
+			proc->qos_legacy = darwin_ticks_to_nsecs(rusage.ri_cpu_time_qos_legacy);
+			proc->qos_user_initiated = darwin_ticks_to_nsecs(rusage.ri_cpu_time_qos_user_initiated);
+			proc->qos_user_interactive = darwin_ticks_to_nsecs(rusage.ri_cpu_time_qos_user_interactive);
 		} else {
 			proc->read_bytes = 0;
 			proc->write_bytes = 0;
@@ -576,15 +579,14 @@ darwin_process_set_taskinfo(darwin_proc_t *proc, struct extern_proc *xproc,
 #endif
 	}
 
-	/* file descriptor and socket counts */
-	{
+	/* file descriptor and socket counts (lazy: only when CLUSTER_PROC_FD or CLUSTER_PROCNET requested) */
+	if (want_fds) {
 		int bufsize = proc_pidinfo(proc->id, PROC_PIDLISTFDS, 0, NULL, 0);
 		proc->fd_count = 0;
 		proc->tcp_count = 0;
 		proc->udp_count = 0;
 
 		if (bufsize > 0) {
-			int fd_count = bufsize / sizeof(struct proc_fdinfo);
 			struct proc_fdinfo *fdinfo = malloc(bufsize);
 
 			if (fdinfo != NULL) {
@@ -657,7 +659,7 @@ darwin_compare_instance(const void *pa, const void *pb)
 
 void
 darwin_refresh_processes(pmdaIndom *indomp, darwin_procs_t *processes,
-	darwin_runq_t *runq, int want_threads)
+	darwin_runq_t *runq, int want_threads, int want_fds)
 {
     struct kinfo_proc	*procs;
     pmdaInstid		*insts;
@@ -712,25 +714,30 @@ darwin_refresh_processes(pmdaIndom *indomp, darwin_procs_t *processes,
 	darwin_process_set_command_info(proc);
 
 	/* get task statistics and I/O counters */
-	darwin_process_set_taskinfo(proc, xproc, runq);
+	darwin_process_set_taskinfo(proc, xproc, runq, want_fds);
 
 	/* collect thread information if enabled */
-	if (have_threads && want_threads)
-		total += darwin_process_threads(processes, runq, proc);
+	int threads_added = 0;
+	if (have_threads && want_threads) {
+		threads_added = darwin_process_threads(processes, runq, proc);
+		total += threads_added;
+	}
 
 	/* propagate uninterruptible thread state to parent */
 	if (proc->flags & PROC_FLAG_STUCK)
 		pmsprintf(proc->state, sizeof(proc->state), "D");
 
-	/* update run queue statistics from final process state */
-	switch (proc->state[0]) {
-	case 'R': runq->runnable++; break;
-	case 'D': runq->blocked++; break;
-	case 'Z': runq->defunct++; break;
-	case 'T': runq->stopped++; break;
-	case 'S': runq->sleeping++; break;
-	case 'I': runq->sleeping++; break;
-	default:  runq->unknown++; break;
+	/* update run queue statistics from final process state (avoid double-counting when threads added) */
+	if (threads_added == 0) {
+	    switch (proc->state[0]) {
+	    case 'R': runq->runnable++; break;
+	    case 'D': runq->blocked++; break;
+	    case 'Z': runq->defunct++; break;
+	    case 'T': runq->stopped++; break;
+	    case 'S': runq->sleeping++; break;
+	    case 'I': runq->sleeping++; break;
+	    default:  runq->unknown++; break;
+	    }
 	}
     }
 

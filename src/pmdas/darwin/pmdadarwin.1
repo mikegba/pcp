@@ -40,11 +40,19 @@ By default, this is set to 1 (disabled) for privacy and security.
 .PP
 When disabled, all
 .B network.tcp.*
-metrics (except connection state counts from
-.BR network.tcpconn.* )
-will report zero values.
+counter metrics (except connection state counts from
+.B network.tcpconn.*
+and
+.BR network.tcp.currestab )
+return no values
+.RB ( PMDA_FETCH_NOVALUES )
+rather than fabricating zero counts.
 The PMDA will log a warning message on startup if TCP statistics
 access is detected to be disabled.
+Note that per-socket TCP telemetry via
+.B net.inet.tcp.pcblist_n
+remains accessible without lowering this sysctl on corporate macOS
+workstations.
 .SS Manual Configuration
 To enable TCP statistics manually, run as root:
 .PP
@@ -162,4 +170,4 @@ and
 .BR sysctl (8).
 
 .\" control lines for scripts/man-spell
-.\" +ok+ pmdadarwin macOS
+.\" +ok+ pmdadarwin macOS pcblist_n currestab tcpconn

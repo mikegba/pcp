@@ -19,6 +19,9 @@ include $(TOPDIR)/src/include/builddefs
 CONFIGVAR = $(PCP_VAR_DIR)/config/derived
 CONFIGETC = $(PCP_SYSCONF_DIR)/derived
 CONFIGFILES = $(shell echo *.conf)
+ifneq "$(TARGET_OS)" "darwin"
+CONFIGFILES := $(filter-out darwin.conf,$(CONFIGFILES))
+endif
 
 default:	$(CONFIGFILES)
 

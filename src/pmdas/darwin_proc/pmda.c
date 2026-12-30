@@ -56,7 +56,6 @@ enum {
     PROC_INDOM,
     NUM_INDOMS
 };
-static pmdaIndom indomtab[NUM_INDOMS];
 
 /* "internal" indoms */
 enum {
@@ -66,6 +65,7 @@ enum {
     TTYNAME_INDOM,		/* tty:name hash */
     NUM_INTERNAL_INDOMS
 };
+static pmdaIndom indomtab[NUM_INTERNAL_INDOMS];
 
 /*
  * all metrics supported in this PMDA - one table entry for each
@@ -306,9 +306,12 @@ proc_refresh(pmdaExt *pmda, int *need_refresh)
 	need_refresh[CLUSTER_PROC_ID] ||
 	need_refresh[CLUSTER_PROC_MEM] ||
 	need_refresh[CLUSTER_PROC_IO] ||
-	need_refresh[CLUSTER_PROC_FD]) {
+	need_refresh[CLUSTER_PROC_FD] ||
+	need_refresh[CLUSTER_PROC_QOS] ||
+	need_refresh[CLUSTER_PROCNET]) {
+	int want_fds = (need_refresh[CLUSTER_PROC_FD] || need_refresh[CLUSTER_PROCNET]) ? 1 : 0;
 	darwin_refresh_processes(&indomtab[PROC_INDOM], &procs, &run_queue,
-			proc_ctx_threads(pmda->e_context, threads));
+			proc_ctx_threads(pmda->e_context, threads), want_fds);
     }
     return 0;
 }
@@ -323,13 +326,9 @@ proc_instance(pmInDom indom, int inst, char *name, pmInResult **result, pmdaExt 
 
     switch (serial) {
     case PROC_INDOM:
-        need_refresh[CLUSTER_PROCS]++;
-	need_refresh[CLUSTER_PROC_RUNQ]++;
-	need_refresh[CLUSTER_PROC_ID]++;
-	need_refresh[CLUSTER_PROC_MEM]++;
-	need_refresh[CLUSTER_PROC_IO]++;
-	need_refresh[CLUSTER_PROC_FD]++;
-        break;
+	/* Only refresh core process list for pmGetInDom; do NOT trigger O(N*M) FD/socket scan */
+	need_refresh[CLUSTER_PROCS]++;
+	break;
     }
 
     if (serial == PROC_INDOM && inst == PM_IN_NULL && name != NULL) {
@@ -356,22 +355,29 @@ proc_instance(pmInDom indom, int inst, char *name, pmInResult **result, pmdaExt 
     }
 
     sts = PM_ERR_PERMISSION;
-    have_access = all_access || proc_ctx_access(pmda->e_context);
+    /*
+     * Keep euid == 0 during proc_refresh() so local service principals (e.g. pmproxy
+     * running as user pcp) can enumerate PROC_INDOM without EPERM self-sabotage;
+     * privacy-sensitive fields are gated per-item in proc_fetchCallBack().
+     */
+    have_access = all_access || (proc_ctx_getuid(pmda->e_context) >= 0) ||
+		  proc_ctx_access(pmda->e_context);
     if (pmDebugOptions.auth)
-	fprintf(stderr, "%s: start access have=%d all=%d proc_ctx_access=%d\n",
+	fprintf(stderr, "%s: start access have=%d all=%d ctx_uid=%d\n",
 		__FUNCTION__, have_access, all_access,
-		proc_ctx_access(pmda->e_context));
+		proc_ctx_getuid(pmda->e_context));
 
     if (have_access || serial != PROC_INDOM) {
 	if ((sts = proc_refresh(pmda, need_refresh)) == 0)
 	    sts = pmdaInstance(indom, inst, name, result, pmda);
     }
 
-    have_access = all_access || proc_ctx_revert(pmda->e_context);
+    if (!all_access && proc_ctx_getuid(pmda->e_context) < 0)
+	proc_ctx_revert(pmda->e_context);
     if (pmDebugOptions.auth)
-	fprintf(stderr, "%s: final access have=%d all=%d proc_ctx_revert=%d\n",
+	fprintf(stderr, "%s: final access have=%d all=%d ctx_uid=%d\n",
 		__FUNCTION__, have_access, all_access,
-		proc_ctx_revert(pmda->e_context));
+		proc_ctx_getuid(pmda->e_context));
 
     return sts;
 }
@@ -457,15 +463,24 @@ proc_fetchCallBack(pmdaMetric *mdesc, unsigned int inst, pmAtomValue *atom)
 	case 4: /* proc.psinfo.tpgid */
 	    atom->ul = proc->tpgid;
 	    break;
-	case 5: /* proc.psinfo.cwd */
+	case 5: /* proc.psinfo.cwd (privacy-sensitive: owner or root only) */
+	    if (!all_access) {
+		int ctx_uid = proc_ctx_getuid(pmdaGetContext());
+		if (ctx_uid != 0 && ctx_uid != (int)proc->uid)
+		    return PM_ERR_PERMISSION;
+	    }
 	    if ((atom->cp = proc_strings_lookup(proc->cwd_id)) == NULL)
 		atom->cp = "";
 	    break;
-	case 6: /* proc.psinfo.cmd */
-	    if ((atom->cp = proc_strings_lookup(proc->cmd_id)) == NULL)
-		atom->cp = "";
+	case 6: /* proc.psinfo.cmd (short process name; full argv stays UID-gated in psargs) */
+	    atom->cp = proc->comm[0] != '\0' ? proc->comm : "";
 	    break;
-	case 7: /* proc.psinfo.exe */
+	case 7: /* proc.psinfo.exe (privacy-sensitive: owner or root only) */
+	    if (!all_access) {
+		int ctx_uid = proc_ctx_getuid(pmdaGetContext());
+		if (ctx_uid != 0 && ctx_uid != (int)proc->uid)
+		    return PM_ERR_PERMISSION;
+	    }
 	    if ((atom->cp = proc_strings_lookup(proc->exe_id)) == NULL)
 		atom->cp = "";
 	    break;
@@ -478,7 +493,12 @@ proc_fetchCallBack(pmdaMetric *mdesc, unsigned int inst, pmAtomValue *atom)
 	case 10: /* proc.psinfo.priority */
 	    atom->l = proc->priority;
 	    break;
-	case 11: /* proc.psinfo.psargs */
+	case 11: /* proc.psinfo.psargs (privacy-sensitive: owner or root only) */
+	    if (!all_access) {
+		int ctx_uid = proc_ctx_getuid(pmdaGetContext());
+		if (ctx_uid != 0 && ctx_uid != (int)proc->uid)
+		    return PM_ERR_PERMISSION;
+	    }
 	    if ((cp = proc_strings_lookup(proc->cmd_id)) != NULL) {
 		if (*cp == '/') { /* full path + args, use this one directly */
 		    atom->cp = cp;
@@ -644,6 +664,8 @@ proc_fetchCallBack(pmdaMetric *mdesc, unsigned int inst, pmAtomValue *atom)
 	break;
 
     case CLUSTER_PROC_QOS:
+	if (!have_access)
+	    return PM_ERR_PERMISSION;
 	if ((proc = darwin_proc_lookup(inst)) == NULL)
 	    return 0;
 	switch (item) {
@@ -674,6 +696,8 @@ proc_fetchCallBack(pmdaMetric *mdesc, unsigned int inst, pmAtomValue *atom)
 	break;
 
     case CLUSTER_PROCNET:
+	if (!have_access)
+	    return PM_ERR_PERMISSION;
 	if ((proc = darwin_proc_lookup(inst)) == NULL)
 	    return 0;
 	switch (item) {
@@ -719,20 +743,23 @@ proc_fetch(int numpmid, pmID pmidlist[], pmdaResult **resp, pmdaExt *pmda)
     }
     autogroup = -1;	/* reset, state not known for this fetch */
 
-    have_access = all_access || proc_ctx_access(pmda->e_context);
-    if (pmDebugOptions.auth)
-	fprintf(stderr, "%s: start access have=%d all=%d proc_ctx_access=%d\n",
-		__FUNCTION__, have_access, all_access,
-		proc_ctx_access(pmda->e_context));
-
+    /*
+     * Refresh process table while euid == 0 so libproc/proc_pidinfo succeeds
+     * for non-sensitive telemetry clusters (pid, cmd, utime, stime, rss, io, runq)
+     * when queried by the local pcp/pmproxy service principal. Privacy-sensitive
+     * fields (cwd, exe, psargs) enforce per-context UID authorization in
+     * proc_fetchCallBack().
+     */
+    have_access = all_access || (proc_ctx_getuid(pmda->e_context) >= 0) || proc_ctx_access(pmda->e_context);
     if ((sts = proc_refresh(pmda, need_refresh)) == 0)
 	sts = pmdaFetch(numpmid, pmidlist, resp, pmda);
 
-    have_access = all_access || proc_ctx_revert(pmda->e_context);
+    if (!all_access)
+	proc_ctx_revert(pmda->e_context);
     if (pmDebugOptions.auth)
-	fprintf(stderr, "%s: final access have=%d all=%d proc_ctx_revert=%d\n",
+	fprintf(stderr, "%s: fetch access have=%d all=%d ctx_uid=%d\n",
 		__FUNCTION__, have_access, all_access,
-		proc_ctx_revert(pmda->e_context));
+		proc_ctx_getuid(pmda->e_context));
 
     return sts;
 }

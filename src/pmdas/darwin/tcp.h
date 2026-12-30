@@ -13,6 +13,10 @@
  * for more details.
  */
 
+#ifndef TCP_H
+#define TCP_H
+
+#include <stdint.h>
 #include <netinet/tcp_var.h>
 
 /*
@@ -21,7 +25,23 @@
  */
 typedef struct tcpstats {
     struct tcpstat	stats;	/* kernel tcpstat from netinet/tcp_var.h */
+    int			stats_disabled;	/* 1 if net.inet.tcp.disable_access_to_stats != 0 */
+    /* Widened 64-bit shadow fields (struct tcpstat members are u_int32_t on XNU) */
+    uint64_t		connattempt;
+    uint64_t		accepts;
+    uint64_t		conndrops;
+    uint64_t		drops;
+    uint64_t		rcvtotal;
+    uint64_t		sndtotal;
+    uint64_t		sndrexmitpack;
+    uint64_t		rcvbadsum;
+    uint64_t		rcvbadoff;
+    uint64_t		rcvshort;
+    uint64_t		rcvmemdrop;
+    uint64_t		sndctrl;
 } tcpstats_t;
 
 extern int refresh_tcp(tcpstats_t *);
 extern int fetch_tcp(unsigned int, pmAtomValue *);
+
+#endif /* TCP_H */

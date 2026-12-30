@@ -39,25 +39,40 @@
 #define SMC_KERNEL_INDEX            2
 
 /*
- * SMC IOKit structures
+ * AppleSMC IOKit 80-byte SMCKeyData_t kernel ABI structures
  */
 typedef struct {
-    uint32_t key;           /* FourCC key code */
-    uint32_t vers;          /* Version info */
-    uint16_t pLimitData;    /* Platform limit data */
-    uint16_t keyInfo;       /* Key info flags */
-    uint8_t  padding[16];   /* Padding to 32 bytes */
+    char     major;
+    char     minor;
+    char     build;
+    char     reserved[1];
+    uint16_t release;
+} smc_key_vers_t;
+
+typedef struct {
+    uint16_t version;
+    uint16_t length;
+    uint32_t cpuPLimit;
+    uint32_t gpuPLimit;
+    uint32_t memPLimit;
+} smc_plimit_data_t;
+
+typedef struct {
+    uint32_t dataSize;
+    uint32_t dataType;
+    uint8_t  dataAttributes;
 } smc_key_info_t;
 
 typedef struct {
-    uint8_t  command;       /* SMC command */
-    uint32_t key;           /* FourCC key code */
-    smc_key_info_t key_info;    /* Key information */
-    uint8_t  result;        /* Result code */
-    uint8_t  status;        /* Status code */
-    uint8_t  data8;         /* 8-bit data */
-    uint32_t data32;        /* 32-bit data */
-    uint8_t  data[SMC_MAX_DATA_SIZE];  /* Data buffer */
+    uint32_t          key;                       /* FourCC key code */
+    smc_key_vers_t    vers;                      /* Version info */
+    smc_plimit_data_t pLimitData;                /* Platform limit data */
+    smc_key_info_t    key_info;                  /* Key size/type/attributes */
+    uint8_t           result;                    /* Result code */
+    uint8_t           status;                    /* Status code */
+    uint8_t           data8;                     /* SMC command selector */
+    uint32_t          data32;                    /* 32-bit data */
+    uint8_t           data[SMC_MAX_DATA_SIZE];   /* Data buffer (32 bytes) */
 } smc_param_t;
 
 /*
@@ -216,39 +231,43 @@ smc_read_key(const char *key, smc_key_data_t *data)
     memset(&input, 0, sizeof(input));
     memset(&output, 0, sizeof(output));
 
-    input.command = SMC_CMD_READ_KEYINFO;
     input.key = key_code;
-    input.key_info.key = key_code;
+    input.data8 = SMC_CMD_READ_KEYINFO;
 
     kr = smc_call_kernel(SMC_KERNEL_INDEX, &input, &output);
-    if (kr != KERN_SUCCESS) {
-        pmNotifyErr(LOG_DEBUG, "smc_read_key: failed to get key info for '%s' (kr=%d)", key, kr);
+    if (kr != KERN_SUCCESS || output.result != 0) {
+        pmNotifyErr(LOG_DEBUG, "smc_read_key: failed to get key info for '%s' (kr=%d, res=%u)",
+                    key, kr, output.result);
         return PM_ERR_AGAIN;
+    }
+
+    /* Save key_info metadata before clearing output for the data read call */
+    smc_key_info_t saved_info = output.key_info;
+    if (saved_info.dataSize == 0 || saved_info.dataSize > SMC_MAX_DATA_SIZE) {
+        pmNotifyErr(LOG_DEBUG, "smc_read_key: invalid dataSize %u for '%s'", saved_info.dataSize, key);
+        return PM_ERR_CONV;
     }
 
     /* Now read the actual data */
     memset(&input, 0, sizeof(input));
     memset(&output, 0, sizeof(output));
 
-    input.command = SMC_CMD_READ_KEY;
     input.key = key_code;
-    input.key_info.key = key_code;
-    input.key_info.keyInfo = output.key_info.keyInfo;
+    input.key_info.dataSize = saved_info.dataSize;
+    input.data8 = SMC_CMD_READ_KEY;
 
     kr = smc_call_kernel(SMC_KERNEL_INDEX, &input, &output);
-    if (kr != KERN_SUCCESS) {
-        pmNotifyErr(LOG_DEBUG, "smc_read_key: failed to read key '%s' (kr=%d)", key, kr);
+    if (kr != KERN_SUCCESS || output.result != 0) {
+        pmNotifyErr(LOG_DEBUG, "smc_read_key: failed to read key '%s' (kr=%d, res=%u)",
+                    key, kr, output.result);
         return PM_ERR_AGAIN;
     }
 
     /* Copy results to output structure */
-    strncpy(data->key, key, 4);
+    memcpy(data->key, key, 4);
     data->key[4] = '\0';
-    data->data_type = output.key_info.keyInfo;
-    data->data_size = (output.key_info.keyInfo >> 16) & 0xFF;
-
-    if (data->data_size > SMC_MAX_DATA_SIZE)
-        data->data_size = SMC_MAX_DATA_SIZE;
+    data->data_type = saved_info.dataType;
+    data->data_size = saved_info.dataSize;
 
     memcpy(data->data, output.data, data->data_size);
 

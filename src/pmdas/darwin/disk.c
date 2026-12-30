@@ -329,7 +329,8 @@ fetch_disk(unsigned int item, unsigned int inst, pmAtomValue *atom)
 	}
 	if (indomtab[DISK_INDOM].it_numinst == 0)
 		return 0;	/* no values available */
-	if (item < 59 && (inst < 0 || inst >= indomtab[DISK_INDOM].it_numinst))
+	if ((item < 59 || (item >= 71 && item <= 77) || (item >= 87 && item <= 89)) &&
+	    (inst >= indomtab[DISK_INDOM].it_numinst))
 		return PM_ERR_INST;
 	switch (item) {
 	case 47: /* disk.dev.read */
@@ -404,17 +405,15 @@ fetch_disk(unsigned int item, unsigned int inst, pmAtomValue *atom)
 			}
 		}
 		return 1;
-	case 78: /* disk.dev.await - derived metric (in microseconds) */
-		{
-			__uint64_t total_ops = mach_disk.disks[inst].read +
-						mach_disk.disks[inst].write;
-			if (total_ops > 0) {
-				atom->ull = (mach_disk.disks[inst].total_read_time +
-						mach_disk.disks[inst].total_write_time) / total_ops;
-			} else {
-				atom->ull = 0;
-			}
-		}
+	case 87: /* disk.dev.read_rawactive (ms counter for iostat.conf) */
+		atom->ull = mach_disk.disks[inst].total_read_time / 1000000ULL;
+		return 1;
+	case 88: /* disk.dev.write_rawactive (ms counter for iostat.conf) */
+		atom->ull = mach_disk.disks[inst].total_write_time / 1000000ULL;
+		return 1;
+	case 89: /* disk.dev.total_rawactive (ms counter for iostat.conf) */
+		atom->ull = (mach_disk.disks[inst].total_read_time +
+			     mach_disk.disks[inst].total_write_time) / 1000000ULL;
 		return 1;
 	case 59: /* disk.all.read */
 		atom->ull = mach_disk.read;
@@ -480,15 +479,15 @@ fetch_disk(unsigned int item, unsigned int inst, pmAtomValue *atom)
 			}
 		}
 		return 1;
-	case 86: /* disk.all.await - derived metric (in microseconds) */
-		{
-			__uint64_t total_ops = mach_disk.read + mach_disk.write;
-			if (total_ops > 0) {
-				atom->ull = (mach_disk.total_read_time + mach_disk.total_write_time) / total_ops;
-			} else {
-				atom->ull = 0;
-			}
-		}
+	case 90: /* disk.all.read_rawactive (ms counter) */
+		atom->ull = mach_disk.total_read_time / 1000000ULL;
+		return 1;
+	case 91: /* disk.all.write_rawactive (ms counter) */
+		atom->ull = mach_disk.total_write_time / 1000000ULL;
+		return 1;
+	case 92: /* disk.all.total_rawactive (ms counter) */
+		atom->ull = (mach_disk.total_read_time +
+			     mach_disk.total_write_time) / 1000000ULL;
 		return 1;
 	}
 	return PM_ERR_PMID;

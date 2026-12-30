@@ -104,6 +104,7 @@ mem.util {
     free		DARWIN:1:22
     used		DARWIN:1:23
     compressed	DARWIN:1:130
+    available		DARWIN:1:141
 }
 
 mem.pressure {
@@ -171,7 +172,9 @@ disk.dev {
     total_read_time	DARWIN:7:75
     total_write_time	DARWIN:7:76
     avgrq_sz		DARWIN:7:77
-    await		DARWIN:7:78
+    read_rawactive	DARWIN:7:87
+    write_rawactive	DARWIN:7:88
+    total_rawactive	DARWIN:7:89
 }
 
 disk.all {
@@ -194,7 +197,9 @@ disk.all {
     total_read_time	DARWIN:7:83
     total_write_time	DARWIN:7:84
     avgrq_sz		DARWIN:7:85
-    await		DARWIN:7:86
+    read_rawactive	DARWIN:7:90
+    write_rawactive	DARWIN:7:91
+    total_rawactive	DARWIN:7:92
 }
 
 disk.apfs {

@@ -58,10 +58,41 @@ root filesystem.
 
 ### 2. MacOS Installation
 
-Installing PCP on MacOS is done using the downloaded PCP .dmg file.
-From a Terminal run:
-```
+PCP on macOS 13–26 (Apple Silicon `arm64` and Intel `x86_64`) can be installed
+from the official `.dmg` installer, via Homebrew, or built from source.
+
+**Option A: Official `.dmg` Installer**
+```bash
 $ open pcp-X.Y.Z-N.dmg
+```
+
+**Option B: Homebrew (`pcp-perf`)**
+```bash
+$ brew install performancecopilot/performancecopilot/pcp-perf
+```
+
+**Option C: Building and Installing from Source (Clean Clone)**
+```bash
+# 1. Toolchain & dependencies (non-admin; Apple Silicon /opt/homebrew or Intel /usr/local)
+$ xcode-select --install
+$ brew install autoconf automake pkg-config bison flex libuv openssl@3 coreutils gnu-tar python@3.12 python-setuptools
+
+# 2. Shell environment (Homebrew bison 3.x MUST precede macOS /usr/bin/bison 2.3)
+$ export HOMEBREW_PREFIX="$(brew --prefix)"
+$ export PATH="${HOMEBREW_PREFIX}/opt/bison/bin:${HOMEBREW_PREFIX}/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+$ export PKG_CONFIG_PATH="${HOMEBREW_PREFIX}/opt/openssl@3/lib/pkgconfig:${HOMEBREW_PREFIX}/lib/pkgconfig"
+$ export CPPFLAGS="-I${HOMEBREW_PREFIX}/opt/openssl@3/include -I${HOMEBREW_PREFIX}/include"
+$ export LDFLAGS="-L${HOMEBREW_PREFIX}/opt/openssl@3/lib -L${HOMEBREW_PREFIX}/lib"
+$ export PCP_AWK_PROG=/usr/bin/awk
+
+# 3. Configure & build (non-admin)
+$ PYTHON3="${HOMEBREW_PREFIX}/bin/python3.12" ./configure --prefix="${HOMEBREW_PREFIX}" --with-python3=yes
+$ make default_pcp
+
+# 4. Install daemons & launchd plists (requires sudo for /Library/LaunchDaemons & pcp:pcp)
+$ sudo make install_pcp
+# Optional .pkg/.dmg packaging:
+$ ./Makepkgs
 ```
 
 ### 3. AIX Installation
@@ -370,7 +401,7 @@ $ su root
 ```
 Mac OS:
 ```
-$ sudo /etc/init.d/pmcd start
+$ sudo launchctl kickstart -k system/io.pcp.pmcd
 ```
 Windows:
 ```

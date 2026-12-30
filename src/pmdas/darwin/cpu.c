@@ -39,7 +39,7 @@ refresh_cpus(struct processor_cpu_load_info **cpuload, pmdaIndom *indom)
 		char	name[16];	/* 8 is real max atm, but be conservative */
 
 		error = -ENOMEM;
-		i = sizeof(unsigned long) * CPU_STATE_MAX * ncpu;
+		i = sizeof(struct processor_cpu_load_info) * ncpu;
 		if ((*cpuload = realloc(*cpuload, i)) == NULL)
 			goto vmdealloc;
 
@@ -62,7 +62,7 @@ refresh_cpus(struct processor_cpu_load_info **cpuload, pmdaIndom *indom)
 	error = 0;
 	for (i = 0; i < ncpu; i++)
 		memcpy(&(*cpuload)[i], &cpuinfo[i],
-			sizeof(unsigned long) * CPU_STATE_MAX);
+			sizeof(struct processor_cpu_load_info));
 
 vmdealloc:
 	vm_deallocate(mach_host, (vm_address_t)iarray, icount);

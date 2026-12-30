@@ -69,12 +69,12 @@ proc_ctx_set_userid(int ctx, const char *value)
 static int
 proc_ctx_allow_username(const char *value)
 {
-    char *username;
+    char **p;
 
     if (!ctxusers)
 	return 0; /* no allowed usernames, denied */
-    for (username = *ctxusers; username; username++)
-	if (strcmp(username, value) == 0)
+    for (p = ctxusers; *p; p++)
+	if (strcmp(*p, value) == 0)
 	    return 1;
     return 0; /* user not in allowed list, denied */
 }

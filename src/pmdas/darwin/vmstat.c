@@ -142,6 +142,17 @@ fetch_vmstat(unsigned int item, unsigned int inst, pmAtomValue *atom)
 				mach_vmstat.inactive_count +
 				mach_vmstat.compressor_page_count);
 		return 1;
+	case 141: /* mem.util.available */
+		{
+			/* Authoritative usable RAM: free + inactive + purgeable/speculative reclaimable */
+			__uint64_t avail_pages = (__uint64_t)mach_vmstat.free_count +
+						 (__uint64_t)mach_vmstat.inactive_count +
+						 (__uint64_t)mach_vmstat.purgeable_count;
+			__uint64_t avail_kb = page_count_to_kb(avail_pages);
+			__uint64_t phys_kb = mach_physmem >> 10;
+			atom->ull = (avail_kb > phys_kb) ? phys_kb : avail_kb;
+		}
+		return 1;
 	case 24: /* swap.length */
 		if (mach_swap_error)
 			return mach_swap_error;

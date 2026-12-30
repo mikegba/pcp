@@ -120,6 +120,11 @@ Total number of LZ4 compression operations performed. LZ4 is a fast
 compression algorithm used by macOS for memory compression in certain
 scenarios.
 
+@ mem.util.available available physical memory
+Estimated physical memory immediately available for allocation without
+incurring disk swap, computed from free, inactive, and purgeable page counts
+in vm_statistics64 (clamped to mem.physmem).  Units are Kbytes.
+
 @ mem.pressure.level kernel memory pressure level
 The kernel's own memory pressure verdict, from
 kern.memorystatus_vm_pressure_level: 1 = normal, 2 = warning,
@@ -146,13 +151,9 @@ Obtained from sysctl vm.swapusage on macOS.
 Amount of swap space currently available in kilobytes.
 Obtained from sysctl vm.swapusage on macOS.
 @ swap.pagesin pages swapped in from disk
-Cumulative count of pages that have been swapped in from disk since boot.
-This is an alias to the same data as mem.pageins, provided for compatibility
-with pmstat and other cross-platform tools.
+Cumulative count of pages swapped in from disk since boot (vm_statistics64.swapins).
 @ swap.pagesout pages swapped out to disk
-Cumulative count of pages that have been swapped out to disk since boot.
-This is an alias to the same data as mem.pageouts, provided for compatibility
-with pmstat and other cross-platform tools.
+Cumulative count of pages swapped out to disk since boot (vm_statistics64.swapouts).
 
 @ hinv.nfilesys number of file systems currently mounted
 @ filesys.capacity total capacity of mounted filesystem (Kbytes)
@@ -231,9 +232,17 @@ IOBlockStorageDriver since system boot time (subject to counter wrap).
 Average I/O request size in bytes, calculated as total bytes transferred
 divided by total operations (read + write). Instantaneous value.
 
-@ disk.dev.await per-disk average wait time
-Average I/O wait time in nanoseconds per operation, calculated as total
-I/O time divided by total operations (read + write). Instantaneous value.
+@ disk.dev.read_rawactive per-disk cumulative read active time (ms)
+Cumulative milliseconds spent servicing read operations on each disk device
+(derived from IOBlockStorageDriver total_read_time / 1e6; feeds iostat.conf).
+
+@ disk.dev.write_rawactive per-disk cumulative write active time (ms)
+Cumulative milliseconds spent servicing write operations on each disk device
+(derived from IOBlockStorageDriver total_write_time / 1e6; feeds iostat.conf).
+
+@ disk.dev.total_rawactive per-disk cumulative total active time (ms)
+Cumulative milliseconds spent servicing read and write operations on each
+disk device (feeds iostat.conf interval disk.dev.await).
 
 @ disk.all.read_time i dunno either
 @ disk.all.write_time i dunno either
@@ -267,9 +276,15 @@ time (subject to counter wrap), summed over all disk devices.
 Average I/O request size in bytes across all disks, calculated as total bytes
 transferred divided by total operations. Instantaneous value.
 
-@ disk.all.await average wait time across all disks
-Average I/O wait time in nanoseconds per operation across all disks, calculated
-as total I/O time divided by total operations. Instantaneous value.
+@ disk.all.read_rawactive total cumulative read active time across all disks (ms)
+Cumulative milliseconds spent servicing read operations summed over all disks.
+
+@ disk.all.write_rawactive total cumulative write active time across all disks (ms)
+Cumulative milliseconds spent servicing write operations summed over all disks.
+
+@ disk.all.total_rawactive total cumulative active time across all disks (ms)
+Cumulative milliseconds spent servicing read and write operations summed over
+all disks.
 
 @ disk.all.read total read operations, summed for all disks
 Cumulative number of disk read operations since system boot time
@@ -556,9 +571,10 @@ packet fragmentation issues, or incomplete transmissions.
 TCP segments dropped due to memory exhaustion during receive processing.
 Indicates system resource pressure.
 
-@ network.tcp.outrsts TCP reset segments sent
-Count of TCP RST (reset) segments sent.
-RST segments are used to abort connections or reject invalid connection attempts.
+@ network.tcp.outrsts TCP control/reset segments sent
+Count of TCP control segments sent (XNU struct tcpstat does not maintain a
+standalone RST-only counter; this metric exports tcps_sndctrl, which includes
+SYN, FIN, and RST control segments).
 
 @ network.tcp.incsumerrors TCP checksum errors on input
 Count of TCP segments discarded due to bad checksum.

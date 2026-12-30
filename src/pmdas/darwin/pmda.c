@@ -237,7 +237,7 @@ darwin_refresh(int *need_refresh)
 	mach_icmp_error = refresh_icmp(&mach_icmp);
     if (need_refresh[CLUSTER_SOCKSTAT])
 	mach_sockstat_error = refresh_sockstat(&mach_sockstat);
-    if (need_refresh[CLUSTER_TCPCONN])
+    if (need_refresh[CLUSTER_TCPCONN] || need_refresh[CLUSTER_TCP])
 	mach_tcpconn_error = refresh_tcpconn(&mach_tcpconn);
     if (need_refresh[CLUSTER_TCP])
 	mach_tcp_error = refresh_tcp(&mach_tcp);
@@ -323,11 +323,14 @@ darwin_instance(pmInDom indom, int inst, char *name, pmInResult **result, pmdaEx
     int			need_refresh[NUM_CLUSTERS] = { 0 };
 
     switch (pmInDom_serial(indom)) {
-    case FILESYS_INDOM: need_refresh[CLUSTER_FILESYS]++; break;
-    case DISK_INDOM:	need_refresh[CLUSTER_DISK]++; break;
-    case CPU_INDOM:	need_refresh[CLUSTER_CPU]++; break;
-    case NETWORK_INDOM:	need_refresh[CLUSTER_NETWORK]++; break;
-    case GPU_INDOM:	need_refresh[CLUSTER_GPU]++; break;
+    case FILESYS_INDOM:		need_refresh[CLUSTER_FILESYS]++; break;
+    case DISK_INDOM:		need_refresh[CLUSTER_DISK]++; break;
+    case CPU_INDOM:		need_refresh[CLUSTER_CPU]++; break;
+    case NETWORK_INDOM:		need_refresh[CLUSTER_NETWORK]++; break;
+    case GPU_INDOM:		need_refresh[CLUSTER_GPU]++; break;
+    case APFS_CONTAINER_INDOM:
+    case APFS_VOLUME_INDOM:	need_refresh[CLUSTER_APFS]++; break;
+    case FAN_INDOM:		need_refresh[CLUSTER_THERMAL]++; break;
     }
     darwin_refresh(need_refresh);
     return pmdaInstance(indom, inst, name, result, pmda);
@@ -358,7 +361,7 @@ check_tcp_stats_access(void)
 		if (flag_value != 0) {
 			pmNotifyErr(LOG_WARNING,
 				"TCP statistics access is DISABLED (net.inet.tcp.disable_access_to_stats=%d).\n"
-				"All network.tcp.* metrics will report zero values.\n"
+				"network.tcp.* counter metrics will report no values (PMDA_FETCH_NOVALUES).\n"
 				"\n"
 				"To enable TCP statistics, run as root:\n"
 				"    sudo sysctl -w net.inet.tcp.disable_access_to_stats=0\n"

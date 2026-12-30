@@ -115,6 +115,6 @@ extern char *proc_strings_lookup(int);
 extern int proc_strings_insert(const char *);
 
 extern void darwin_refresh_processes(pmdaIndom *,
-			darwin_procs_t *, darwin_runq_t *, int);
+			darwin_procs_t *, darwin_runq_t *, int, int);
 
 #endif /* _KINFO_PROC_H */

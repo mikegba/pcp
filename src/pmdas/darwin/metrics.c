@@ -106,31 +106,31 @@ pmdaMetric metrictab[] = {
       PM_SEM_INSTANT, PMDA_PMUNITS(0,0,1,0,0,PM_COUNT_ONE) }, },
 /* mem.pages.reactivated */
   { &mach_vmstat.reactivations,
-    { PMDA_PMID(CLUSTER_VMSTAT,10), PM_TYPE_32, PM_INDOM_NULL,
+    { PMDA_PMID(CLUSTER_VMSTAT,10), PM_TYPE_U64, PM_INDOM_NULL,
       PM_SEM_COUNTER, PMDA_PMUNITS(0,0,1,0,0,PM_COUNT_ONE) }, },
 /* mem.pages.wired */
   { &mach_vmstat.wire_count,
-    { PMDA_PMID(CLUSTER_VMSTAT,11), PM_TYPE_32, PM_INDOM_NULL,
+    { PMDA_PMID(CLUSTER_VMSTAT,11), PM_TYPE_U32, PM_INDOM_NULL,
       PM_SEM_INSTANT, PMDA_PMUNITS(0,0,1,0,0,PM_COUNT_ONE) }, },
 /* mem.pages.faults */
   { &mach_vmstat.faults,
-    { PMDA_PMID(CLUSTER_VMSTAT,12), PM_TYPE_32, PM_INDOM_NULL,
+    { PMDA_PMID(CLUSTER_VMSTAT,12), PM_TYPE_U64, PM_INDOM_NULL,
       PM_SEM_COUNTER, PMDA_PMUNITS(0,0,1,0,0,PM_COUNT_ONE) }, },
 /* mem.pages.cow_faults */
   { &mach_vmstat.cow_faults,
-    { PMDA_PMID(CLUSTER_VMSTAT,13), PM_TYPE_32, PM_INDOM_NULL,
+    { PMDA_PMID(CLUSTER_VMSTAT,13), PM_TYPE_U64, PM_INDOM_NULL,
       PM_SEM_COUNTER, PMDA_PMUNITS(0,0,1,0,0,PM_COUNT_ONE) }, },
 /* mem.pages.zero_filled */
   { &mach_vmstat.zero_fill_count,
-    { PMDA_PMID(CLUSTER_VMSTAT,14), PM_TYPE_32, PM_INDOM_NULL,
+    { PMDA_PMID(CLUSTER_VMSTAT,14), PM_TYPE_U64, PM_INDOM_NULL,
       PM_SEM_COUNTER, PMDA_PMUNITS(0,0,1,0,0,PM_COUNT_ONE) }, },
 /* mem.pageins */
   { &mach_vmstat.pageins,
-    { PMDA_PMID(CLUSTER_VMSTAT,15), PM_TYPE_32, PM_INDOM_NULL,
+    { PMDA_PMID(CLUSTER_VMSTAT,15), PM_TYPE_U64, PM_INDOM_NULL,
       PM_SEM_COUNTER, PMDA_PMUNITS(0,0,1,0,0,PM_COUNT_ONE) }, },
 /* mem.pageouts */
   { &mach_vmstat.pageouts,
-    { PMDA_PMID(CLUSTER_VMSTAT,16), PM_TYPE_32, PM_INDOM_NULL,
+    { PMDA_PMID(CLUSTER_VMSTAT,16), PM_TYPE_U64, PM_INDOM_NULL,
       PM_SEM_COUNTER, PMDA_PMUNITS(0,0,1,0,0,PM_COUNT_ONE) }, },
 /*
  * REMOVED: mem.cache_hits and mem.cache_lookups (CLUSTER_VMSTAT items 17, 18)
@@ -159,6 +159,10 @@ pmdaMetric metrictab[] = {
   { NULL,
     { PMDA_PMID(CLUSTER_VMSTAT,23), PM_TYPE_U64, PM_INDOM_NULL,
       PM_SEM_INSTANT, PMDA_PMUNITS(1,0,0,PM_SPACE_KBYTE,0,0) }, },
+/* mem.util.available */
+  { NULL,
+    { PMDA_PMID(CLUSTER_VMSTAT,141), PM_TYPE_U64, PM_INDOM_NULL,
+      PM_SEM_INSTANT, PMDA_PMUNITS(1,0,0,PM_SPACE_KBYTE,0,0) }, },
 /* swap.length */
   { NULL,
     { PMDA_PMID(CLUSTER_VMSTAT,24), PM_TYPE_U64, PM_INDOM_NULL,
@@ -172,12 +176,12 @@ pmdaMetric metrictab[] = {
     { PMDA_PMID(CLUSTER_VMSTAT,26), PM_TYPE_U64, PM_INDOM_NULL,
       PM_SEM_INSTANT, PMDA_PMUNITS(1,0,0,PM_SPACE_KBYTE,0,0) }, },
 /* swap.pagesin */
-  { &mach_vmstat.pageins,
-    { PMDA_PMID(CLUSTER_VMSTAT,27), PM_TYPE_32, PM_INDOM_NULL,
+  { &mach_vmstat.swapins,
+    { PMDA_PMID(CLUSTER_VMSTAT,27), PM_TYPE_U64, PM_INDOM_NULL,
       PM_SEM_COUNTER, PMDA_PMUNITS(0,0,1,0,0,PM_COUNT_ONE) }, },
 /* swap.pagesout */
-  { &mach_vmstat.pageouts,
-    { PMDA_PMID(CLUSTER_VMSTAT,28), PM_TYPE_32, PM_INDOM_NULL,
+  { &mach_vmstat.swapouts,
+    { PMDA_PMID(CLUSTER_VMSTAT,28), PM_TYPE_U64, PM_INDOM_NULL,
       PM_SEM_COUNTER, PMDA_PMUNITS(0,0,1,0,0,PM_COUNT_ONE) }, },
 
 /* kernel.uname.release */
@@ -249,7 +253,7 @@ pmdaMetric metrictab[] = {
 /* filesys.full */
   { NULL,
      { PMDA_PMID(CLUSTER_FILESYS,38), PM_TYPE_DOUBLE, FILESYS_INDOM,
-       PM_SEM_DISCRETE, PMDA_PMUNITS(0,0,0,0,0,0) }, },
+       PM_SEM_INSTANT, PMDA_PMUNITS(0,0,0,0,0,0) }, },
 /* filesys.blocksize */
   { NULL,
      { PMDA_PMID(CLUSTER_FILESYS,39), PM_TYPE_U32, FILESYS_INDOM,
@@ -360,10 +364,18 @@ pmdaMetric metrictab[] = {
   { NULL,
     { PMDA_PMID(CLUSTER_DISK,77), PM_TYPE_U64, DISK_INDOM, PM_SEM_INSTANT,
       PMDA_PMUNITS(1,0,0,PM_SPACE_BYTE,0,0) }, },
-/* disk.dev.await */
+/* disk.dev.read_rawactive (enables src/derived/iostat.conf interval ms await) */
   { NULL,
-    { PMDA_PMID(CLUSTER_DISK,78), PM_TYPE_U64, DISK_INDOM, PM_SEM_INSTANT,
-      PMDA_PMUNITS(0,1,0,0,PM_TIME_NSEC,0) }, },
+    { PMDA_PMID(CLUSTER_DISK,87), PM_TYPE_U64, DISK_INDOM, PM_SEM_COUNTER,
+      PMDA_PMUNITS(0,1,0,0,PM_TIME_MSEC,0) }, },
+/* disk.dev.write_rawactive */
+  { NULL,
+    { PMDA_PMID(CLUSTER_DISK,88), PM_TYPE_U64, DISK_INDOM, PM_SEM_COUNTER,
+      PMDA_PMUNITS(0,1,0,0,PM_TIME_MSEC,0) }, },
+/* disk.dev.total_rawactive */
+  { NULL,
+    { PMDA_PMID(CLUSTER_DISK,89), PM_TYPE_U64, DISK_INDOM, PM_SEM_COUNTER,
+      PMDA_PMUNITS(0,1,0,0,PM_TIME_MSEC,0) }, },
 /* disk.all.read */
   { NULL,
     { PMDA_PMID(CLUSTER_DISK,59), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_COUNTER,
@@ -440,10 +452,18 @@ pmdaMetric metrictab[] = {
   { NULL,
     { PMDA_PMID(CLUSTER_DISK,85), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_INSTANT,
       PMDA_PMUNITS(1,0,0,PM_SPACE_BYTE,0,0) }, },
-/* disk.all.await */
+/* disk.all.read_rawactive */
   { NULL,
-    { PMDA_PMID(CLUSTER_DISK,86), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_INSTANT,
-      PMDA_PMUNITS(0,1,0,0,PM_TIME_NSEC,0) }, },
+    { PMDA_PMID(CLUSTER_DISK,90), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_COUNTER,
+      PMDA_PMUNITS(0,1,0,0,PM_TIME_MSEC,0) }, },
+/* disk.all.write_rawactive */
+  { NULL,
+    { PMDA_PMID(CLUSTER_DISK,91), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_COUNTER,
+      PMDA_PMUNITS(0,1,0,0,PM_TIME_MSEC,0) }, },
+/* disk.all.total_rawactive */
+  { NULL,
+    { PMDA_PMID(CLUSTER_DISK,92), PM_TYPE_U64, PM_INDOM_NULL, PM_SEM_COUNTER,
+      PMDA_PMUNITS(0,1,0,0,PM_TIME_MSEC,0) }, },
 
 /* hinv.ncpu */
   { NULL,
@@ -494,7 +514,7 @@ pmdaMetric metrictab[] = {
 /* network.interface.out.bytes */
   { NULL,
     { PMDA_PMID(CLUSTER_NETWORK,82), PM_TYPE_U64, NETWORK_INDOM,
-      PM_SEM_COUNTER, PMDA_PMUNITS(1,0,0,0,PM_SPACE_BYTE,0) }, },
+      PM_SEM_COUNTER, PMDA_PMUNITS(1,0,0,PM_SPACE_BYTE,0,0) }, },
 /* network.interface.out.packets */
   { NULL,
     { PMDA_PMID(CLUSTER_NETWORK,83), PM_TYPE_U64, NETWORK_INDOM,
@@ -514,15 +534,15 @@ pmdaMetric metrictab[] = {
 /* network.interface.mtu */
   { NULL,
     { PMDA_PMID(CLUSTER_NETWORK,87), PM_TYPE_U64, NETWORK_INDOM,
-      PM_SEM_INSTANT, PMDA_PMUNITS(1,0,0,0,PM_SPACE_BYTE,0) }, },
+      PM_SEM_INSTANT, PMDA_PMUNITS(1,0,0,PM_SPACE_BYTE,0,0) }, },
 /* network.interface.baudrate */
   { NULL,
     { PMDA_PMID(CLUSTER_NETWORK,88), PM_TYPE_U64, NETWORK_INDOM,
-      PM_SEM_INSTANT, PMDA_PMUNITS(1,0,0,0,PM_SPACE_BYTE,0) }, },
+      PM_SEM_INSTANT, PMDA_PMUNITS(1,-1,0,PM_SPACE_BYTE,PM_TIME_SEC,0) }, },
 /* network.interface.total.bytes */
   { NULL,
     { PMDA_PMID(CLUSTER_NETWORK,89), PM_TYPE_U64, NETWORK_INDOM,
-      PM_SEM_COUNTER, PMDA_PMUNITS(1,0,0,0,PM_SPACE_BYTE,0) }, },
+      PM_SEM_COUNTER, PMDA_PMUNITS(1,0,0,PM_SPACE_BYTE,0,0) }, },
 /* network.interface.total.packets */
   { NULL,
     { PMDA_PMID(CLUSTER_NETWORK,90), PM_TYPE_U64, NETWORK_INDOM,
@@ -930,19 +950,19 @@ pmdaMetric metrictab[] = {
       PM_SEM_INSTANT, PMDA_PMUNITS(0,0,0,0,0,0) }, },
 
 /* network.tcp.activeopens */
-  { &mach_tcp.stats.tcps_connattempt,
+  { NULL,
     { PMDA_PMID(CLUSTER_TCP,168), PM_TYPE_U64, PM_INDOM_NULL,
       PM_SEM_COUNTER, PMDA_PMUNITS(0,0,1,0,0,PM_COUNT_ONE) }, },
 /* network.tcp.passiveopens */
-  { &mach_tcp.stats.tcps_accepts,
+  { NULL,
     { PMDA_PMID(CLUSTER_TCP,169), PM_TYPE_U64, PM_INDOM_NULL,
       PM_SEM_COUNTER, PMDA_PMUNITS(0,0,1,0,0,PM_COUNT_ONE) }, },
 /* network.tcp.attemptfails */
-  { &mach_tcp.stats.tcps_conndrops,
+  { NULL,
     { PMDA_PMID(CLUSTER_TCP,170), PM_TYPE_U64, PM_INDOM_NULL,
       PM_SEM_COUNTER, PMDA_PMUNITS(0,0,1,0,0,PM_COUNT_ONE) }, },
 /* network.tcp.estabresets */
-  { &mach_tcp.stats.tcps_drops,
+  { NULL,
     { PMDA_PMID(CLUSTER_TCP,171), PM_TYPE_U64, PM_INDOM_NULL,
       PM_SEM_COUNTER, PMDA_PMUNITS(0,0,1,0,0,PM_COUNT_ONE) }, },
 /* network.tcp.currestab */
@@ -950,15 +970,15 @@ pmdaMetric metrictab[] = {
     { PMDA_PMID(CLUSTER_TCP,172), PM_TYPE_U32, PM_INDOM_NULL,
       PM_SEM_INSTANT, PMDA_PMUNITS(0,0,0,0,0,0) }, },
 /* network.tcp.insegs */
-  { &mach_tcp.stats.tcps_rcvtotal,
+  { NULL,
     { PMDA_PMID(CLUSTER_TCP,173), PM_TYPE_U64, PM_INDOM_NULL,
       PM_SEM_COUNTER, PMDA_PMUNITS(0,0,1,0,0,PM_COUNT_ONE) }, },
 /* network.tcp.outsegs */
-  { &mach_tcp.stats.tcps_sndtotal,
+  { NULL,
     { PMDA_PMID(CLUSTER_TCP,174), PM_TYPE_U64, PM_INDOM_NULL,
       PM_SEM_COUNTER, PMDA_PMUNITS(0,0,1,0,0,PM_COUNT_ONE) }, },
 /* network.tcp.retranssegs */
-  { &mach_tcp.stats.tcps_sndrexmitpack,
+  { NULL,
     { PMDA_PMID(CLUSTER_TCP,175), PM_TYPE_U64, PM_INDOM_NULL,
       PM_SEM_COUNTER, PMDA_PMUNITS(0,0,1,0,0,PM_COUNT_ONE) }, },
 /* network.tcp.inerrs.total */
@@ -970,7 +990,7 @@ pmdaMetric metrictab[] = {
     { PMDA_PMID(CLUSTER_TCP,177), PM_TYPE_U64, PM_INDOM_NULL,
       PM_SEM_COUNTER, PMDA_PMUNITS(0,0,1,0,0,PM_COUNT_ONE) }, },
 /* network.tcp.incsumerrors */
-  { &mach_tcp.stats.tcps_rcvbadsum,
+  { NULL,
     { PMDA_PMID(CLUSTER_TCP,178), PM_TYPE_U64, PM_INDOM_NULL,
       PM_SEM_COUNTER, PMDA_PMUNITS(0,0,1,0,0,PM_COUNT_ONE) }, },
 /* network.tcp.rtoalgorithm */
@@ -990,19 +1010,19 @@ pmdaMetric metrictab[] = {
     { PMDA_PMID(CLUSTER_TCP,182), PM_TYPE_32, PM_INDOM_NULL,
       PM_SEM_INSTANT, PMDA_PMUNITS(0,0,0,0,0,0) }, },
 /* network.tcp.inerrs.badsum */
-  { &mach_tcp.stats.tcps_rcvbadsum,
+  { NULL,
     { PMDA_PMID(CLUSTER_TCP,183), PM_TYPE_U64, PM_INDOM_NULL,
       PM_SEM_COUNTER, PMDA_PMUNITS(0,0,1,0,0,PM_COUNT_ONE) }, },
 /* network.tcp.inerrs.badoff */
-  { &mach_tcp.stats.tcps_rcvbadoff,
+  { NULL,
     { PMDA_PMID(CLUSTER_TCP,184), PM_TYPE_U64, PM_INDOM_NULL,
       PM_SEM_COUNTER, PMDA_PMUNITS(0,0,1,0,0,PM_COUNT_ONE) }, },
 /* network.tcp.inerrs.short */
-  { &mach_tcp.stats.tcps_rcvshort,
+  { NULL,
     { PMDA_PMID(CLUSTER_TCP,185), PM_TYPE_U64, PM_INDOM_NULL,
       PM_SEM_COUNTER, PMDA_PMUNITS(0,0,1,0,0,PM_COUNT_ONE) }, },
 /* network.tcp.inerrs.memdrop */
-  { &mach_tcp.stats.tcps_rcvmemdrop,
+  { NULL,
     { PMDA_PMID(CLUSTER_TCP,186), PM_TYPE_U64, PM_INDOM_NULL,
       PM_SEM_COUNTER, PMDA_PMUNITS(0,0,1,0,0,PM_COUNT_ONE) }, },
 

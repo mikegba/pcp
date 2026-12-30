@@ -53,20 +53,6 @@ get_cf_bool(CFDictionaryRef dict, CFStringRef key, int default_value)
     return default_value;
 }
 
-static void
-get_cf_string(CFDictionaryRef dict, CFStringRef key, char *buf, size_t buflen)
-{
-    CFStringRef str;
-
-    if (!dict || !buf || buflen == 0)
-        return;
-
-    buf[0] = '\0';
-    str = CFDictionaryGetValue(dict, key);
-    if (str && CFGetTypeID(str) == CFStringGetTypeID())
-        CFStringGetCString(str, buf, buflen, kCFStringEncodingUTF8);
-}
-
 static int
 get_battery_details_from_iokit(powerstats_t *stats)
 {
@@ -154,8 +140,9 @@ refresh_power(powerstats_t *stats)
     /* Get current power source type */
     source_type = IOPSGetProvidingPowerSourceType(blob);
     if (source_type) {
-        get_cf_string(NULL, source_type, stats->power_source,
-                      sizeof(stats->power_source));
+        if (!CFStringGetCString(source_type, stats->power_source,
+                                sizeof(stats->power_source), kCFStringEncodingUTF8))
+            strcpy(stats->power_source, "Unknown");
         stats->ac_connected = (CFStringCompare(source_type, CFSTR("AC Power"),
                                                0) == kCFCompareEqualTo) ? 1 : 0;
     }
