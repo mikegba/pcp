@@ -1,0 +1,76 @@
+#
+# Copyright (c) 2026 Red Hat.
+#
+# This program is free software; you can redistribute it and/or modify it
+# under the terms of the GNU General Public License as published by the
+# Free Software Foundation; either version 2 of the License, or (at your
+# option) any later version.
+#
+# This program is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
+# or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+# for more details.
+#
+# Darwin Sockets PMDA help file (Domain 154)
+#
+
+@ 154.0 per-socket TCP instances from XNU net.inet.tcp.pcblist64
+
+@ network.persocket.filter current socket filter string
+Active filter applied when enumerating TCP sockets from net.inet.tcp.pcblist_n
+(e.g. "state all", "state listening", "state established", "state connected").
+
+@ network.persocket.total total matching TCP sockets before cardinality capping
+Total count of TCP sockets returned by net.inet.tcp.pcblist_n matching the active
+filter prior to applying the 256 LISTEN + 512 active cardinality cap.
+
+@ network.persocket.truncated count of TCP sockets omitted by cardinality cap
+Number of matching TCP sockets omitted from the per-socket instance domain because
+the total exceeded the 256 LISTEN reserved quota + 512 active worst-first cap.
+
+@ network.persocket.netid socket network protocol identifier ("tcp" or "tcp6")
+Address family / transport identifier for the TCP socket ("tcp" for IPv4,
+"tcp6" for IPv6).
+
+@ network.persocket.state TCP connection state string
+Connection state string (ESTAB, LISTEN, CLOSE-WAIT, TIME-WAIT, SYN-SENT, etc.)
+decoded from xtcpcb_n.t_state.
+
+@ network.persocket.recvq bytes queued in socket receive buffer
+Current byte count queued in the socket receive buffer (xsockbuf_n.sb_cc).
+
+@ network.persocket.sendq bytes queued in socket send buffer
+Current byte count queued in the socket send buffer (xsockbuf_n.sb_cc).
+
+@ network.persocket.src local IP address and TCP port
+Local endpoint address and port formatted as IP:port (IPv4) or [IP]:port (IPv6).
+
+@ network.persocket.dst remote peer IP address and TCP port
+Remote peer endpoint address and port formatted as IP:port (IPv4) or [IP]:port (IPv6).
+
+@ network.persocket.pid owning process ID (0 for kernel-owned sockets)
+Process ID of the last process owning the socket from xsocket_n.so_last_pid
+(0 if kernel-owned or process exited).
+
+@ network.persocket.uid effective user ID owning the socket
+Effective user ID from xsocket64.so_uid.
+
+@ network.persocket.cwnd TCP congestion window size in MSS segments
+Current TCP sender congestion window converted to MSS segments
+(ceil(snd_cwnd / t_maxseg)) for 1-to-1 parity with Linux pmdasockets.
+
+@ network.persocket.rto TCP retransmission timeout in milliseconds
+Current TCP retransmission timeout (xtcpcb_n.t_rxtcur) in milliseconds.
+
+@ network.persocket.backoff TCP retransmission backoff shift count
+Number of consecutive TCP retransmission timeout backoffs (xtcpcb_n.t_rxtshift).
+Non-zero values indicate active transport stalls even when
+net.inet.tcp.disable_access_to_stats=1.
+
+@ network.persocket.round_trip.rtt smoothed TCP round-trip time in milliseconds
+Smoothed TCP round-trip time (SRTT) in milliseconds computed as
+xtcpcb_n.t_srtt / 32.0 (XNU TCP_RTT_SCALE).
+
+@ network.persocket.round_trip.rttvar TCP round-trip time variance in milliseconds
+TCP round-trip time variance (RTTVAR) in milliseconds computed as
+xtcpcb_n.t_rttvar / 16.0 (XNU TCP_RTTVAR_SCALE).
